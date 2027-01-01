@@ -16,7 +16,7 @@ import (
 const (
 	unsharp = 2.1  // how far a pixel of the horizon spreads, in sprite pixels
 	sharpAt = 0.58 // whatever stands as near as this is in focus
-	bleed   = 5    // room around a soft thing
+	bleed   = 10   // room around a soft thing
 )
 
 // canvas is a picture that Go can work with, row by row.
@@ -128,7 +128,7 @@ func softened(sheet canvas, stands []stand) (canvas, []stand) {
 		w, h := int(o.w), int(o.h)
 		thing := newCanvas(w+2*bleed, h+2*bleed)
 		thing.put(sheet, int(from.u), int(from.v), w, h, bleed, bleed)
-		thing = thing.blurred(unsharp * (1.3 - float64(o.k)))
+		thing = thing.blurred(unsharp * 2 * (1.3 - float64(o.k))) // the sky has pixels twice as large
 		out.put(thing, 0, 0, thing.w, thing.h, int(o.u), int(o.v))
 		o.w, o.h, o.left, o.top = o.w+2*bleed, o.h+2*bleed, o.left-bleed, o.top-bleed
 	}

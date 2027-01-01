@@ -9,16 +9,30 @@ import (
 // pixel is how many screen pixels one sprite pixel takes.
 const pixel = 2
 
-// frame is one picture of a figure in its atlas.
+// frame is one picture of a figure in its atlas. It counts in sprite pixels, also where the
+// texture has several of its own for each of them.
 type frame struct {
 	X, Y, W, H             float32
 	Left, Top              float32 // from the point between the feet
 	HiltX, HiltY           float32 // where the weapon begins
 	TipX, TipY, OffX, OffY float32 // where it ends, and the other hand
+	Fine                   float32 // pixels of the texture in one sprite pixel, 0 for one
 }
 
 func (f frame) source() rl.Rectangle {
-	return rl.Rectangle{X: f.X, Y: f.Y, Width: f.W, Height: f.H}
+	return f.piece(0, 0, f.W, f.H)
+}
+
+// piece is a part of the frame in its texture.
+func (f frame) piece(left, top, w, h float32) rl.Rectangle {
+	k := max(f.Fine, 1)
+	return rl.Rectangle{X: (f.X + left) * k, Y: (f.Y + top) * k, Width: w * k, Height: h * k}
+}
+
+// dim is the same frame in the light twin, which is soft and never painted finer.
+func (f frame) dim() frame {
+	f.Fine = 1
+	return f
 }
 
 // figure is a set of animations with its two textures: the painted sprite and
@@ -48,11 +62,23 @@ func textureOf(data []byte, filter rl.TextureFilterMode) rl.Texture2D {
 }
 
 func loadFigure(name string) *figure {
+	filter := filterOf(name)
 	return &figure{
-		base:  loadTexture(name, rl.FilterPoint),
-		light: loadTexture(name+"_light", rl.FilterPoint),
+		base:  loadTexture(name, filter),
+		light: loadTexture(name+"_light", filter),
 		anims: atlas[name],
 	}
+}
+
+// filterOf is how a figure is enlarged: one that is painted fine has a pixel for each of the
+// screen, and is only smoothed where it appears smaller than that.
+func filterOf(name string) rl.TextureFilterMode {
+	for _, a := range atlas[name] {
+		if a[0].Fine > 1 {
+			return rl.FilterBilinear
+		}
+	}
+	return rl.FilterPoint
 }
 
 func (f *figure) unload() {
@@ -108,6 +134,12 @@ func (f frame) facing(dir float32) (src rl.Rectangle, left float32) {
 // drawFacing draws f as drawFrame does, turned around if dir is -1.
 func drawFacing(t rl.Texture2D, f frame, x, y, dir float32, tint rl.Color) {
 	drawSized(t, f, x, y, dir, pixel, tint)
+}
+
+// drawCell draws a part of a sheet that has two pixels for each of a sprite. src counts sprite pixels.
+func drawCell(t rl.Texture2D, src, dst rl.Rectangle, origin rl.Vector2, angle float32, tint rl.Color) {
+	src = rl.Rectangle{X: src.X * pixel, Y: src.Y * pixel, Width: src.Width * pixel, Height: src.Height * pixel}
+	rl.DrawTexturePro(t, src, dst, origin, angle, tint)
 }
 
 // drawSized draws every pixel of f so many pixels large.

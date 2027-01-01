@@ -1,5 +1,6 @@
 """Phantom: a dress shirt that was never picked up from the laundry. It hangs in the air
 like a bell, and a small light inside is its tongue."""
+import raster
 import numpy as np
 from raster import Canvas, bezier, lerp, mix, rot, hexc
 from graveyard import BONE, GHOST, R, SOUL, axis, pose as make, rags, sheet, wisp
@@ -99,7 +100,7 @@ def draw(p):
     for name, m in MATS.items():
         if m[1] == 'glow' or name == 'face':
             for col in m[0]: glow |= (img[..., :3] == col).all(-1)
-    foot = np.clip((H - OY - low * .4 - np.arange(H)) / (L * .62 + 4), 0, 1)[:, None] * np.ones((1, W))
+    foot = np.clip((H - OY - low * .4 - raster.units(H, W)[0]) / (L * .62 + 4), 0, 1)
     thin = np.array([140, 176, 212])[np.clip(foot * 3, 0, 2).astype(int)]
     if p['flat'] > .5: thin[:] = 224
     img[..., 3] = np.where(img[..., 3] == 0, 0, np.where(glow, 255, thin))

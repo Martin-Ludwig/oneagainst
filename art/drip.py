@@ -13,6 +13,7 @@ REST = BASE | dict(handN=(6, 72, 5), handF=(4, 80, -4), lean=0, lift=0., tea=0.,
 def draw(p):
     p = dict(p)
     f = Figure(p, SIZE, 1.2); c, at, o = f.c, f.at, f.o; t = p['phase'] * 6.283; sw = 2.2 * p['sway']; up = 1 if p['landed'] else 9 + 7 * p['lift']; q = lambda x, y, z=0: at((x, y + up, z))
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     loose = p['landed']; top = V(o[0] * .3 + 27, 172, 6); end = q(19 + sw * .5, 42, 2)
     if loose: c.hull(V(2, 1, 0) + o, [((0, 1, 0), 1), ((0, -1, 0), 1)] + [((np.cos(a), 0, np.sin(a)), 25 + 2.4 * np.sin(3 * a)) for a in np.arange(20) * .314], 'puddle'); [c.blob(V(2 + 30 * np.cos(a), 1.4, 26 * np.sin(a)) + o, (2.6, 1.2, 2), 'puddle') for a in (.4, 2.7, 3.9)]
     else:

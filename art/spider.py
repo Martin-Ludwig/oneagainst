@@ -28,6 +28,7 @@ def pose(**kw): return make(BASE, **kw)
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=30, pitch=20, mirror=True)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     A = lambda v: np.array(v, float) * G
     o = A((2, 17 + p['bob'], 0)) + A(p['pos'])
     c.world = rot('x', -p['body']); c.shift = o - c.world @ o      # it rolls over where it stands

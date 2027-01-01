@@ -12,7 +12,7 @@ Die Bilder sind schon gezeichnet. Du bringst sie ins Spiel, du malst nichts um. 
 ## Bau
 1. Skripte und fertige Orte des Zeichners sind schon da. Fehlt ein Ort (er kann beim Zeichner anders heißen, siehe `notizen.md`): `git checkout origin/<branch> -- assets/<ort>_*.png stands_<ort>.go`.
 2. `art/act_<name>.py` ausfüllen.
-3. Nur das Neue malen lassen, nie alles (das ändert fremde Bilder): `python3 art/build.py <Figuren>`, `python3 art/scene_<…>.py <Orte>`, `python3 art/story.py <Szenen>`, `python3 art/town.py <Orte>`, `python3 art/map.py <Welt>`, `python3 art/skills.py docs/skills/skills.json /tmp/act/skills` (danach `skills.png` nach `assets/` und `icons.go` in den Hauptordner), `python3 art/tin.py`, `python3 art/gear.py`, `python3 art/ship.py`, `python3 art/chart.py`, danach `gofmt -w *.go`.
+3. Nur das Neue malen lassen, nie alles (das ändert fremde Bilder): `python3 art/build.py <Figuren>`, `python3 art/scene_<…>.py <Orte>`, `python3 art/story.py <Szenen>`, `python3 art/town.py <Orte>`, `python3 art/map.py <Welt>`, `python3 art/skills.py docs/skills/skills.json /tmp/act/skills` (danach `skills.png` und `skills_fine.png` nach `assets/` und `icons.go` in den Hauptordner), `python3 art/tin.py`, `python3 art/gear.py`, `python3 art/ship.py`, `python3 art/chart.py`, danach `gofmt -w *.go`.
    Drei Dinge fehlen beim Zeichner oft und dürfen ergänzt werden: In `art/map_<…>.py` verlangt `map.py` `AXLE`, `FINDS` und `wheel(turn)`, etwas Kleines, das sich dreht (Vorbild `art/map_yard.py`, Zeile 55 bis 75). Die Stadt (`town_<ort>`) ist ein fertiges Standbild des Ortes ohne Text (`TOWNS` in `art/act_yard.py`). Steine aus `art/concept/` kommen nach `GEMS` (Vorbild ebenda).
 4. `python3 art/looks.py` prüft alles Neue: Niemand schaut aus dem Bild heraus, weg von allen anderen, und nichts liegt vor einem Auge. Was es meldet, umdrehen (`flip` von `big` und `seat`) oder mit Grund in `art/looks.txt` eintragen. Dann `git status --short assets` ansehen: Ein geändertes Bild, das nicht zum Akt gehört und kein Sammelblatt ist, mit `git checkout` zurückholen.
 5. `python3 art/pixels.py` prüft die Pixelregel (`docs/pixel.md`): nichts größer ziehen, als es gemalt ist. Neue Szenen sind 640 breit.
@@ -24,6 +24,15 @@ Die Bilder sind schon gezeichnet. Du bringst sie ins Spiel, du malst nichts um. 
 
 Antworte in höchstens zehn Zeilen: was angeschlossen ist, welches Bild fehlt, was in den Notizen unklar war. Fehlt eine Zeichnung, male keine eigene, sondern sag es.
 
+## Sitzen
+
+Wer sitzt, sitzt auf etwas. `art/looks.py` meldet Tau und Riva, wenn unter ihnen weder ein Ding liegt noch eine Kante im Bild, zum
+Beispiel die eines Stegs. `sit` aus `stills()` ist für Stühle und Kanten, `sit` aus `frames()` für den Boden.
+
 ## Augen
+
+Jedes Auge muss zum Kopf gehören. Die Augenprüfung in `python3 art/looks.py` meldet Augen, die am Rand des Gesichts kleben, und
+solche, vor denen etwas liegt. Punkte, die sich berühren, malt `Canvas.settle` als ein rundes Auge. Trotzdem jede neue Figur
+einmal groß ansehen.
 
 Menschen bekommen ihre Augen mit `Rig.face` (es ruft `Canvas.eye` in `art/raster.py`). Das Auge wird in den fertigen Kopf gemalt: Es nimmt das Licht der Haut um es herum, unten ist es rund, oben liegt der Schatten des Lids, und was vom Haar verdeckt ist, bleibt Haar. Nie Weiß und Braue als `dot` auf ein Gesicht setzen, das sieht aufgeklebt aus.

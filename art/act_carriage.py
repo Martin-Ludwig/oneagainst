@@ -52,7 +52,7 @@ def shrunk(a, width):
     """A picture of the artist, smaller."""
     from PIL import Image
     im = Image.fromarray(np.uint8(np.asarray(a).clip(0, 255))).convert('RGBA'); im = im.crop(im.getbbox())
-    out = np.asarray(im.resize((width, max(1, round(im.height * width / im.width))), Image.BOX)).copy(); out[..., 3] = np.where(out[..., 3] > 110, 255, 0); return out
+    import raster; return raster.shrunk(im, (width, max(1, round(im.height * width / im.width))))
 
 
 def PARTS():

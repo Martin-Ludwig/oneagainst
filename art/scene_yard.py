@@ -6,6 +6,7 @@ cooling_yard  sand in which things cool, in the evening
 furnace       the large furnace, and both ships in their moulds. furnace_lava is the light of the channels: without it they are empty"""
 import sys
 import numpy as np
+import xbr
 from PIL import Image
 import scene_low as low, scene_moor as moor
 from clock import drum
@@ -231,7 +232,7 @@ def floor_hall(g):
 def lava():
     """The light that runs in the channels. It is a layer of its own, so that the game can let it in."""
     h, w = low.GH // 2, W // 2; yh = (low.HORIZON - low.G0) / 2; yy, xx = np.mgrid[0:h, 0:w].astype(float); d = 40 / (yy - yh); d = np.where(yy > yh + 1, d, 40.); u, v = (xx - w / 2) * d, d * 112; q = runs(u, v); f = noise(h, w, 6, 3, 4); q = np.where((yy > yh + 3) & (yy < 60), q, 99); img = ramp(clamp(1 - q / 7 + .5 * (f - .5)), [(0, 'f07828'), (.4, 'ffac40'), (.8, 'ffe080'), (1, 'fff8d0')]); al = np.where(q < 5.2, 1., .50 * np.exp(-((q - 5) / 9) ** 2)); al = np.where(q > 40, 0, al); img[q >= 5.2] = C('ff9838')
-    save('furnace_lava', clamp(np.kron(img, np.ones((2, 2, 1)))), np.kron(al, np.ones((2, 2))), quant=8)
+    save('furnace_lava', clamp(xbr.double(img)), np.kron(al, np.ones((2, 2))), quant=8)
 
 
 def heaps(s, r, a, b):

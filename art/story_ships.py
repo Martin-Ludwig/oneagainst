@@ -9,7 +9,7 @@ from clock import R, drum
 from raster import Canvas, bezier, hexc, rot, slab
 from scene import noise, ramp
 from stage import *
-from story import big, place
+from story import big, place, wide
 from story_august import rect
 from story_home import MATS as HOME, board, bowl_, pot, seat, steam
 from story_low import grid
@@ -180,7 +180,7 @@ def lovly():
 
 def place_cards():
     """The other white one lays a table, all by herself. It is longer than anybody can see, and there is a card at every plate."""
-    s = Stage(); s.a[:] = np.kron(np.clip(sc.far_longtable(False, False), 0, 1)[::2, ::2], np.ones((2, 2, 1)))[30:480 + 30, 40:680] if sc.H >= 510 else np.pad(np.clip(sc.far_longtable(False, False), 0, 1)[30:, 40:680], ((0, 510 - sc.H), (0, 0), (0, 0)), 'edge'); f32(s); yy, xx = grid(); hy = 82
+    s = Stage(); s.a[:] = np.clip(sc.far_longtable(False, False), 0, 1)[30:480 + 30, 40:680] if sc.H >= 510 else np.pad(np.clip(sc.far_longtable(False, False), 0, 1)[30:, 40:680], ((0, 510 - sc.H), (0, 0), (0, 0)), 'edge'); f32(s); yy, xx = grid(); hy = 82
     half = 4 + (yy - hy) * 1.24; on = (yy > hy) & (np.abs(xx - 320) < half); v = clip((yy - hy) / 250); m = (yy > hy) & ~on & (yy > 190); s.a[m] = hx('746888'); s.a[on] = ramp(v, [(0, 'fffaf0'), (.5, 'f0e4e4'), (1, 'd4c8d0')])[on]; m = (yy > hy) & (np.abs(np.abs(xx - 320) - half) < 1 + 3 * v); s.a[m] = hx('d8b060'); f32(s)
     for i in range(16)[::-1]:
         k = 1.5 / (1 + .36 * i); y = hy + 236 * k / 1.5
@@ -396,7 +396,7 @@ def host(pose='idle', i=0, **kw): return of('hostess', pose, i, **kw)
 
 def hall():
     """The hall behind the table, without anybody in it, a little out of focus."""
-    s = Stage(); im = np.clip(back_of_hall(), 0, 1); s.a[:] = np.kron(im, np.ones((2, 2, 1)))[:480, 40:680]; rect(s, 0, 300, 640, 480, '4c4464'); return f32(s)
+    s = Stage(); im = np.clip(back_of_hall(), 0, 1); s.a[:] = wide(im)[:480, 40:680, :3]; rect(s, 0, 300, 640, 480, '4c4464'); return f32(s)
 
 
 @functools.cache
@@ -479,7 +479,7 @@ def three_at_night():
     for x, y, b in zip(r.uniform(0, 640, 150), r.uniform(0, 210, 150) ** 1., r.uniform(0, 1, 150)): rect(s, int(x) // 2 * 2, int(y) // 2 * 2, int(x) // 2 * 2 + 2 + 2 * (b > .93), int(y) // 2 * 2 + 2 + 2 * (b > .93), 'fff8e0' if b > .6 else '8c98d0')
     f32(s)
     def moored(q, x, y, lights, tone=(.50, .54, .84)):
-        im, ox, oy = q; a = np.array(im).astype(np.float32); c = a[..., :3]; Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]; m = np.zeros(X.shape, bool)
+        im, ox, oy = q; F = getattr(im, 'F', 1); a = np.array(im).astype(np.float32); c = a[..., :3]; Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]] / F; m = np.zeros(X.shape, bool)
         for u, v, p, r in lights: m |= ((X - u) / p) ** 2 + ((Y - v) / r) ** 2 < 1
         a[..., :3] = np.where(m[..., None], c * .35 + c.mean(-1, keepdims=True) * np.array([.78, .62, .30]), c * np.array(tone)); big(s, (np.minimum(a, 255).astype(np.uint8), ox, oy), x, y, 1); f32(s)
         for u, v, p, r in lights: s.glow(x - ox + u, y - oy + v, 7 * p ** .8 + 26, 7 * r ** .8 + 26, 'ffc060', .5)
@@ -525,7 +525,7 @@ def tastes():
 
 def in_the_middle():
     """The salt in the middle of the table, where both can reach it, and beside it a second bell."""
-    s = Stage(); w = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1).a; s.a[:] = np.kron(w[60:300:1, 160:480:1], np.ones((2, 2, 1)))[:480, :640]; s.a *= .8; f32(s)
+    s = Stage(); w = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1).a; s.a[:] = wide(w[60:300, 160:480])[:480, :640, :3]; s.a *= .8; f32(s)
     from scipy.ndimage import gaussian_filter; s.a = np.stack([gaussian_filter(s.a[..., i], 4) for i in range(3)], -1); f32(s); yy, xx = grid(); n = noise(480, 640, 5, 2, 9); g = noise(480, 640, 48, 3, 2); m = yy > 250; v = clip((yy - 250) / 230); s.a[m] = ramp(clip(.72 - .5 * v + .24 * (n - .5) + .2 * np.sin(yy / 7 + 5 * g)), [(0, '4c2c2c'), (.5, '9c6444'), (1, 'd8a068')])[m]; rect(s, 0, 248, 640, 253, 'f0c088'); f32(s)
     def salt(c): c.hull((0, 10, 0), drum(9, 14, 26, 12), 'enamel'); c.hull((0, 20, 0), drum(1.4, 14.6, 26), 'teal'); c.blob((0, 21, 0), (12, 5, 12), 'milk'); c.tube([(3, 24, 3), (16, 36, 6)], [1.2], 'wood'); c.blob((2, 24, 3), (3.4, 2, 3), 'wood')
     def bell_(ribbon):

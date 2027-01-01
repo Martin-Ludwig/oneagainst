@@ -1,4 +1,5 @@
 """What the last minute of Thursday needs on the way and on the screen: the little Hopper on the hour hand, pictures for a line and for three moments, small doors, and what is kept in the galley."""
+import raster
 import numpy as np
 from lampbits import art
 from boardbits import hopper_at
@@ -12,7 +13,7 @@ def framed(ops, on=True): return [('ellipse', (0, 0, 28, 28), D_), ('ellipse', (
 
 def handseat(p):
     """He sits on the hour hand and is the first for whom it is Friday. The fat end of the hand hides his feet."""
-    W, H = 150, 148; a = hopper_at(W, H, 78, 120, p['i'], 88); a[110:] = 0; b = art(W, H, [('polygon', (8, 118, 40, 94, 40, 106, 146, 106, 146, 130, 40, 130, 40, 142), D_), ('polygon', (13, 118, 37, 99, 37, 109, 143, 109, 143, 127, 37, 127, 37, 137), '4c5484'), ('polygon', (13, 118, 37, 99, 37, 109, 143, 109, 143, 114, 37, 114, 30, 118), '8c94c8'), ('ellipse', (118, 108, 138, 128), D_), ('ellipse', (121, 111, 135, 125), 'fcd468')]); g = b[..., 3] > 0; a[g] = b[g]; return a, None, None
+    W, H = 150, 148; a = hopper_at(W, H, 78, 120, p['i'], 88); a[110 * raster.FINE:] = 0; b = art(W, H, [('polygon', (8, 118, 40, 94, 40, 106, 146, 106, 146, 130, 40, 130, 40, 142), D_), ('polygon', (13, 118, 37, 99, 37, 109, 143, 109, 143, 127, 37, 127, 37, 137), '4c5484'), ('polygon', (13, 118, 37, 99, 37, 109, 143, 109, 143, 114, 37, 114, 30, 118), '8c94c8'), ('ellipse', (118, 108, 138, 128), D_), ('ellipse', (121, 111, 135, 125), 'fcd468')]); g = b[..., 3] > 0; a[g] = b[g]; return a, None, None
 
 
 def turn(p):

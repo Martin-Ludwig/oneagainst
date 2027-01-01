@@ -1,6 +1,7 @@
 """King Ant once more, seen by somebody who is small: taller than a hero, with the same crown of yellow paper and a corner of the picnic cloth as a cape.
 
 load: what he holds above himself ('crumb', 'cube', 'riva'), up: 0 to 1. He holds it out in front, not over his crown, because the picture ends there. For 'riva' her picture is laid on top, so the game has to leave her out in her own place."""
+import raster
 from smallstuff import *
 
 W, H, OX, OY = SIZE = (248, 214, 132, 12)
@@ -34,10 +35,7 @@ def draw(p):
     if p['sleep'] >= 0: sleepy(c, v(24, 26, 4), p['sleep'])
     out = f.finish(MATS, H_[0], H_[1], h(0, 0))
     if top is None: return out
-    import partner; F = partner.frames(); im = np.asarray(partner.draw_thimble(F['fist'][0] if not isinstance(F['fist'], dict) else F['fist'])[0]); a = np.array(out[0]); x, y = c.project(top)[:2]; x0, y0 = int(round(x)) - partner.OX, int(round(y)) - (partner.H - partner.OY)
-    for j in range(im.shape[0]):
-        for i in range(im.shape[1]):
-            if im[j, i, 3] and 0 <= y0 + j < a.shape[0] and 0 <= x0 + i < a.shape[1]: a[y0 + j, x0 + i] = im[j, i]
+    import partner; F = partner.frames(); im = np.asarray(partner.draw_thimble(F['fist'][0] if not isinstance(F['fist'], dict) else F['fist'])[0]); a = np.array(out[0]); x, y = c.project(top)[:2]; raster.paste(a, im, int(round(x)) - partner.OX, int(round(y)) - (partner.H - partner.OY))
     return (a, *out[1:])
 
 

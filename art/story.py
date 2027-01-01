@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 ART = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(ART, 'concept'))
 import stage
 from stage import *
-import another, hero, magpie, partner, scene_roof, ship
+import another, hero, magpie, partner, raster, rig, scene_roof, ship
 from scene import noise, ramp
 
 AF, HF = another.frames(), hero.frames()
@@ -19,24 +19,34 @@ AS, MS, RS = another.stills(), magpie.stills(), partner.stills()
 riva = lambda a: (partner.draw(RS[a])[0], partner.OX, partner.H - partner.OY)                         # looks to the right like him
 friend = lambda a: (another.draw(AS[a])[0], another.W - another.OX, another.H - another.OY)
 baron = lambda a: (magpie.draw(MS[a])[0], magpie.OX, magpie.H - magpie.OY)
-half = lambda img: solid(np.asarray(Image.fromarray(img).resize((img.shape[1] // 2, img.shape[0] // 2), Image.BOX)).copy())
 NIGHT = dict(sky=(.24, .28, .52), land=(.24, .28, .48)); DUSK = dict(sky=(.96, .64, .56), land=(.86, .66, .70)); DAWN = dict(sky=(1, .86, .82), land=(.98, .86, .84), rays=.6)
+
+
+def half(img):
+    """Somebody further away, half as large."""
+    F = getattr(img, 'F', 1)
+    return raster.painted(img.copy(), 2 * F) if F > 1 else solid(np.asarray(Image.fromarray(img).resize((img.shape[1] // 2, img.shape[0] // 2), Image.BOX)).copy())
 
 
 def solid(a): a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
 
 
+def wide(im):
+    """What is far away lies out of focus like in the game, so it has no grain when it is twice as large."""
+    im = im if isinstance(im, Image.Image) else Image.fromarray((np.clip(im, 0, 1) * 255).round().astype(np.uint8)); return np.asarray(im.convert('RGBA').resize((im.width * 2, im.height * 2), Image.BICUBIC)).astype(np.float32) / 255
+
+
 def place(name, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: True, far=None):
     """A scenery whose things stand at their own distance, as depth.go shows it while nothing moves."""
     s = Stage(); s.a[:] = 0
-    if far is None or isinstance(far, str): far = np.kron(np.asarray(Image.open(f'{ASSETS}/{far or name + "_far"}.png').convert('RGBA')).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32))
+    if far is None or isinstance(far, str): far = wide(Image.open(f'{ASSETS}/{far or name + "_far"}.png'))
     s.paint(far, -40, -30, tint=np.array(sky, np.float32))
     s.layer(name + '_ground', 216, 270, tint=np.array(land, np.float32)); sheet = picture(name + '_mid'); lit = False
     for row in re.findall(r'^\t\{(.*)\},$', open(next(f for f in (f'{ART}/../stands_{name}.go', f'{ART}/../stands_{name}_wall.go') if os.path.exists(f))).read(), re.M):
         u, v, w, h, left, top, x, k, foot = [float(q) for q in row.split(',')[:9]]
         if k >= .45 and not lit: s.layer(name + '_rays', -10, 340, add=True, alpha=rays); lit = True
         if not show(x, k): continue
-        img = np.kron(sheet[int(v):int(v + h), int(u):int(u + w)], np.ones((2, 2, 1), np.float32)); s.paint(img, 2 * round((x + left * 2) / 2), 2 * round((212 + 78 * foot + top * 2) / 2), tint=np.array(land, np.float32))
+        s.paint(sheet[int(v):int(v + h), int(u):int(u + w)], round(x + left), round(212 + 78 * foot + top), tint=np.array(land, np.float32))
     return s
 
 
@@ -115,12 +125,12 @@ def visit():
 
 
 def disc(s, x, y, r, col, edge=0.):
-    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1, xx // 2 * 2 + 1; d = np.hypot(xx - x, yy - y); m = (d <= r) & (d >= edge); s.a[m] = hx(col); return m
+    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; d = np.hypot(xx - x, yy - y); m = (d <= r) & (d >= edge); s.a[m] = hx(col); return m
 
 
 def shadow():
     """The clock tower at night. On its face is a shadow that does not belong to the clock."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = ramp(yy / 400, [(0, '10143a'), (.55, '2a2a64'), (1, '54407c')]); r = np.random.default_rng(8)
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; s.a[:] = ramp(yy / 400, [(0, '10143a'), (.55, '2a2a64'), (1, '54407c')]); r = np.random.default_rng(8)
     for _ in range(90): x, y = int(r.uniform(0, 639)) // 2 * 2, int(r.uniform(0, 250)) // 2 * 2; s.a[y:y + 2, x:x + 2] = hx('dce8ff') * r.uniform(.4, 1)
     n = np.clip((noise(480, 640, 150, 5, 9) - .52) * 5, 0, .5)[..., None]; s.a = s.a * (1 - n) + hx('5c4c8c') * n
     def wall(m, col, seam=True):
@@ -195,7 +205,7 @@ def tear(img):
 
 def ticket(s, x, y, a, k, dim=1.):
     """A price tag in the air, turned by a."""
-    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1 - y, xx // 2 * 2 + 1 - x; u, v = xx * np.cos(a) + yy * np.sin(a), -xx * np.sin(a) + yy * np.cos(a); w, h = 7 * k, 12 * k
+    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy - y, xx - x; u, v = xx * np.cos(a) + yy * np.sin(a), -xx * np.sin(a) + yy * np.cos(a); w, h = 7 * k, 12 * k
     shape = lambda g: (abs(u) < w + g) & (abs(v) < h + g) & (abs(u) - v * 0 + -v < w + h * .55 + g); s.a[shape(2)] = hx('3a2440') * dim; s.a[shape(0)] = hx('fcecc0') * dim
     s.a[np.hypot(u, v + h * .62) < 1.6 * k] = hx('6c4438') * dim; s.a[(abs(u) < w * .55) & ((abs(v - h * .15) < .9 * k) | (abs(v - h * .55) < .9 * k))] = hx('a884b0') * dim
 
@@ -252,7 +262,7 @@ def takeoff():
 
 
 def notice():
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = ramp(yy / 480, [(0, '3c6cb0'), (.6, '9cc8dc'), (1, 'f4e4c0')]); n = np.clip((noise(480, 640, 120, 5, 4) - .5) * 5, 0, .8)[..., None]; s.a = s.a * (1 - n) + n
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; s.a[:] = ramp(yy / 480, [(0, '3c6cb0'), (.6, '9cc8dc'), (1, 'f4e4c0')]); n = np.clip((noise(480, 640, 120, 5, 4) - .5) * 5, 0, .8)[..., None]; s.a = s.a * (1 - n) + n
     def panel(x0, y0, x1, y1, col, cut=0):
         a = np.minimum(np.minimum(xx - x0, x1 - 2 - xx), np.minimum(yy - y0, y1 - 2 - yy)); e = np.minimum(xx - x0, x1 - 2 - xx) + np.minimum(yy - y0, y1 - 2 - yy); m = (a >= 0) & (e >= cut); s.a[m] = np.clip(hx(col) * (1 + .10 * ((xx - x0) / (x1 - x0) - .5))[..., None], 0, 1)[m]
         s.a[m & ((xx - x0 < 4) | (y1 - 2 - yy < 4))] *= .72; hi = m & ((x1 - 2 - xx < 4) | (yy - y0 < 4)); s.a[hi] = np.minimum(s.a[hi] * 1.16, 1)
@@ -270,19 +280,25 @@ def notice():
     d = np.hypot(xx - 396, yy - 408); s.a[(abs(d - 36) < 2.4) | (abs(d - 28) < 1.4)] = hx('c83848'); s.text('400', 396, 402, 'c83848', 2, None, True); s.a[190:212, 314:342] = hx('e8dca0'); return s
 
 
-SIZES = dict(takeoff=1, carried=1)                                                 # the others are half as large
 NAMES = dict(friend='friend_', bell='bell_', moth='moth_', beam='beam_')                              # the figure or the thing has the name already
 ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
+
+
+# Where Tau and Riva sit down and the picture has no chair for them, they bring their stools.
+STOOLS = set('''alone_why_doesnt_he bill_head_in_the_basket bill_rolls_out bill_we_won chair_four_on_a_bench chair_knock chair_shares_his_bread even_soup
+    giant_table_on_his_hand gong_first_chair inside_no_job inside_she_says_it inside_spoons inside_still_warm lamps_in_the_snow lamps_morning lamps_two_sugars
+    mended notes past_beside sitdown slice_one_paw_down table_two_chairs cabinet_two_dented_spoons crank_lift rusk_nobody_wanted_to_start
+    sale_quite_short spoon_six_in_the_morning title_fewer_pins told_new_dents told_the_heap'''.split())
 
 
 def one(n, keep=True):
     import acts, story_after, story_august, story_bay, story_case, story_dusk, story_evenfield, story_guffaw, story_home, story_low, story_passage, story_picnic, story_post, story_refund, story_rounds, story_shelf, story_verdict, story_view, story_yesterday
     paint = next((getattr(m, getattr(m, 'NAMES', NAMES).get(n, n)) for m in (story_after, story_dusk, story_low, story_home, story_case, story_verdict, story_refund, story_august, story_rounds, story_bay, story_picnic, story_guffaw, story_view, story_post, story_yesterday, story_shelf, story_evenfield, story_passage, *acts.all_of('STILLS')) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
-    a = paint().a
-    if not keep: return                                                             # only to see what is on it, see looks.py
+    rig.stools = n in STOOLS
+    if not keep: paint(); return                                                    # only to see what is on it, see looks.py
+    a = stage.finely(paint).a
     im = Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8))
-    if n not in SIZES: im = im.resize((320, 240), Image.BOX)
-    rich = n in SIZES or n in story_home.ALL + story_after.ALL or n in ('breakfast', 'patch', 'gulls'); im.quantize(256 if rich else 128, method=1 if rich else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
+    im.quantize(256, method=1, kmeans=4, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':

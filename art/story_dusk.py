@@ -71,7 +71,7 @@ def bell(swing=0., size=1.):
 
 def bubble(s, x, y, k=1., tail=-1):
     """A speech bubble with nothing in it. tail: the side where the sound would come from."""
-    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1, xx // 2 * 2 + 1; w, h = 38 * k, 24 * k
+    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; w, h = 38 * k, 24 * k
     def shape(g): t = (yy - y - h * .6) / (h * .95); return ((np.abs((xx - x) / (w + g)) ** 3 + np.abs((yy - y) / (h + g)) ** 3) < 1) | ((t > 0) & (t < 1 + g / h) & (np.abs(xx - x - tail * w * (.45 + .5 * t)) < (1 - t) * 8 * k + g))
     s.a[shape(4)] = hx('2c2044'); s.a[shape(0)] = hx('fff4e0'); s.a[shape(0) & (yy > y + h * .45)] = hx('dcc8dc')
 
@@ -79,7 +79,7 @@ def bubble(s, x, y, k=1., tail=-1):
 @lru_cache
 def whole():
     """The evening before anybody has cut something out of it, in the pixels of the game."""
-    img = scene_dusk.evening(); h, w = img.shape[0] // 2, img.shape[1] // 2; img = img[:2 * h, :2 * w].reshape(h, 2, w, 2, 3).mean((1, 3)); return np.kron(np.dstack([img, np.ones((h, w))]), np.ones((2, 2, 1))).astype(np.float32)
+    img = scene_dusk.evening(); h, w = img.shape[0] // 2 * 2, img.shape[1] // 2 * 2; return np.dstack([img[:h, :w], np.ones((h, w))]).astype(np.float32)
 
 
 def sky(rays_=.6, dy=0):
@@ -89,7 +89,7 @@ def sky(rays_=.6, dy=0):
 
 def quay(s, y0=276, water=226):
     """Water with the last light on it, and the planks of the harbour."""
-    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; k = np.clip((xx / 640 - .2) / .6, 0, 1)[..., None]
+    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; k = np.clip((xx / 640 - .2) / .6, 0, 1)[..., None]
     sea = ramp((yy - water) / (y0 - water), [(0, 'c87c70'), (.5, '7c4c74'), (1, '3c2c5c')]) * (1 - k) + ramp((yy - water) / (y0 - water), [(0, '84a0bc'), (.5, '50609c'), (1, '30305c')]) * k
     wave = np.sin(yy * 1.9 + 3 * np.sin(xx / 23)) * np.sin(xx / 17 + yy / 5) > .55; m = (yy >= water) & (yy < y0); s.a[m] = sea[m]; s.a[m & wave] = np.clip(sea * 1.35 + .03, 0, 1)[m & wave]
     row = (yy - y0) / 26; n = noise(480, 640, 9, 2, 5); d = np.maximum(yy - y0, 0) + 60; u = (xx - 320) / d * 60; board = np.floor(u / 26); tone = np.random.default_rng(3).random(200)[(board.astype(int) + 100) % 200]
@@ -123,7 +123,7 @@ def town_eventide():
 
 def evening():
     """The strip between the desert and the ice from above, and the ship on its way there."""
-    s = sky(.8, 26); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; base = 226; d = np.clip((yy - base) / 150, 0, 1.4)
+    s = sky(.8, 26); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; base = 226; d = np.clip((yy - base) / 150, 0, 1.4)
     n, f = noise(480, 640, 60, 4, 12), noise(480, 640, 10, 3, 13); u = (xx - 320) / (.30 + d) / 640 + (n - .5) * .5
     sand = ramp(np.clip(.5 + .34 * np.sin(yy / (1.6 + 5 * d) + 2.4 * np.sin(xx / 60 + d * 4)) + (f - .5) * .3, 0, 1), [(0, 'a04c3c'), (.5, 'd47844'), (1, 'f8b468')]); ice = ramp(np.clip(n * .8 + (f - .5) * .5 + .1, 0, 1), [(0, '7c9cc8'), (.5, 'a4c4e0'), (1, 'dcf0fc')]); land = ramp(np.clip(n + (f - .5) * .4, 0, 1), [(0, '3c3064'), (.5, '584a84'), (1, '7864a0')])
     ice[(np.abs(noise(480, 640, 26, 2, 19) - .5) < .012)] = hx('6484b8')
@@ -246,7 +246,7 @@ def encore():
 
 def wheel():
     """The highest cabin of a big wheel that stands still, and two who have the whole evening for themselves."""
-    s = sky(.9, 28); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2
+    s = sky(.9, 28); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx
     r = np.random.default_rng(21); lamps = [(r.uniform(0, 640), 322 + r.uniform(0, 1) ** 1.4 * 120, r.integers(4)) for _ in range(90)]       # the lamps of the fair, far below
     m = yy > 300 + 6 * np.sin(xx / 60) + 4 * np.sin(xx / 23); s.a[m] = ramp((yy - 300) / 130, [(0, '4c3468'), (1, '1c1638')])[m]
     for x in range(14, 640, 58):                                                                # and its tents
@@ -277,7 +277,7 @@ def steps():
 
 def costume():
     """The two bunks of the ship. In one hangs what somebody wore for Case 212, and it was sewn by hand."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 60, 3, 9); s.a[:] = ramp(np.clip(.62 - yy / 900 + .16 * (n - .5) - .3 * np.abs(xx / 640 - .42), 0, 1), [(0, '141230'), (.5, '34386c'), (1, '6c7cac')])
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; n = noise(480, 640, 60, 3, 9); s.a[:] = ramp(np.clip(.62 - yy / 900 + .16 * (n - .5) - .3 * np.abs(xx / 640 - .42), 0, 1), [(0, '141230'), (.5, '34386c'), (1, '6c7cac')])
     for x in range(-30, 640, 134): s.a[:, max(x, 0):max(x + 3, 0)] = hx('1c1c44'); s.a[:, max(x + 3, 0):max(x + 5, 0)] *= 1.25
     for x in range(-14, 640, 134):
         for y in (30, 170, 310): m = np.hypot(xx - x, yy - y) < 5; s.a[m] = hx('8494bc')
@@ -300,7 +300,7 @@ def costume():
 
 def jars():
     """Behind the stage: everything that has gone quiet, in jars, with a label on each. In one of them somebody hops."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 40, 3, 19); s.a[:] = ramp(np.clip(.5 + .3 * (n - .5) - .5 * np.abs(xx / 640 - .5), 0, 1), [(0, '120a24'), (.6, '34204c'), (1, '54386c')])
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; n = noise(480, 640, 40, 3, 19); s.a[:] = ramp(np.clip(.5 + .3 * (n - .5) - .5 * np.abs(xx / 640 - .5), 0, 1), [(0, '120a24'), (.6, '34204c'), (1, '54386c')])
     r = np.random.default_rng(12); kinds = [('jar', 'ffd070'), ('mint', '70e8c8'), ('berry', 'ff90d0'), ('blue', '80b8ff')]
     mats = MATS | {'mint': ([hexc(c) for c in ('1c6058', '40b098', '8cf0d4', 'e0fff4')], 'glow'), 'berry': ([hexc(c) for c in ('742860', 'd05ca0', 'ffa0d8', 'ffe4f8')], 'glow'), 'blue': ([hexc(c) for c in ('28407c', '5080d0', '98c4ff', 'e8f4ff')], 'glow')}
     def glass(m, w, h):
@@ -361,7 +361,7 @@ def snore():
 
 def receipt():
     """What hangs in her box, in a golden frame."""
-    s = night(.7); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = hx('4c2050'); s.a *= (.8 + .28 * np.cos(xx / 13))[..., None] * np.interp(np.hypot(xx - 320, yy - 180), [0, 420], [1.25, .4])[..., None]
+    s = night(.7); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; s.a[:] = hx('4c2050'); s.a *= (.8 + .28 * np.cos(xx / 13))[..., None] * np.interp(np.hypot(xx - 320, yy - 180), [0, 420], [1.25, .4])[..., None]
     x0, y0, x1, y1 = 158, 52, 482, 312; s.a[y0 - 14:y1 + 34, x0 - 18:x1 + 34] *= .6
     for q, col in ((26, '3c2030'), (22, '8c5828'), (16, 'e8b048'), (8, 'fff0b0'), (4, 'a86c30')): s.a[y0 - q:y1 + q, x0 - q:x1 + q] = hx(col)
     s.a[y0:y1, x0:x1] = hx('fcf0d4'); s.a[y1 - 4:y1, x0:x1] = hx('d8c4a0'); ink = '3a2a4c'
@@ -375,7 +375,7 @@ def receipt():
 
 def notes():
     """The usual room. A wall full of notes with a name on each, the last one is empty, and on the door hangs a piece of a ship."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = ramp(np.interp(np.hypot((xx - 250) / 1.4, yy - 170), [0, 360], [1, 0]), [(0, '241838'), (.5, '4c3868'), (1, '7c5c90')])
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; s.a[:] = ramp(np.interp(np.hypot((xx - 250) / 1.4, yy - 170), [0, 360], [1, 0]), [(0, '241838'), (.5, '4c3868'), (1, '7c5c90')])
     for x in range(0, 640, 46): s.a[:, x:x + 2] *= .8
     r = np.random.default_rng(3); papers = ('fcf0d4', 'f8dcc8', 'e0e4f4', 'f4e8a8', 'ecd8f0')
     for j in range(13):
@@ -405,7 +405,7 @@ def hull():
 
 def second():
     """Two bowls, one of them turned over, and what was stuck under it."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 90, 3, 5); s.a[:] = ramp(np.clip(.5 + .32 * np.sin(yy / 5 + 2.4 * n * 6) * .3 + (n - .5) * .5, 0, 1), [(0, '6c4038'), (.5, '94604c'), (1, 'b87c58')])
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; n = noise(480, 640, 90, 3, 5); s.a[:] = ramp(np.clip(.5 + .32 * np.sin(yy / 5 + 2.4 * n * 6) * .3 + (n - .5) * .5, 0, 1), [(0, '6c4038'), (.5, '94604c'), (1, 'b87c58')])
     for y in (96, 218, 340): s.a[y:y + 4] *= .55; s.a[y + 4:y + 6] *= 1.15
     c = Canvas(130, 90, 65, 20, yaw=0, pitch=52); c.hull((0, 4, 0), drum(4, 20, 24, 30), 'enamel'); c.hull((0, 11, 0), drum(4, 30, 24, 38), 'enamel', new=False); c.hull((0, 15.6, 0), drum(.6, 34, 24), 'copper'); stand(s, done(c), 112, 190, 2, shadow=.3)
     for k, col in ((1., 'a85c34'), (.86, 'd8884c'), (.6, 'e8a460')): s.a[np.hypot((xx - 110) / 64, (yy - 158 - 6 * k) / 48) < k] = hx(col)
@@ -424,7 +424,7 @@ def mayor():
     """He has cut the night into pieces and keeps a book of who has got how much."""
     s = soften(place('dusk', rays=.5), 2); s.a *= np.array([.72, .68, .88], np.float32); s.glow(330, 210, 460, 400, '8c78ff', .3); big(s, figure('nightmayor', 'idle'), 330, 410, 3)
     for x, y, r in ((70, 150, 30), (150, 92, 22), (520, 110, 26), (584, 190, 34), (470, 60, 16)):                                    # nights to hire, each a piece of the sky
-        yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1, xx // 2 * 2 + 1; d = np.maximum(np.abs(xx - x) / 1.3, np.abs(yy - y)); s.a[d < r + 3] = hx('0c0a20'); s.a[d < r] = hx('28307c')
+        yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; d = np.maximum(np.abs(xx - x) / 1.3, np.abs(yy - y)); s.a[d < r + 3] = hx('0c0a20'); s.a[d < r] = hx('28307c')
         s.a[y - r - 14:y - r, x - 1:x + 1] = hx('d8c890'); q = np.random.default_rng(x)
         for _ in range(int(r / 3)): u, v = x + int(q.uniform(-r, r)), y + int(q.uniform(-r * .8, r * .8)); s.a[v // 2 * 2:v // 2 * 2 + 2, u // 2 * 2:u // 2 * 2 + 2] = hx('fff4d0')
     dark(s, 352, 396, .12); return s
@@ -446,7 +446,7 @@ def aria():
 
 def parked():
     """The ship stands still above the roofs, and its shadow is a night for the whole town."""
-    s = sky(.55, 26); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; d = np.hypot((xx - 320) / 1.5, yy - 60)
+    s = sky(.55, 26); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; d = np.hypot((xx - 320) / 1.5, yy - 60)
     c = ship.ship(ship.ORDER, yaw=-8, legs=False); s.a = s.a.astype(np.float32); s.glow(320, 110, 640, 230, '54b8f4', .35); s.sprite(ship.finish(c), 150, 162, 318, 216, 2)
     beam = (yy > 196) & (np.abs(xx - 320) < 150 + (yy - 196) * .75); s.a[beam] = s.a[beam] * .42 + hx('0c0c2c') * .4
     r = np.random.default_rng(4)

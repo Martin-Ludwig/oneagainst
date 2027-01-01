@@ -38,7 +38,7 @@ WARM = np.array([1.06, .92, .82], np.float32)
 def far(kind):
     if kind == 'hall': img = blur(clip(Y.hall(False)), .5)
     if kind == 'evening': img = L.sky((0, '2c3c70'), (.3, '50609c'), (.55, '9484b0'), (.72, 'dca8a8'), (.84, 'f4c8a0'), (1, '8c7c9c')); L.stars(img, 40, 70, 5); Y.works(img, 40, 230, '4c4878'); m = L.YY > 230; img[m] = ramp(clip(.70 - (L.YY - 230) / 130 + .2 * (noise(L.H, L.W, 50, 3, 4) - .5)), [(0, '6c5868'), (1, 'd4b4a4')])[m]
-    a = np.dstack([np.concatenate([img[19::-1], img]), np.ones((320, 720))]); return np.kron(clip(a[::2, ::2]), np.ones((2, 2, 1))).astype(np.float32)
+    a = np.dstack([np.concatenate([img[19::-1], img]), np.ones((320, 720))]); return clip(a).astype(np.float32)
 
 
 def hall(ships=False, show=NONE, bright=0.):

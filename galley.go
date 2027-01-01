@@ -21,6 +21,9 @@ var souvenirsAt = map[string]rl.Vector2{
 // souvenirCell is the width of one of them in their picture.
 const souvenirCell = 24
 
+// souvenirFine is how many pixels of their picture stand for one of them.
+const souvenirFine = 4
+
 // galleyLight are the slides that show the galley, and the light in it.
 var galleyLight = map[string]rl.Color{
 	"homely": rl.White, "together": rl.White, "curtains": rl.White, "court": rl.White, "supper": rl.White,
@@ -40,10 +43,10 @@ func (h *hud) souvenirs(slide string, p *core.Profile) {
 	if h.galley.ID == 0 {
 		h.galley = loadTexture("galley", rl.FilterPoint)
 	}
-	const cell, zoom = souvenirCell, 4
+	const cell, zoom = souvenirCell, souvenirFine
 	for i, s := range core.Souvenirs {
 		if at := souvenirsAt[s.Key]; s.AtHome(p) && !slices.Contains(taken[slide], s.Key) {
-			src := rl.Rectangle{X: float32(i) * cell, Width: cell, Height: cell}
+			src := rl.Rectangle{X: float32(i) * cell * zoom, Width: cell * zoom, Height: cell * zoom}
 			dst := rl.Rectangle{X: at.X - cell*zoom/2, Y: at.Y, Width: cell * zoom, Height: cell * zoom}
 			rl.DrawTexturePro(h.galley, src, dst, rl.Vector2{}, 0, light)
 		}

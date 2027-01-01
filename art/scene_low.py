@@ -9,6 +9,8 @@ bath     the lowest place of all: wet sand, boats on stilts and a lighthouse far
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from clock import R, disc, drum
@@ -290,6 +292,7 @@ PLACES = {   # near and far air, darkest tone, tone in the shade, then what stan
 }
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid(place):
     near, away, dark, shade, all_ = PLACES[place]
     with ProcessPoolExecutor(3) as ex: done = [j.result() for j in [ex.submit(thing, fn, a) for fn, *a in all_]]
@@ -323,12 +326,12 @@ def ground(place):
         wet = noise(h * 3, w, 50, 3, 61)[::3] > .60; img[wet] = img[wet] * .62 + C('8c88c0') * .32
     else:
         img = pick(.26 + .42 * fine + .3 * (big - .5) + .24 * pool + .1 * np.sin(v / 7 + 3 * mid_), '5c4058', '7c5868', 'a07878', 'c49c88', 'e4c4a0'); wet = noise(h * 3, w, 56, 4, 71)[::3] + .08 * pool; m = wet > .57; img[m] = (pick(clamp((yy - yh) / 60), 'f0b898', 'dca098', 'c88c98', 'a47c98', '7c6898', '645c90', '4c5088') * .9)[m]; img[(wet > .555) & (wet <= .57)] = C('4c3450')
-    img = np.kron(img, np.ones((2, 2, 1))); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0; near, away, dark = (C(c) for c in PLACES[place][:3])
+    img = xbr.double(img); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0; near, away, dark = (C(c) for c in PLACES[place][:3])
     for fn, x, k, *_ in PLACES[place][4]:                                                                                                          # everything has a shadow
         foot = HORIZON + 78 * k; m = np.exp(-(((X - x - 26 * k) / (54 * k)) ** 2 + ((Y - foot) / (7 * k + 1)) ** 2) * 1.6); img *= (1 - .42 * m)[..., None]
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .66, .32, .12])[..., None]; img = clamp(img * (shade + (1 - shade) * dark * .8) + (1 - shade) * dark * .3)
     img = over(img, np.broadcast_to(away, img.shape), np.interp(Y, [222, 266], [.6, 0]))
-    s = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - s) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * s                  # calm behind the fighters
+    s = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - s) + blur(img, 2.8) * s                  # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     save(place + '_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 3), quant=4, colours=200)
 

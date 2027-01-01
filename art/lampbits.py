@@ -1,13 +1,14 @@
 """What hangs and glows in the last act of the saga: the lamp over the ring with its light, small lamps on the edge of the ring, and eyes that glow in the dark. Plain flat pictures."""
+import raster
 import numpy as np
 from PIL import Image, ImageDraw
 
 
 def art(w, h, ops, k=4):
     """ops: shapes on a picture k times as large, made small without soft edges."""
-    im = Image.new('RGBA', (w * k, h * k)); d = ImageDraw.Draw(im)
+    F = raster.FINE; im = Image.new('RGBA', (w * k * F, h * k * F)); d = ImageDraw.Draw(im); K = k; k *= F
     for f, P, c in ops: q = [x * k for x in P]; c = tuple(int(c[i:i + 2], 16) for i in range(0, len(c), 2)); getattr(d, f)(q, fill=c if len(c) == 4 else (*c, 255))
-    return np.array(im)[k // 2::k, k // 2::k]
+    return raster.painted(np.array(im)[K // 2::K, K // 2::K], F)
 
 
 def lamp(p):
@@ -20,7 +21,7 @@ def lamp(p):
 
 def cone(p):
     """Its light, 160x150, to be drawn with half of its strength below the lamp: wide at the bottom, an oval on the ground."""
-    Y, X = np.mgrid[0:150, 0:160].astype(float); X -= 80; a = np.zeros((150, 160, 4), np.uint8)
+    Y, X = raster.units(150, 160); X = X - 80.; a = raster.empty(150, 160)
     for w, al in ((1., 46), (.72, 66)): m = ((np.abs(X) < (13 + (Y / 132) * 60) * w) & (Y < 132)) | (np.hypot(X / (73 * w), (Y - 132) / (15 * w)) < 1); a[m] = (255, 232, 156, al)
     return a, None, None
 
@@ -51,14 +52,14 @@ def door(p):
     a = art(48, 50, o)
 
     def put(im, ox, oy, x, y, k):
-        q = Image.fromarray(np.asarray(im).astype(np.uint8)); q = np.array(q.resize((int(q.width * k), int(q.height * k)), 0)); X, Y = int(x - ox * k), int(y - oy * k)
+        q = Image.fromarray(np.asarray(im).astype(np.uint8)); F = raster.FINE; q = np.array(q.resize((int(q.width * k), int(q.height * k)), 0)); X, Y = int((x - ox * k) * F), int((y - oy * k) * F)
         for j in range(q.shape[0]):
             for i in range(q.shape[1]):
-                if q[j, i, 3] > 128 and 5 <= X + i <= 31 and 4 <= Y + j <= 46: a[Y + j, X + i] = q[j, i]
+                if q[j, i, 3] > 128 and 5 * F <= X + i < 32 * F and 4 * F <= Y + j < 47 * F: a[Y + j, X + i] = q[j, i]
     who = dict(cake=(('a', 11), ('child', 25)), dance=(('farmer', 11), ('e', 25)), lamps=(('b', 18),)).get(w, ()); i = p.get('i', 0)
     for n, (s, x) in enumerate(who): put(draw(F(s)['glad' if w != 'lamps' else 'waves'][(i + n) % 2])[0], X0, H0 - Y0, x, 46 - (2 * ((i + n) % 2) if w == 'dance' else 0), .30)
-    if w == 'cake': a = np.array(a); im = Image.fromarray(a); d = ImageDraw.Draw(im); d.rectangle((12, 37, 23, 45), fill=(76, 28, 60, 255)); d.rectangle((13, 41, 22, 44), fill=(212, 160, 96, 255)); d.rectangle((13, 38, 22, 40), fill=(252, 232, 240, 255)); [d.point((x, 36 - i), fill=(248, 152, 48, 255)) for x in (15, 18, 21)]; a = np.array(im)
-    if w == 'lamps': im = Image.fromarray(a); d = ImageDraw.Draw(im); [(d.rectangle((x, 38, x + 5, 45), fill=(16, 18, 42, 255)), d.rectangle((x + 1, 39, x + 4, 44), fill=(255, 208, 96, 255))) for x in (6, 25)]; a = np.array(im)
+    if w == 'cake': b = art(48, 50, [('rectangle', (12, 37, 23.9, 45.9), '4c1c3c'), ('rectangle', (13, 41, 22.9, 44.9), 'd4a060'), ('rectangle', (13, 38, 22.9, 40.9), 'fce8f0')] + [('rectangle', (x, 36 - i, x + .9, 36.9 - i), 'f89830') for x in (15, 18, 21)]); m = b[..., 3] > 0; a[m] = b[m]
+    if w == 'lamps': b = art(48, 50, [q for x in (6, 25) for q in (('rectangle', (x, 38, x + 5.9, 45.9), '10122a'), ('rectangle', (x + 1, 39, x + 4.9, 44.9), 'ffd060'))]); m = b[..., 3] > 0; a[m] = b[m]
     if w == 'hopper': import bighopper as b; put(b.draw(b.frames()['nods'][i % 2])[0], b.OX, b.H - b.OY, 23, 66, .52)
     return a, None, None
 

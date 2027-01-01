@@ -24,9 +24,9 @@ func (s *scene) stand(fig *figure, f frame, x, y, dir float32) {
 	drawShadow(fig.base, f, x, y, dir, 0.46)
 	drawFacing(fig.base, f, x, y, dir, rl.White)
 	s.light(func() {
-		drawFacing(fig.light, f, x, y, dir, rl.Fade(keyLight, 0.22))
+		drawFacing(fig.light, f.dim(), x, y, dir, rl.Fade(keyLight, 0.22))
 		if s.flash > 0.02 {
-			drawFacing(fig.light, f, x, y, dir, rl.Fade(s.flashOf, s.flash*0.6))
+			drawFacing(fig.light, f.dim(), x, y, dir, rl.Fade(s.flashOf, s.flash*0.6))
 		}
 	})
 }

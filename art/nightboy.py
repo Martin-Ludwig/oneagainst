@@ -1,4 +1,5 @@
 """Night Mayor, aged seven: the same boy of night as nightmayor.py, long before the beard. A hat that he will grow into, a bed sheet for a cloak and a torch, because he is not tired."""
+import raster
 from guffaw import *
 from nightmayor import MATS as NIGHT
 from raster import mix
@@ -14,7 +15,7 @@ def light(img, a, b, length):
     if length < 2: return img
     a, b = np.array(a, float) + (OX, H - OY), np.array(b, float) + (OX, H - OY); d = b - a; n = np.linalg.norm(d)
     if n < 2: return img
-    d = d / n; yy, xx = np.mgrid[0:H, 0:W] + .5; u = (xx - b[0]) * d[0] + (yy - b[1]) * d[1]; v = np.abs((yy - b[1]) * d[0] - (xx - b[0]) * d[1]); m = (u > 0) & (u < length * 1.1 - .02 * v * v) & (v < 4.6 + .36 * u) & (img[..., 3] == 0)
+    d = d / n; yy, xx = raster.units(H, W); yy, xx = yy + .5, xx + .5; u = (xx - b[0]) * d[0] + (yy - b[1]) * d[1]; v = np.abs((yy - b[1]) * d[0] - (xx - b[0]) * d[1]); m = (u > 0) & (u < length * 1.1 - .02 * v * v) & (v < 4.6 + .36 * u) & (img[..., 3] == 0)
     img = img.copy(); img[m, :3] = (255, 236, 150); img[m, 3] = np.array([176, 128, 84])[np.clip(u[m] / length * 3, 0, 2).astype(int)]; return img
 
 

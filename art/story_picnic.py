@@ -6,7 +6,7 @@ from picnic import LOADS, PICNIC, R, basket, beaker, crumb, facing, starcrumb
 from raster import Canvas, bezier, crag, hexc, rot, slab
 from scene import noise, ramp
 from stage import *
-from story import big, dark, place
+from story import big, dark, place, wide
 from story_august import rect
 from story_low import grid, soften
 
@@ -103,7 +103,7 @@ def tag():
 
 def view(evening=False):
     """The land below, and the top of the hill in front."""
-    s = Stage(); far = np.kron(picture('hill_far')[..., :3], np.ones((2, 2, 1), np.float32)); s.a[:300] = far[20:320, 40:680]; s.a[300:] = s.a[299]
+    s = Stage(); far = wide(picture('hill_far'))[..., :3]; s.a[:300] = far[20:320, 40:680]; s.a[300:] = s.a[299]
     if evening:
         yy, xx = grid(); l = s.a @ np.array([.3, .59, .11], np.float32); w = ramp(np.clip(yy / 230, 0, 1), [(0, '3c3c84'), (.35, '9464a0'), (.65, 'f0908c'), (.85, 'ffc890'), (1, 'ffe4a8')]); k = np.interp(yy, [150, 210, 300], [.80, .44, .32])[..., None]; s.a = (s.a * (1 - k) + w * (.45 + .75 * l[..., None]) * k); s.a *= np.array([1., .90, .92]); s.a = np.clip(s.a, 0, 1).astype(np.float32); s.glow(520, 196, 420, 220, 'ffd890', .5)
     return s

@@ -27,6 +27,7 @@ def pose(**kw): return make(BASE, **kw)
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=36, pitch=9, mirror=True)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     c.world = rot('z', p['body']) * SCALE; c.stretched = True
     B = rot('z', -p['lean']) @ rot('x', p['roll'])
     o = np.array([-2, 21, 0]) + np.array(p['pos'], float)      # below the middle of the house

@@ -112,12 +112,13 @@ def boats():
     assets/boat_chart.png for the star chart. Both are the one of the stills. python3 art/act_bill.py paints them."""
     from PIL import Image
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))   # the stills stand on its stage.py
-    import story_piggy
+    import build, raster, story_piggy
     from raster import hexc
+    raster.FINE = 2                                                                 # nothing else is painted by this program
     story_piggy.pic = lambda s, im, x, y, k: im                                     # the boat alone, not in a still
-    img = np.asarray(story_piggy.postboat(None, 0, 0)[0]); im = Image.fromarray(img); im = im.crop(im.getbbox()); here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+    img = build.sharp(story_piggy.postboat(None, 0, 0)[0]); im = Image.fromarray(img); im = im.crop(im.getbbox()); here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
     im.save(os.path.join(here, 'boat_menu.png'), optimize=True)
-    a = np.array(im.resize((40, round(im.height * 40 / im.width)), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a = np.pad(a, ((1, 1), (1, 1), (0, 0))); m = a[..., 3] > 0
+    a = np.array(im.resize((80, round(im.height * 80 / im.width)), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a = np.pad(a, ((1, 1), (1, 1), (0, 0))); m = a[..., 3] > 0
     a[~m & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1))] = (*hexc('181230'), 255)
     Image.fromarray(a).save(os.path.join(here, 'boat_chart.png'), optimize=True)
 

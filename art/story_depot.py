@@ -114,7 +114,7 @@ def letter():
     rect(s, 296, 6, 364, 46, 'f4f0e4'); rect(s, 296, 44, 364, 46, 'a8a090'); s.text('A', 330, 12, INK, 4, None, True)
     bag(s, 418, 334, 2); big(s, her('sit', handL=(20, 42, -11), nod=-5), 330, 352, 3, True)
     filed(s, 372, 224)
-    cloth(s, ((40, 398), (150, 382), (262, 392), (318, 380), (330, 352)), (16, 9)); big(s, patch('raise', 2), 96, 392, 3); dark(s, 368, 406, .14); return s
+    cloth(s, ((40, 398), (150, 382), (262, 392), (318, 380), (330, 352)), (16, 9)); big(s, patch('rest', 1), 96, 392, 3); dark(s, 368, 406, .14); return s
 
 
 def lowest():

@@ -87,6 +87,6 @@ def SOUVENIRS():
         def paint():
             from PIL import Image
             import twelvebits
-            im = Image.fromarray(np.asarray(twelvebits.minute(dict(k=k))[0])).resize((24, 19), Image.BOX); a = np.asarray(im).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
+            import raster; return raster.shrunk(Image.fromarray(np.asarray(twelvebits.minute(dict(k=k))[0])), (24, 19))
         return paint
     return dict(twice_landing=small(0), twice_breakfast=small(1), twice_feast=small(2))

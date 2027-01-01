@@ -51,7 +51,7 @@ def pencil():
     import story_ships
     im = Image.fromarray(np.asarray(story_ships.half_pencil()[0])).convert('RGBA'); im = im.crop(im.getbbox())
     k = min(20 / im.height, 24 / im.width); size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
-    a = np.asarray(im.resize(size, Image.BOX)).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
+    import raster; return raster.shrunk(im, size)
 
 
 def TOWNS():

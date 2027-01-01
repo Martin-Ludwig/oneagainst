@@ -1,4 +1,5 @@
 """What the third course needs on the way and on the screen: grains of salt on whoever was hit, the little Hopper on his back in the water, a boat with wet windows, tally marks, and one single pinch."""
+import raster
 import numpy as np
 from coursebits import *
 from coursebits import B_, CR, E_, K, L_, P_
@@ -23,8 +24,8 @@ def onbody(p):
 def floats(p):
     """The little Hopper lies on his back in the water and reads, 190x120. The water hides his feet."""
     from PIL import Image
-    W, H = 190, 120; i = p['i']; a = hopper_at(150, 150, 74, 140, 0); im = Image.fromarray(a).rotate(62, resample=0, expand=False, center=(74, 100)); b = np.asarray(im); f = np.zeros((H, W, 4), np.uint8); ys, xs = np.nonzero(b[..., 3]); Y, X = ys - 26 + (i % 2), xs + 18; k = (Y >= 0) & (Y < H) & (X >= 0) & (X < W); f[Y[k], X[k]] = b[ys[k], xs[k]]
-    w = 76 + 1.6 * np.sin(np.arange(W) / 9 + i * 1.57); yy = np.arange(H)[:, None]; sea = (yy > w[None]) & (((np.arange(W)[None] - 95) / 92) ** 2 + ((yy - 76) / 40) ** 2 < 1); e = np.abs(yy - w[None]) < 1.3; f[sea] = (76, 152, 188, 255); f[sea & ((yy + np.arange(W)[None] // 9) % 11 < 1.4)] = (132, 200, 220, 255); f[e & (np.abs(np.arange(W)[None] - 95) < 91)] = (240, 252, 252, 255)
+    W, H = 190, 120; i = p['i']; a = hopper_at(150, 150, 74, 140, 0); im = Image.fromarray(a).rotate(62, resample=0, expand=False, center=(74 * raster.FINE, 100 * raster.FINE)); f = raster.empty(H, W); raster.paste(f, np.asarray(im), 18, i % 2 - 26)
+    yy, xx = raster.units(H, W); w = 76 + 1.6 * np.sin(xx[0] / 9 + i * 1.57); sea = (yy > w[None]) & (((xx - 95) / 92) ** 2 + ((yy - 76) / 40) ** 2 < 1); e = np.abs(yy - w[None]) < 1.3; f[sea] = (76, 152, 188, 255); f[sea & ((yy + xx // 9) % 11 < 1.4)] = (132, 200, 220, 255); f[e & (np.abs(xx - 95) < 91)] = (240, 252, 252, 255)
     o = art(W, H, [P_(K, 34, 30, 52, 36, 52, 62, 34, 56), P_(K, 52, 36, 70, 30, 70, 56, 52, 62), P_('e8a85c', 36, 33, 51, 38, 51, 59, 36, 54), P_('c07c3c', 53, 38, 68, 33, 68, 54, 53, 59)]); m = o[..., 3] > 0; f[m] = o[m]; return f, None, None
 
 

@@ -128,7 +128,7 @@ def bridge():
     for x, y, _ in pts[1::5]: c.tube([(x, -8, 11), (x, y, 11)], [2.4], 'wood'); c.tube([(x, y, -12), (x, y + 21, -12)], [1.7], 'edge')
     c.tube([(x, y + 21, -12) for x, y, _ in pts], [1.6], 'edge'); s.sprite(*done(c), 264, 420, 2); keep = s.a.copy()
     ripple(s, 122, 262, (70, 112, 156, 202, 250), .8, 'b0fff0', .85, -1.25, 1.0, 3., .30)
-    im, ox, oy = neighbor.draw('girl', 'call'); im = im.copy(); q = im[..., 3] > 0; l = im[..., :3].astype(float).mean(-1) / 255; pal = np.array([hx(v) for v in ('2c6c94', '4cb4bc', '98f0e0', 'e8fff8')]) * 255; im[q, :3] = pal[np.clip((l * 4.4).astype(int), 0, 3)][q]; g = np.random.default_rng(3).random(q.shape); lo = np.arange(q.shape[0])[:, None] > oy - 16; im[q & lo & (g < (np.arange(q.shape[0])[:, None] - oy + 18) / 18), 3] = 0          # made of sound, and she has no feet
+    im, ox, oy = neighbor.draw('girl', 'call'); im = im.copy(); F = getattr(im, 'F', 1); q = im[..., 3] > 0; l = im[..., :3].astype(float).mean(-1) / 255; pal = np.array([hx(v) for v in ('2c6c94', '4cb4bc', '98f0e0', 'e8fff8')]) * 255; im[q, :3] = pal[np.clip((l * 4.4).astype(int), 0, 3)][q]; g = np.random.default_rng(3).random(q.shape); row = np.arange(q.shape[0])[:, None] / F; im[q & (row > oy - 16) & (g < (row - oy + 18) / 18), 3] = 0          # made of sound, and she has no feet
     s.glow(236, 262, 210, 240, '80ffe8', .34); s.sprite(im, ox, oy, 226, 322, 3, alpha=.86)
     big(s, neighbor.draw('woman', 'hush'), 490, 372, 4, True)
     c = Canvas(40, 44, 20, 8, yaw=0, pitch=20); K = rot('z', -52); c.hull((0, 10, 0), [(K @ V(*u), w_) for u, w_ in [((0, 1, 0), 7), ((0, -1, 0), 7)] + [((np.cos(a) * .98, -.2, np.sin(a) * .98), 6.6) for a in np.arange(12) * 6.283 / 12]], 'wood'); [c.tube([V(0, 10, 0) + K @ V(8.0 * np.cos(a) * r, y, 8.0 * np.sin(a) * r) for a in np.linspace(0, 6.283, 21)], [.8], 'air') for y, r in ((3.6, .94), (-4, .82))]; c.blob(V(0, 10, 0) + K @ V(0, 6.8, 0), (6, 1, 6), 'throat', R=K); big(s, done(c), 408, 392, 3)
@@ -278,7 +278,7 @@ def empty(draw=hero.draw_knit):
     """He has turned the crate over and shakes it."""
     s = soften(mouth(None, .2), 2); w, h, d = 15, 12, 12; c = Canvas(90, 90, 45, 30, yaw=24, pitch=-16); K = rot('z', -14); q = lambda *v: K @ np.array(v, float)
     c.hull(q(0, 0, 0), slab(w, h, d, .8), 'crate', R=K); c.hull(q(0, -h - .2, 0), slab(w - 2, .5, d - 2), 'throat', R=K); [c.hull(q(x * (w - 1.6), 0, d + .2), slab(2, h, .8, .3), 'edge', R=K) for x in (-1, 1)]; [c.hull(q(0, y, d + .4), slab(w, 2, .8, .3), 'edge', R=K) for y in (-h + 2, h - 2)]
-    hold = dict(handR=(14, 48, 11), handL=(14, 48, -9), elbowR=(.3, -1, .6), elbowL=(.3, -1, -.6), nod=12, eyes='open'); big(s, tau('raise', 1, draw=draw, **hold), 170, 392, 4); big(s, done(c), 262, 142, 4)
+    hold = dict(handR=(21, 50, 10), handL=(14, 48, -9), elbowR=(.3, -1, .6), elbowL=(.3, -1, -.6), nod=12, eyes='open'); big(s, tau('raise', 1, draw=draw, **hold), 170, 392, 4); big(s, done(c), 262, 142, 4)
     for x, y in ((282, 224), (300, 262), (276, 296), (294, 340)): rect(s, x, y, x + 4, y + 4, 'd8c4a4')                                                          # crumbs, and nothing else
     big(s, riva('rest', 1, nod=4, handL=(15, 36, -5)), 470, 392, 4, True); dark(s, 352, 400, .16); return s
 
@@ -343,7 +343,7 @@ def window():
 
 def pot():
     """He would like that very much. Somebody has put a pot on his pipe, so that it does not rain in."""
-    s = yard(); im, ox, oy = stove('idle', 1); im = im.copy(); im[:oy - 92] = 0; big(s, (im, ox, oy), 438, 392, 3); c = Canvas(60, 50, 30, 12, yaw=20, pitch=10); c.hull((0, 9, 0), drum(8, 11, 20, 10), 'brass'); c.hull((0, 1, 0), drum(1.2, 12, 20), 'brass'); [c.tube([(12 * k, 3, 3), (16 * k, 5, 3), (16 * k, 8, 3), (11.6 * k, 9, 3)], [1.2], 'soot') for k in (-1, 1)]; big(s, done(c), 408, 126, 3)
+    s = yard(); im, ox, oy = stove('idle', 1); im = im.copy(); im[:(oy - 92) * getattr(im, 'F', 1)] = 0; big(s, (im, ox, oy), 438, 392, 3); c = Canvas(60, 50, 30, 12, yaw=20, pitch=10); c.hull((0, 9, 0), drum(8, 11, 20, 10), 'brass'); c.hull((0, 1, 0), drum(1.2, 12, 20), 'brass'); [c.tube([(12 * k, 3, 3), (16 * k, 5, 3), (16 * k, 8, 3), (11.6 * k, 9, 3)], [1.2], 'soot') for k in (-1, 1)]; big(s, done(c), 408, 126, 3)
     s.glow(440, 300, 380, 320, 'ffb050', .22); big(s, warmly('raise', 1, handL=(6, 20, -8), handR=(18, 28, 8), elbowR=(0, -1, .4)), 138, 392, 4); rain(s, 170, 9, .45); dark(s, 352, 400, .16); return s
 
 

@@ -150,7 +150,7 @@ def rollout():
 def plan():
     """The whole world on one sheet, and somebody has already signed for it."""
     s = Stage(); yy, xx = grid(); n = scene_case.noise(480, 640, 90, 3, 5); s.a[:] = ramp(np.clip(.5 + .1 * np.sin(yy / 5 + 14 * n) + (n - .5) * .5, 0, 1), [(0, '34283c'), (.5, '5c4448'), (1, '8c6858')])
-    x0, y0, x1, y1 = 96, 26, 544, 340; sheet(s, x0, y0, x1, y1, 'e4ecf0'); im = np.asarray(Image.open(f'{ASSETS}/map_green.png').convert('RGB').crop((0, 0, 320, 196)).resize((400, 245), 0)).astype(np.float32) / 255; g = im.mean(-1, keepdims=True); im = np.kron((im * .35 + g * .65)[::2, ::2], np.ones((2, 2, 1)))[:245, :400]; s.a[y0 + 20:y0 + 265, x0 + 24:x0 + 424] = im * np.array([.86, .96, 1.1]) * .8 + .16
+    x0, y0, x1, y1 = 96, 26, 544, 340; sheet(s, x0, y0, x1, y1, 'e4ecf0'); im = np.asarray(Image.open(f'{ASSETS}/map_green.png').convert('RGB').crop((20, 90, 500, 384)).resize((400, 245), Image.LANCZOS)).astype(np.float32) / 255; g = im.mean(-1, keepdims=True); im = im * .35 + g * .65; s.a[y0 + 20:y0 + 265, x0 + 24:x0 + 424] = im * np.array([.86, .96, 1.1]) * .8 + .16
     for x in range(x0 + 24, x0 + 425, 40): s.a[y0 + 20:y0 + 265, x:x + 2] = hx('5c8cc0')
     for y in range(y0 + 20, y0 + 266, 35): s.a[y:y + 2, x0 + 24:x0 + 424] = hx('5c8cc0')
     s.text('Case 400', x0 + 76, y0 + 280, INK, 2, None); s.text('To the Claimant', x0 + 206, y0 + 280, INK, 2, None); s.a = np.clip(s.a, 0, 1).astype(np.float32); seal(s, 472, 262, '400', 2, 40); s.glow(320, 160, 700, 420, 'ffe8c0', .16); big(s, riva('away'), 92, 410, 3); dark(s, 356, 398, .12); return s
@@ -176,7 +176,7 @@ def red():
     """It runs into the lights, along the gutter and over her toes."""
     s = place('alley', rays=.6); yy, xx = grid(); c = 330 + 60 * np.sin(yy / 34) + (yy - 300) * .5; w = np.interp(yy, [262, 300, 372], [5, 26, 90]) * (1 + .16 * np.sin(yy / 7)); m = (yy > 262) & (np.abs(xx - c) < w); s.a[m] = ramp(np.clip(.5 + .4 * np.sin(xx / 21 + yy / 6) * np.sin(yy / 9), 0, 1), [(0, '9c1826'), (.5, 'd83038'), (1, 'ff7058')])[m]
     for x, y, r in ((186, 104, 9), (440, 190, 5), (182, 194, 5), (520, 190, 7), (526, 122, 9)): s.glow(x, y, r * 12, r * 12, 'ff4838', .8)
-    s.a = s.a.astype(np.float32); s.glow(340, 330, 640, 260, 'ff6050', .20); im, ox, oy = figure('beige', 'idle', 0); im = im.copy(); foot = np.zeros(im.shape[:2], bool); foot[-9:] = im[-9:, :, 3] > 0; im[foot, :3] = (im[foot, :3] * np.array([.95, .36, .32])).astype(np.uint8); big(s, (im, ox, oy), 440, 376, 3); big(s, tau(draw=hero.draw_brush), 92, 384, 3); big(s, riva('away'), 196, 384, 3); dark(s, 360, 400, .14); return s
+    s.a = s.a.astype(np.float32); s.glow(340, 330, 640, 260, 'ff6050', .20); im, ox, oy = figure('beige', 'idle', 0); im = im.copy(); foot = np.zeros(im.shape[:2], bool); e = 9 * getattr(im, 'F', 1); foot[-e:] = im[-e:, :, 3] > 0; im[foot, :3] = (im[foot, :3] * np.array([.95, .36, .32])).astype(np.uint8); big(s, (im, ox, oy), 440, 376, 3); big(s, tau(draw=hero.draw_brush), 92, 384, 3); big(s, riva('away'), 196, 384, 3); dark(s, 360, 400, .14); return s
 
 
 def halves(s, x, y):

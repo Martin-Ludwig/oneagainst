@@ -1,4 +1,5 @@
 """What lies on the shelves of the cuckoo house: the borrowed minutes over the buttons, the little Hopper in a jar, a jar with no sound in it."""
+import raster
 import numpy as np
 from lampbits import art
 from boardbits import hopper_at
@@ -31,7 +32,7 @@ def jarseat(p):
     """He unscrews the lid from the inside. What is below the label nobody sees."""
     W, H = 110, 140; a = hopper_at(W, H, 55, 118, p['i'], 86); o = [('rectangle', (12, 26, 14, 122), '1c2434'), ('rectangle', (14, 26, 17, 122), 'c4ecf0'), ('rectangle', (96, 26, 98, 122), '1c2434'), ('rectangle', (93, 26, 96, 122), 'c4ecf0'), ('rectangle', (12, 122, 98, 126), '1c2434'), ('rectangle', (17, 77, 93, 122), '7cc0d4'), ('rectangle', (24, 90, 86, 116), '8c6848'), ('rectangle', (26, 92, 84, 114), 'fff4d8'), ('rectangle', (32, 98, 76, 100), 'a49484'), ('rectangle', (32, 106, 64, 108), 'a49484')]
     l = p['lift']; a[:24 - l] = 0; o += [('rectangle', (14, 8 - l, 96, 24 - l), '1c2434'), ('rectangle', (16, 10 - l, 94, 22 - l), 'c06898'), ('rectangle', (16, 10 - l, 94, 13 - l), 'f0b0d0'), *[('rectangle', (x + 3 * p['i'] % 8, 14 - l, x + 1 + 3 * p['i'] % 8, 21 - l), '8c3c68') for x in range(20, 86, 8)]]
-    b = art(W, H, o); m = b[..., 3] > 0; back = np.zeros_like(a); back[26:122, 14:96] = (124, 192, 212, 90) if a.dtype == np.uint8 else (.49, .75, .83, .35); g = a[..., 3] > 0; back[g] = a[g]; back[m] = b[m]; return back, None, None
+    b = art(W, H, o); m = b[..., 3] > 0; back = np.zeros_like(a); back[slice(26 * raster.FINE, 122 * raster.FINE), slice(14 * raster.FINE, 96 * raster.FINE)] = (124, 192, 212, 90) if a.dtype == np.uint8 else (.49, .75, .83, .35); g = a[..., 3] > 0; back[g] = a[g]; back[m] = b[m]; return back, None, None
 
 
 def hushjar(p):

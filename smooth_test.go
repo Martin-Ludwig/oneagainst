@@ -69,29 +69,29 @@ func TestASmoothMapKeepsItsParts(t *testing.T) {
 }
 
 func TestSoftThingsStandWhereTheyStood(t *testing.T) {
-	sheet := newCanvas(40, 20)
-	for y := range 10 {
-		for x := range 8 {
-			sheet.pix[(y+2)*sheet.w+x+4] = color.RGBA{R: 200, G: 100, B: 40, A: 255}
+	sheet := newCanvas(80, 40)
+	for y := range 20 {
+		for x := range 16 {
+			sheet.pix[(y+4)*sheet.w+x+8] = color.RGBA{R: 200, G: 100, B: 40, A: 255}
 		}
 	}
-	stands := []stand{{u: 4, v: 2, w: 8, h: 10, left: -4, top: -10, k: 0.3}, {u: 4, v: 2, w: 8, h: 10, left: -4, top: -10, k: 0.9}}
+	stands := []stand{{u: 8, v: 4, w: 16, h: 20, left: -8, top: -20, k: 0.3}, {u: 8, v: 4, w: 16, h: 20, left: -8, top: -20, k: 0.9}}
 	out, soft := softened(sheet, stands)
 	if len(soft) != 1 {
 		t.Fatalf("%d soft things, want only the far one", len(soft))
 	}
 	o := soft[0]
-	if o.left != -4-bleed || o.top != -10-bleed || o.w != 8+2*bleed || o.h != 10+2*bleed {
+	if o.left != -8-bleed || o.top != -20-bleed || o.w != 16+2*bleed || o.h != 20+2*bleed {
 		t.Errorf("it moved: %+v", o)
 	}
 	at := func(x, y int) color.RGBA { return out.pix[(int(o.v)+y)*out.w+int(o.u)+x] }
-	if c := at(bleed+4, bleed+5); c.A < 200 || c.R < 195 || c.R > 205 {
+	if c := at(bleed+8, bleed+10); c.A < 200 || c.R < 195 || c.R > 205 {
 		t.Errorf("its middle is %v", c)
 	}
-	if c := at(bleed-1, bleed+5); c.A == 0 || c.A > 200 || c.R < 190 {
+	if c := at(bleed-2, bleed+10); c.A == 0 || c.A > 200 || c.R < 190 {
 		t.Errorf("its edge is %v, want half of it and no darker color", c)
 	}
-	if stands[0].left != -4 {
+	if stands[0].left != -8 {
 		t.Error("the things of the place were changed")
 	}
 }

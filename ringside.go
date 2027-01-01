@@ -69,10 +69,10 @@ func (s *scene) drawHelper(r *core.Ring) {
 	drawFacing(fig.base, f, x, y, -1, tint) // foes are painted looking to the left
 	s.light(func() {
 		if near > 0 {
-			drawFacing(fig.light, f, x, y, -1, rl.Fade(gold, 0.6*near))
+			drawFacing(fig.light, f.dim(), x, y, -1, rl.Fade(gold, 0.6*near))
 		}
 		if s.flash > 0.02 {
-			drawFacing(fig.light, f, x, y, -1, rl.Fade(s.flashOf, s.flash*0.3))
+			drawFacing(fig.light, f.dim(), x, y, -1, rl.Fade(s.flashOf, s.flash*0.3))
 		}
 	})
 }
@@ -347,10 +347,12 @@ func (h *hud) bust(foe string, x, foot, w, height float32) {
 		h.portraits[look.figure] = t
 	}
 	f := atlas[look.figure]["idle"][0]
-	src := f.source()
-	src.Width, src.Height = -min(src.Width, w), min(src.Height, height)
+	left := float32(0)
 	if f.W > w {
-		src.X += max(min(-f.Left-w/2, f.W-w), 0)
+		left = max(min(-f.Left-w/2, f.W-w), 0)
 	}
-	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x + src.Width/2), Y: round(foot - src.Height), Width: -src.Width, Height: src.Height}, rl.Vector2{}, 0, look.tint)
+	wide, tall := min(f.W, w), min(f.H, height)
+	src := f.piece(left, 0, wide, tall)
+	src.Width = -src.Width
+	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - wide/2), Y: round(foot - tall), Width: wide, Height: tall}, rl.Vector2{}, 0, look.tint)
 }

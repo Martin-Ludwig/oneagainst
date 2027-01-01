@@ -1,4 +1,5 @@
 """Small things of the day when the harbour was full: the sign of the tide, a crossed-out move, the dot that is passed on, buckets, and who sits in the first row."""
+import raster
 import numpy as np
 from lampbits import art
 from boardbits import hopper_at
@@ -35,7 +36,7 @@ def hatseat(p):
     """The little Hopper in the first row, with a hat that is much too large. The chair is in front of everything below."""
     W, H = 150, 150; a = hopper_at(W, H, 60, 128, p['i'], 104); hx, hy = 60 + p['dx'], 44
     b = art(W, H, [('ellipse', (hx - 25, hy + 3, hx + 25, hy + 15), '3c2418'), ('ellipse', (hx - 23, hy + 4.6, hx + 23, hy + 13), 'f0d48c'), ('polygon', (hx - 15, hy + 9, hx - 12, hy - 8, hx + 12, hy - 8, hx + 15, hy + 9), '3c2418'), ('polygon', (hx - 13, hy + 8, hx - 10.4, hy - 6.4, hx + 10.4, hy - 6.4, hx + 13, hy + 8), 'fce8b0'), ('polygon', (hx - 14, hy + 8, hx - 13, hy + 2, hx + 13, hy + 2, hx + 14, hy + 8), 'e08c34'),
-        ('rectangle', (34, 98, 98, 122), '1c2434'), ('rectangle', (36, 100, 96, 120), '4c94bc'), ('rectangle', (36, 107, 96, 113), 'fff8ec'), ('rectangle', (37, 94, 42, 146), '1c2434'), ('rectangle', (90, 94, 95, 146), '1c2434')]); m = b[..., 3] > 0; a[m] = b[m]; a[90:, 98:] = 0; return a, None, None
+        ('rectangle', (34, 98, 98, 122), '1c2434'), ('rectangle', (36, 100, 96, 120), '4c94bc'), ('rectangle', (36, 107, 96, 113), 'fff8ec'), ('rectangle', (37, 94, 42, 146), '1c2434'), ('rectangle', (90, 94, 95, 146), '1c2434')]); m = b[..., 3] > 0; a[m] = b[m]; a[90 * raster.FINE:, 98 * raster.FINE:] = 0; return a, None, None
 
 
 # name, draw, frames, W, H, OX, OY: where it is held

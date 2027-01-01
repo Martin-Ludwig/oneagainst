@@ -25,7 +25,7 @@ def night(low_=270, seed=5, far=True):
 
 def cars(s, x, y, n=3, lit=(), w=226, h=92, engine=True, dim=1., last=False):
     """The train from the side, its wheels at y. It goes to the left. lit: windows with light, as (car, window)."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; a = s.a; put = lambda m, c: a.__setitem__(m, hx(c) * dim); box_ = lambda x0, y0, x1, y1, c: put((X > x0) & (X < x1) & (Y > y0) & (Y < y1), c)
+    yy, xx = grid(); X, Y = xx, yy; a = s.a; put = lambda m, c: a.__setitem__(m, hx(c) * dim); box_ = lambda x0, y0, x1, y1, c: put((X > x0) & (X < x1) & (Y > y0) & (Y < y1), c)
     sm = (np.abs(Y - y - 2) < 7) & (X > x - 20); a[sm] = a[sm] * .55; box_(x - 40, y - 1, 700, y + 2, '1c2448')
     for i in range(n):
         x0 = x + i * (w + 8); x1 = x0 + w; eng = engine and i == 0; q = lambda m, r=14: np.maximum(np.abs(X - (x0 + x1) / 2) - w / 2 + r - m, 0) ** 2 + np.maximum(np.abs(Y - (y - 14 - h / 2)) - h / 2 + r - m, 0) ** 2 < r * r
@@ -93,7 +93,7 @@ def warm_cushion():
 
 def emergency_brake():
     """A jolt, and at the brake one sees only the black tip of a tail."""
-    s = car9(True); s.a = clip(s.a * 1.5 + .02); f32(s); s.a = np.roll(s.a, 0, 0); yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.
+    s = car9(True); s.a = clip(s.a * 1.5 + .02); f32(s); s.a = np.roll(s.a, 0, 0); yy, xx = grid(); X, Y = xx, yy
     for x0, y0, x1, y1, c in ((408, 34, 520, 176, '101638'), (412, 38, 516, 172, '3c4878'), (412, 38, 516, 46, '7c8cc0'), (424, 54, 504, 160, '182050'), (456, 54, 472, 118, '8894ac'), (456, 54, 461, 118, 'c4d0dc')): rect(s, x0, y0, x1, y1, c)
     k = np.minimum(seg(X, Y, (464, 100), (464, 126)) - 7, seg(X, Y, (432, 134), (500, 122)) - 10); s.a[k < 4] = hx('3c2408'); m = k < 0; s.a[m] = ramp(clip(.9 - (Y - 104) / 44), [(0, 'a87418'), (.5, 'f0c040'), (1, 'fffcd0')])[m]; f32(s); s.glow(464, 128, 170, 150, 'ffd860', .34); f32(s)
     for a_ in range(200, 350, 25): m = seg(X, Y, (464 + 74 * np.cos(np.radians(a_)), 122 - 70 * np.sin(np.radians(a_))), (464 + 96 * np.cos(np.radians(a_)), 122 - 90 * np.sin(np.radians(a_)))) < 3; s.a[m] = hx('fff0a0')
@@ -138,7 +138,7 @@ def whisper():
 
 def paw_on_glass():
     """A paw on the pane from outside, and from inside somebody puts a hand against it. No text."""
-    s = Stage(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; s.a[:] = ramp(clip(yy / 340), [(0, '0c1440'), (.7, '3c549c'), (1, '8ca4dc')]); f32(s); flakes_(s, 90, 3); s.glow(330, 180, 460, 320, 'ffe0a0', .20); f32(s)
+    s = Stage(); yy, xx = grid(); X, Y = xx, yy; s.a[:] = ramp(clip(yy / 340), [(0, '0c1440'), (.7, '3c549c'), (1, '8ca4dc')]); f32(s); flakes_(s, 90, 3); s.glow(330, 180, 460, 320, 'ffe0a0', .20); f32(s)
     n = noise(480, 640, 7, 2, 5) - .5; a = np.arctan2(Y - 190, X - 330); p = np.hypot((X - 330) / 128, (Y - 214) / 100) - 1 + .02 * np.sin(a * 21); toes = np.minimum.reduce([np.hypot((X - x) / 40, (Y - y) / 46) - 1 for x, y in ((220, 124), (290, 88), (370, 88), (440, 124))]) + .02 * np.sin(a * 40); q = np.minimum(p, toes); arm = (np.abs(X - 340) < 112) & (Y > 250); s.a[arm] = ramp(clip(.6 + .5 * n - (Y - 250) / 300), [(0, '7484b8'), (1, 'f0f4ff')])[arm]
     m = q < 0; s.a[np.abs(q) < .035] = hx('3c4c84'); s.a[m] = ramp(clip(.78 + .3 * n + .2 * q), [(0, '98a8d8'), (1, 'ffffff')])[m]
     for x, y, rx, ry in ((330, 226, 66, 46), (220, 126, 20, 24), (290, 92, 20, 24), (370, 92, 20, 24), (440, 126, 20, 24)): d = np.hypot((X - x) / rx, (Y - y) / ry); s.a[d < 1.08] = hx('5c5078'); s.a[d < 1] = ramp(clip(.7 - (Y - y) / ry * .3), [(0, '6c5c84'), (1, 'b0a0c0')])[d < 1]
@@ -162,7 +162,7 @@ def wave():
 
 def locks_a_street():
     """He runs off with rattling keys. There is one more street on his way home."""
-    s = night(268, 9); s.glow(560, 210, 300, 200, 'ffb868', .24); f32(s); yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.
+    s = night(268, 9); s.glow(560, 210, 300, 200, 'ffb868', .24); f32(s); yy, xx = grid(); X, Y = xx, yy
     for x, w, h in ((470, 38, 78), (520, 30, 108), (566, 36, 88), (612, 34, 128)): m = (np.abs(X - x) < w / 2 + 6) & (Y > 268 - h) & (Y < 272); s.a[m] = hx('1c2454'); [s.a.__setitem__((np.abs(X - x - dx) < 3.4) & (np.abs(Y - 268 + h - dy) < 4), hx('ffd080')) for dx in (-9, 9) for dy in range(16, h - 6, 22)]
     f32(s); drift_(s, 270, True, 9); trail(s, [(60, 326), (180, 314), (270, 306)], 1., .8, 12, '4458a0'); big(s, lock('run', 0), 340, 330, 3, True, tint=DUSK * 1.05); f32(s)
     for i in range(3): m = (np.abs(yy - 210 - 26 * i) < 2) & (xx > 176 - 20 * (i % 2)) & (xx < 236 - 20 * (i % 2)); s.a[m] = s.a[m] * .4 + hx('dce8fc') * .6
@@ -223,10 +223,10 @@ def paper_(lines, w, h, color, added=''):
 
 def two_pillows():
     """One pillow for the head, and one for the noise."""
-    im, ox, oy = sleeper(0); s = np.zeros((im.shape[0] + 10, im.shape[1] + 30, 4), np.uint8)
+    im, ox, oy = sleeper(0); F = getattr(im, 'F', 1); s = np.zeros((im.shape[0] + 10 * F, im.shape[1] + 30 * F, 4), np.uint8)
     def pil(c): c.blob((0, 9, 0), (8.6, 10.4, 4.4), 'creamw'); [c.blob((7 * a, 9 + 9 * b, 0), (2.8, 2.8, 2.4), 'creamw', new=False) for a in (-1, 1) for b in (-1, 1)]; c.tube([(-3, 1, 4), (-3, 17, 4)], [.8], 'livery'); c.tube([(3, 1, 4), (3, 17, 4)], [.8], 'livery')
-    p = made(26, 26, pil, 0, 8, 3)[0]; top = np.argmax((im[..., 3] > 0).any(1))
-    def lay_(a, x, y): m = a[..., 3] > 0; s[y:y + a.shape[0], x:x + a.shape[1]][m] = a[m]
+    p = made(26, 26, pil, 0, 8, 3)[0]; top = np.argmax((im[..., 3] > 0).any(1)) // F
+    def lay_(a, x, y): x, y = x * F, y * F; m = a[..., 3] > 0; s[y:y + a.shape[0], x:x + a.shape[1]][m] = a[m]
     lay_(im, 15, 6); [lay_(np.rot90(p, k)[:, ::1].copy(), 15 + ox + d - 13, top + 14) for k, d in ((0, -17), (0, 17))]; return s
 
 

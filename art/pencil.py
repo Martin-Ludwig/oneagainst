@@ -1,5 +1,6 @@
 """Everything as the Baron draws it: with coloured pencils, on paper, and no line is quite straight."""
 from functools import partial
+import raster
 import numpy as np
 
 PAPER, LINE = np.array([250., 243, 222]), np.array([62., 70, 124])
@@ -7,7 +8,7 @@ PAPER, LINE = np.array([250., 243, 222]), np.array([62., 70, 124])
 
 def wobble(h, w, seed, much=.9):
     """Where every pixel is fetched from: a slow shiver along both axes."""
-    y, x = np.mgrid[0:h, 0:w]; r = np.random.default_rng(seed); a, b = r.uniform(0, 6.28, 2); dx = np.round(much * (np.sin(y * .47 + a) + .5 * np.sin(y * .19 + b))).astype(int); dy = np.round(much * .8 * (np.sin(x * .41 + b) + .5 * np.sin(x * .17 + a))).astype(int); return np.clip(y + dy, 0, h - 1), np.clip(x + dx, 0, w - 1)
+    F = raster.FINE; y, x = np.mgrid[0:h, 0:w]; r = np.random.default_rng(seed); a, b = r.uniform(0, 6.28, 2); u, v = y / F, x / F; dx = np.round(F * much * (np.sin(u * .47 + a) + .5 * np.sin(u * .19 + b))).astype(int); dy = np.round(F * much * .8 * (np.sin(v * .41 + b) + .5 * np.sin(v * .17 + a))).astype(int); return np.clip(y + dy, 0, h - 1), np.clip(x + dx, 0, w - 1)
 
 
 def strokes(rgb, seed=1, step=5, paper=.34):

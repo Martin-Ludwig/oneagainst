@@ -11,6 +11,7 @@ def draw(p):
     """plain: without his uniform, as he stands at Counter 1. No stamp, no board, no case, a cardigan, and only the hat has stayed."""
     plain = p.get('plain', 0); suit = 'wool' if plain else 'suit'; tie = 'mustard' if plain else 'stamp'
     f = Figure(p, SIZE, 1.); c, at = f.c, f.at; F0 = f.T; big = p.get('lift', 0.)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     for s in (-1, 1): f.leg(s, (0, 16, 11 * s), 8, 8, [7, 6], suit, 'black', (9, 3.6, 5.6))
     # the stamp: a handle like a bedpost, a block like a wardrobe. For the great blow it hangs above him
     T = F0 @ rot('z', 12 - 12 * big); o = at((-30 + 44 * big, 62 + 62 * big, 0)); g = lambda v: o + T @ np.array(v, float)

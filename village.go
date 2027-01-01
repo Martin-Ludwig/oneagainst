@@ -35,7 +35,7 @@ func (h *hud) villageBack(p *core.Profile, s *core.Spot, view *scene, dim float3
 		}
 		return
 	}
-	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	now := float32(view.now.Seconds())
 	sparks := 7 // out of the furnace
 	if name != townOf(s) {
@@ -64,10 +64,10 @@ func (h *hud) person(t rl.Texture2D, i int, x float32, now time.Duration) {
 		sink = pixel
 	}
 	left, top := x-personW, float32(personFeet)-(personH-5)*pixel
-	at := float32(i * personW)
-	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight/pixel + personH - legs, Width: personW, Height: legs},
+	at := float32(i * personW * pixel)
+	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight + (personH-legs)*pixel, Width: personW * pixel, Height: legs * pixel},
 		rl.Rectangle{X: left, Y: top + (personH-legs)*pixel, Width: personW * pixel, Height: legs * pixel}, rl.Vector2{}, 0, rl.White)
-	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight / pixel, Width: personW, Height: personH - legs},
+	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight, Width: personW * pixel, Height: (personH - legs) * pixel},
 		rl.Rectangle{X: left, Y: top + sink, Width: personW * pixel, Height: (personH - legs) * pixel}, rl.Vector2{}, 0, rl.White)
 }
 
@@ -303,7 +303,7 @@ func (h *hud) townBack(s *core.Spot, view *scene, dim float32) {
 		view.drawMenu(0.3*dim, nil)
 		return
 	}
-	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	box(0, 0, screenWidth, screenHeight, with(ink, 1-dim))
 }
 

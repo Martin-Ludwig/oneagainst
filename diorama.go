@@ -314,7 +314,13 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 		up, small := s.pair.front()
 		y, size = y-up, size*small
 	}
-	paint := func(t rl.Texture2D, tint rl.Color) { drawSized(t, f, x, y, 1, size, tint) }
+	paint := func(t rl.Texture2D, tint rl.Color) {
+		if t == a.fig.light {
+			drawSized(t, f.dim(), x, y, 1, size, tint)
+			return
+		}
+		drawSized(t, f, x, y, 1, size, tint)
+	}
 	if foe.Last.Reached() && state.Alive() {
 		hit := impactOf(foe.Last)
 		if age := foe.Last.Age - hit.freeze; age >= 0 && age < hit.shake {

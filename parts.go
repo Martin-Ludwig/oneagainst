@@ -32,7 +32,7 @@ const (
 
 var boatPictures = [...]string{menuBoat: "boat_menu", chartBoat: "boat_chart"}
 
-// postBoat draws it twice as large as painted, facing right unless left is set. In the main
+// postBoat draws it facing right unless left is set. In the main
 // menu y is the ground below it, on the chart its middle.
 func (h *hud) postBoat(which int, x, y float32, left bool) {
 	name := boatPictures[which]
@@ -49,7 +49,7 @@ func (h *hud) postBoat(which int, x, y float32, left bool) {
 		src.Width = -w
 	}
 	if which == chartBoat {
-		y += height
+		y += height / 2
 	}
-	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - w), Y: round(y - 2*height), Width: 2 * w, Height: 2 * height}, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height), Width: w, Height: height}, rl.Vector2{}, 0, rl.White)
 }

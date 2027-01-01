@@ -59,5 +59,4 @@ def jam():
     """The ninth jam, small enough for the wall."""
     from PIL import Image
     import story_moor
-    im = Image.fromarray(np.asarray(story_moor.keepsake()[0])).convert('RGBA'); im = im.crop(im.getbbox()); a = np.asarray(im.resize((round(im.width * 20 / im.height), 20), Image.BOX)).copy()
-    a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
+    im = Image.fromarray(np.asarray(story_moor.keepsake()[0])).convert('RGBA'); im = im.crop(im.getbbox()); import raster; return raster.shrunk(im, (round(im.width * 20 / im.height), 20))

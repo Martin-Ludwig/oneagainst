@@ -4,7 +4,7 @@ In the Depot nothing has colour but the end of the red cloth, until something go
 everything has the colours it always had. The kitchen is the one that all acts share."""
 import numpy as np
 import galley as galley_room
-import hero, partner, ship, story_depot as key, story_low
+import hero, partner, raster, ship, story_depot as key, story_low
 from clock import drum
 from raster import Canvas, hexc, rot, slab
 from scene import noise, ramp
@@ -64,7 +64,7 @@ def at_home(name, rays=.8):
 def room(**kw):
     """The galley with what hangs there by now, because somebody may stand in front of it here. See galleyLight in galley.go."""
     s = kitchen(**kw); sheet_ = np.asarray(Image.open(f'{galley_room.ASSETS}/galley.png').convert('RGBA'))
-    for i, at in enumerate((galley_room.PEG, galley_room.PIN)): s.sprite(sheet_[:, i * galley_room.CELL:(i + 1) * galley_room.CELL], galley_room.CELL // 2, 0, *at, galley_room.TAP)
+    for i, at in enumerate((galley_room.PEG, galley_room.PIN)): c = galley_room.CELL * galley_room.TAP; s.sprite(raster.painted(sheet_[:, i * c:(i + 1) * c].copy(), galley_room.TAP), galley_room.CELL // 2, 0, *at, galley_room.TAP)
     return s
 
 

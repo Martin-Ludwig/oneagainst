@@ -32,6 +32,7 @@ import acts
 import hattipper, foldingchair, pricetag, doorman_away
 import undertow, tangle, emptyshell, drifter, somebody, clipper, raisedhand, ringer, nextdoor, speaker, thenod, topiary, turnip, twins, yesbird
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
+import raster, xbr
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,13 +43,13 @@ def crop(img):
     ys, xs = np.nonzero(img[..., 3]); return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def pack(items, width):
+def pack(items, width, gap=1):
     """Shelf packing, highest first. items: list of (w, h); returns positions and height."""
     pos = [None] * len(items); x = y = shelf = 0
     for i in sorted(range(len(items)), key=lambda i: -items[i][1]):
-        w, h = items[i][0] + 2, items[i][1] + 2
+        w, h = items[i][0] + 2 * gap, items[i][1] + 2 * gap
         if x + w > width: x, y, shelf = 0, y + shelf, 0
-        pos[i] = (x + 1, y + 1); x += w; shelf = max(shelf, h)
+        pos[i] = (x + gap, y + gap); x += w; shelf = max(shelf, h)
     return pos, y + shelf
 
 
@@ -59,18 +60,55 @@ def save(img, name, colors=255):
         im = Image.fromarray(inv.reshape(img.shape[:2]).astype(np.uint8), 'P')
         im.putpalette(u[:, :3].astype(np.uint8).tobytes()); im.save(f'{OUT}/{name}.png', optimize=True, transparency=u[:, 3].astype(np.uint8).tobytes())
     else:
-        Image.fromarray(img, 'RGBA').save(f'{OUT}/{name}.png', optimize=True)
+        im = Image.fromarray(img, 'RGBA'); im = im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE) if name.endswith('_light') else im; im.save(f'{OUT}/{name}.png', optimize=True)  # nobody sees it in the light
     print(name, img.shape[:2], len(u), 'colours', os.path.getsize(f'{OUT}/{name}.png') // 1024, 'KB')
+
+
+# What the game never shows larger than it is painted: signs, and things beside the fight in half the size.
+ONCE = set('back_door barhead bellseat bench bigbowl calmring dishes emptycushion fists fivestars floathopper fresh glasses hushjar insidedoor jailcell latch lemonhopper listrow opennet riders rowsign saltgrains '
+           'shoeseat sleeper0 sleeper1 sleeper2 sleeper3 spark stove tally taste thebest thirdchair threelines turn wetboat'.split())
+FINE = 2    # pixels of everything else for one sprite pixel, as pixel in sprite.go
+
+
+def finely(fine, fn, p):
+    with raster.fine(fine): return fn(p)
+
+
+def even(b, F):
+    """A box that begins and ends between two sprite pixels, so that it can be shown half as large."""
+    return (b[0] // F * F, b[1] // F * F, -(-b[2] // F) * F, -(-b[3] // F) * F)
+
+
+def dimmed(a, F):
+    """The light twin is soft, one pixel for every sprite pixel is enough."""
+    if F == 1: return a
+    q = a.reshape(a.shape[0] // F, F, a.shape[1] // F, F, 4).astype(float); w = (q[..., 3:] > 0) * 1.; n = w.sum((1, 3)); out = (q * w).sum((1, 3)) / np.maximum(n, 1); out[n[..., 0] < F * F / 2] = 0
+    return (out // 8 * 8).astype(np.uint8)
+
+
+def doubled(a):
+    """Something small that was set by hand, twice as fine with round edges."""
+    a = xbr.double(a / 255.); a[..., 3] = a[..., 3] > .5; return (a * (a[..., 3:] > 0) * 255).round().astype(np.uint8)
+
+
+def sharp(img, F=2):
+    """A picture with F pixels for every unit, whoever painted it."""
+    f, img = getattr(img, 'F', 1), np.asarray(img)
+    while f < F: img = doubled(img); f *= 2
+    return img
 
 
 def figure(name, frames, fn, ox, oyb, h, ex):
     jobs = [(a, p) for a, ps in frames.items() for p in ps]
-    res = list(ex.map(fn, [j[1] for j in jobs]))
+    res = list(ex.map(partial(finely, 1 if name in ONCE else FINE, fn), [j[1] for j in jobs]))
+    F = max(1, res[0][0].shape[0] // h)                                       # a few are set by hand and stay as they are
     first = {}      # pictures that come twice are stored once
     same = [first.setdefault(r[0].tobytes(), i) for i, r in enumerate(res)]
-    boxes = [crop(r[0]) for r in res]
-    W = 512
-    kept = sorted(set(same)); at, H = pack([(boxes[i][2] - boxes[i][0], boxes[i][3] - boxes[i][1]) for i in kept], W)
+    boxes = [even(crop(r[0]), F) for r in res]
+    kept = sorted(set(same)); sizes = [(boxes[i][2] - boxes[i][0], boxes[i][3] - boxes[i][1]) for i in kept]; W = 512 * F
+    at, H = pack(sizes, W, F)
+    if H > 4096: W = 4096; at, H = pack(sizes, W, F)                          # many devices take no larger texture
+    assert H <= 4096 or F == 1, f'{name} does not fit into 4096 x 4096 pixels'
     pos = [at[kept.index(i)] for i in same]
     base, twin = (np.zeros((H, W, 4), np.uint8) for _ in range(2))
     anims = {}
@@ -79,8 +117,8 @@ def figure(name, frames, fn, ox, oyb, h, ex):
         base[y:y + hh, x:x + w] = r[0][b[1]:b[3], b[0]:b[2]]
         twin[y:y + hh, x:x + w] = r[1][b[1]:b[3], b[0]:b[2]]
         k = r[2]
-        anims.setdefault(a, []).append((x, y, w, hh, b[0] - ox, b[1] - (h - oyb), *k['hilt'], *k['tip'], *k['off']))
-    save(base, name); save(twin, name + '_light')
+        anims.setdefault(a, []).append((x / F, y / F, w / F, hh / F, b[0] / F - ox, b[1] / F - (h - oyb), *k['hilt'], *k['tip'], *k['off'], F))
+    save(base, name); save(dimmed(twin, F), name + '_light')
     return anims
 
 
@@ -387,12 +425,12 @@ def props():
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
     } | jungle_props.sets() | shore.sets() | desk.sets() | depot_props.sets() | winter_props.sets() | bay.sets() | {'early': early()}
-    ims = [i for s in sets.values() for i in s]
-    pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
-    sheet = np.zeros((H, 128, 4), np.uint8)
+    ims = [i if getattr(i, 'F', 1) > 1 else doubled(i) for s in sets.values() for i in s]
+    pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 256, FINE)
+    sheet = np.zeros((H, 256, 4), np.uint8)
     for i, (x, y) in zip(ims, pos): sheet[y:y + i.shape[0], x:x + i.shape[1]] = i
     save(sheet, 'props')
-    at = iter((x, y, i.shape[1], i.shape[0]) for i, (x, y) in zip(ims, pos))
+    at = iter((x / FINE, y / FINE, i.shape[1] / FINE, i.shape[0] / FINE) for i, (x, y) in zip(ims, pos))
     return {k: [next(at) for _ in s] for k, s in sets.items()}
 
 
@@ -402,7 +440,8 @@ def parted(figures, size=80):
     names = list(figures); parts = [names[i:i + size] for i in range(0, len(names), size)]
     go = ['// Code generated by art/build.py. DO NOT EDIT.', '', 'package main', '', 'import "maps"', '',
           '// atlas holds every frame of every figure. Offsets count sprite pixels from',
-          '// the point between the feet; hilt, tip and off are where light gathers.',
+          '// the point between the feet; hilt, tip and off are where light gathers. The last number says',
+          '// how fine the texture is.',
           'var atlas = joined(' + ', '.join(f'atlas{i}' for i in range(len(parts))) + ')', '',
           '// joined makes one map of all parts, see parted in art/build.py.',
           'func joined(parts ...map[string]map[string][]frame) map[string]map[string][]frame {',
@@ -420,68 +459,73 @@ def drawn():
     return dict(re.findall(r'^\t"(\w+)": \{\n(.*?)^\t\},$', lines, re.M | re.S))
 
 
+def figures():
+    """(name, frames, draw, ox, oy, h) of everything that moves."""
+    figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
+    figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'sail', 'fork', 'glove', 'cane', 'child')]
+    figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'robe', 'band', 'child')]
+    for k in ('hopper', 'blue', 'locust'):
+        w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
+    for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel, bolster,
+              pickpocket, sootowl, lamplighter, nightmayor,
+              monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush,
+              sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,
+              tapemeasure, clip, paperstack, watercooler, surveyor, surveyor_short, beige, archivist, cabinet, inspector,
+              dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock,
+              crate, label, rolling_ladder, stocktaker, emil,
+              letterbox, sunshade, peppermill, beachball, sirshovel, lifeguard, nanaflake,
+              dumpling, whisk, glimmer, tunerbat, echo, drip,
+              crumbguard, sugarporter, kingant, custardpie, oldjoke, sleepwalker, number44, nightmail,
+              nightboy, quarryprince, sandtower, tablecloth):
+        w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
+    # those who change while one fights them: as they come, and then every other state under its number
+    states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
+    states += [(stopper, '', stopper.frames(), {}), (stopper, '_leak', stopper.frames(leak=2.), {})]
+    states += [(claimant, '' if n == 5 else f'_{n - 1}', claimant.frames(n), dict(size=n, gone=tuple(range(5 - n)))) for n in range(5, 0, -1)]
+    states += [(nosedealer, '' if n == 5 else f'_{n}', nosedealer.frames(n), {}) for n in range(5, -1, -1)]
+    states += [(dumpling, '_empty', {a: [p | dict(empty=1.) for p in ps] for a, ps in dumpling.frames().items()}, {})]
+    states += [(crumbguard, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in crumbguard.frames().items()}, {})]
+    states += [(custardpie, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in custardpie.frames().items()}, {})]
+    states += [(oldjoke, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in oldjoke.frames().items()}, {})]
+    hugs = {a: ps for a, ps in doormat.frames().items() if a != 'hug'} | {'final': doormat.frames()['hug']}              # its big blow is a welcome
+    states += [(doormat, '', hugs, {}), (doormat, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in hugs.items()}, {})]
+    states += [(sleepwalker, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in sleepwalker.frames().items()}, {})]
+    for m, own in ((paperplane, ''), (gluebug, 'hold'), (fragile, 'guard')):                                                # the champions of the post are larger
+        fr = {'guard' if a == own else a: ps for a, ps in m.frames().items()} | ({'shield': m.frames()[own][:3]} if own else {})
+        states += [(m, '', fr, {}), (m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in fr.items()}, {})]
+    for m in (kite, deckchair, napkin, hopperegg): states += [(m, '', m.frames(), {})]
+    for m in (kite, napkin, hopperegg, drip, lamplighter): states += [(m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in m.frames().items()}, {})]      # the champions of yesterday
+    states += [(postsnail, '', postsnail.fight(), {})]
+    for m in (clipper, turnip, yesbird, ringer, raisedhand, hattipper, foldingchair, pricetag): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
+    states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('urchin', 'two')}, {}) for m in (topiary, twins, speaker, thenod)]      # the rest is for the stills
+    states += [(doorman_away, '', {a: ps for a, ps in doorman_away.frames().items() if a not in ('tip', 'offer')}, {})]      # the rest is for the stills
+    for m in (tangle, emptyshell, drifter): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
+    current = undertow.frames(); empty, tugs = current.pop('empty'), current.pop('pull')
+    states += [(undertow, f'_{w}' if w else '', {a: [p | dict(wear=w) for p in ps] for a, ps in current.items()}, {}) for w in ('', 'helm', 'beard', 'plumes')]
+    states += [(undertow, '_empty', {a: [p | dict(hem=0.) for p in ps] for a, ps in (current | {'idle': empty, 'pull': tugs}).items()}, {})]      # nothing is left in her hem
+    ends = {a: ps for a, ps in thestring.frames().items() if a not in ('limp_a', 'limp_b', 'quick_alone', 'slow_alone', 'loose')}      # with both ends, and with one of them
+    states += [(thestring, '', ends, {}), (thestring, '_quick', {a: [p | dict(limpB=1.) for p in ps] for a, ps in ends.items()}, {}), (thestring, '_slow', {a: [p | dict(limpA=1.) for p in ps] for a, ps in ends.items()}, {})]
+    states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
+    states += [(oven, f'_{n}' if n else '', oven.frames(n / 4), {}) for n in range(5)]
+    states += [(raincoat, '', raincoat.frames(), {}), (raincoat, '_town', raincoat.frames(town=1), {}), (paintpot, '', paintpot.frames(), {}), (paintpot, '_full', paintpot.frames(full=1.), {})]
+    states += [(lightpainter, f'_{n}' if n else '', lightpainter.frames(wet=n / 4), {}) for n in range(5)]                          # how wet he still is
+    states += [(flagbearer, f'_{n}' if n < 4 else '', flagbearer.frames(flag=n / 4), {}) for n in range(4, -1, -1)]                 # how far the flag is up
+    states += [(oldblue, f'_{n}' if n else '', oldblue.frames(size=z), {}) for n, z in enumerate((1., .8, .62))]
+    states += acts.states()
+    for m, state, frames, kw in states:
+        w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
+    figs.append(('somebody', somebody.frames(), somebody.framed, somebody.FOX, somebody.FOY, somebody.FH))
+    figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
+    for name, who in (('neighbour', 'one'), ('neighbour_tall', 'other')): figs.append((name, dict(idle=[dict(nod=b) for b in (0, 1.5, 3, 1.5)], cast=[dict(does='arm')]), partial(nextdoor.figure, who), nextdoor.OX, nextdoor.OY, nextdoor.H))
+    figs += [(f'{m.__name__}_{k}', m.frames(), getattr(m, f'draw_{k}'), m.OX, m.OY, m.H) for m, clothes in ((hero, 'HERO'), (partner, 'PARTNER')) for k in acts.all_of(clothes)] + acts.all_of('FIGURES')
+    return list({f[0]: f for f in figs}.values())                            # two acts may bring the same one
+
+
 if __name__ == '__main__':
     only = sys.argv[1:]; old = drawn() if only else {}
     all_figures = {}
     with ProcessPoolExecutor(4) as ex:
-        figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
-        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'sail', 'fork', 'glove', 'cane', 'child')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'robe', 'band', 'child')]
-        for k in ('hopper', 'blue', 'locust'):
-            w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel, bolster,
-                  pickpocket, sootowl, lamplighter, nightmayor,
-                  monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush,
-                  sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,
-                  tapemeasure, clip, paperstack, watercooler, surveyor, surveyor_short, beige, archivist, cabinet, inspector,
-                  dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock,
-                  crate, label, rolling_ladder, stocktaker, emil,
-                  letterbox, sunshade, peppermill, beachball, sirshovel, lifeguard, nanaflake,
-                  dumpling, whisk, glimmer, tunerbat, echo, drip,
-                  crumbguard, sugarporter, kingant, custardpie, oldjoke, sleepwalker, number44, nightmail,
-                  nightboy, quarryprince, sandtower, tablecloth):
-            w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
-        # those who change while one fights them: as they come, and then every other state under its number
-        states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
-        states += [(stopper, '', stopper.frames(), {}), (stopper, '_leak', stopper.frames(leak=2.), {})]
-        states += [(claimant, '' if n == 5 else f'_{n - 1}', claimant.frames(n), dict(size=n, gone=tuple(range(5 - n)))) for n in range(5, 0, -1)]
-        states += [(nosedealer, '' if n == 5 else f'_{n}', nosedealer.frames(n), {}) for n in range(5, -1, -1)]
-        states += [(dumpling, '_empty', {a: [p | dict(empty=1.) for p in ps] for a, ps in dumpling.frames().items()}, {})]
-        states += [(crumbguard, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in crumbguard.frames().items()}, {})]
-        states += [(custardpie, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in custardpie.frames().items()}, {})]
-        states += [(oldjoke, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in oldjoke.frames().items()}, {})]
-        hugs = {a: ps for a, ps in doormat.frames().items() if a != 'hug'} | {'final': doormat.frames()['hug']}              # its big blow is a welcome
-        states += [(doormat, '', hugs, {}), (doormat, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in hugs.items()}, {})]
-        states += [(sleepwalker, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in sleepwalker.frames().items()}, {})]
-        for m, own in ((paperplane, ''), (gluebug, 'hold'), (fragile, 'guard')):                                                # the champions of the post are larger
-            fr = {'guard' if a == own else a: ps for a, ps in m.frames().items()} | ({'shield': m.frames()[own][:3]} if own else {})
-            states += [(m, '', fr, {}), (m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in fr.items()}, {})]
-        for m in (kite, deckchair, napkin, hopperegg): states += [(m, '', m.frames(), {})]
-        for m in (kite, napkin, hopperegg, drip, lamplighter): states += [(m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in m.frames().items()}, {})]      # the champions of yesterday
-        states += [(postsnail, '', postsnail.fight(), {})]
-        for m in (clipper, turnip, yesbird, ringer, raisedhand, hattipper, foldingchair, pricetag): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
-        states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('urchin', 'two')}, {}) for m in (topiary, twins, speaker, thenod)]      # the rest is for the stills
-        states += [(doorman_away, '', {a: ps for a, ps in doorman_away.frames().items() if a not in ('tip', 'offer')}, {})]      # the rest is for the stills
-        for m in (tangle, emptyshell, drifter): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
-        current = undertow.frames(); empty, tugs = current.pop('empty'), current.pop('pull')
-        states += [(undertow, f'_{w}' if w else '', {a: [p | dict(wear=w) for p in ps] for a, ps in current.items()}, {}) for w in ('', 'helm', 'beard', 'plumes')]
-        states += [(undertow, '_empty', {a: [p | dict(hem=0.) for p in ps] for a, ps in (current | {'idle': empty, 'pull': tugs}).items()}, {})]      # nothing is left in her hem
-        ends = {a: ps for a, ps in thestring.frames().items() if a not in ('limp_a', 'limp_b', 'quick_alone', 'slow_alone', 'loose')}      # with both ends, and with one of them
-        states += [(thestring, '', ends, {}), (thestring, '_quick', {a: [p | dict(limpB=1.) for p in ps] for a, ps in ends.items()}, {}), (thestring, '_slow', {a: [p | dict(limpA=1.) for p in ps] for a, ps in ends.items()}, {})]
-        states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
-        states += [(oven, f'_{n}' if n else '', oven.frames(n / 4), {}) for n in range(5)]
-        states += [(raincoat, '', raincoat.frames(), {}), (raincoat, '_town', raincoat.frames(town=1), {}), (paintpot, '', paintpot.frames(), {}), (paintpot, '_full', paintpot.frames(full=1.), {})]
-        states += [(lightpainter, f'_{n}' if n else '', lightpainter.frames(wet=n / 4), {}) for n in range(5)]                          # how wet he still is
-        states += [(flagbearer, f'_{n}' if n < 4 else '', flagbearer.frames(flag=n / 4), {}) for n in range(4, -1, -1)]                 # how far the flag is up
-        states += [(oldblue, f'_{n}' if n else '', oldblue.frames(size=z), {}) for n, z in enumerate((1., .8, .62))]
-        states += acts.states()
-        for m, state, frames, kw in states:
-            w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
-        figs.append(('somebody', somebody.frames(), somebody.framed, somebody.FOX, somebody.FOY, somebody.FH))
-        figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
-        for name, who in (('neighbour', 'one'), ('neighbour_tall', 'other')): figs.append((name, dict(idle=[dict(nod=b) for b in (0, 1.5, 3, 1.5)], cast=[dict(does='arm')]), partial(nextdoor.figure, who), nextdoor.OX, nextdoor.OY, nextdoor.H))
-        figs += [(f'{m.__name__}_{k}', m.frames(), getattr(m, f'draw_{k}'), m.OX, m.OY, m.H) for m, clothes in ((hero, 'HERO'), (partner, 'PARTNER')) for k in acts.all_of(clothes)] + acts.all_of('FIGURES')
-        for name, fr, fn, ox, oy, h in {f[0]: f for f in figs}.values():                                        # two acts may bring the same one
+        for name, fr, fn, ox, oy, h in figures():
             if only and name not in only and name not in old: continue                                        # of an act that nobody has built yet
             if only and name not in only:
                 all_figures[name] = old[name]; continue
@@ -493,7 +537,8 @@ if __name__ == '__main__':
                 lines.append('\t\t},')
             all_figures[name] = '\n'.join(lines)
     go = parted(all_figures) + ['// props stand upright on the ground: flowers in four states, tufts in four kinds.', 'var props = map[string][4]frame{']
-    for k, ps in props().items():
-        go += [f'\t"{k}": {{'] + ['\t\t{X: %d, Y: %d, W: %d, H: %d},' % p for p in ps] + ['\t},']
+    with raster.fine(FINE): things = props()
+    for k, ps in things.items():
+        go += [f'\t"{k}": {{'] + ['\t\t{X: %g, Y: %g, W: %g, H: %g, Fine: %d},' % (*p, FINE) for p in ps] + ['\t},']
     go += ['}', '']
     open(os.path.join(HERE, '..', 'atlas.go'), 'w').write('\n'.join(go))

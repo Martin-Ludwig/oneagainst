@@ -31,6 +31,7 @@ def plates():
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=32, pitch=10, mirror=True)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     c.world = rot('z', p['body'])
     if p['body']: c.shift = np.array([0, p['pos'][1], 0.])
     B = rot('z', -p['pitch'])

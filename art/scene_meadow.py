@@ -13,6 +13,8 @@ and where they stand to stands_meadow.go.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import raster
+import xbr
 from scipy.ndimage import gaussian_filter as gf
 import depth
 from depth import HORIZON, LINE, write
@@ -47,9 +49,9 @@ def misty(img, k):
 def leafy(c, seed, rough=1.5):
     """Roughens the round shapes, so that they read as leaves."""
     H, W_ = c.m.shape; m = c.m == c.names.index('leaf')
-    for i in range(3): c.n[..., i][m] += rough * (noise(H, W_, 9, 2, seed * 7 + i) - .5)[m]
+    for i in range(3): c.n[..., i][m] += rough * (noise(H, W_, int(9 * c.S / 4), 2, seed * 7 + i) - .5)[m]
     c.n /= np.linalg.norm(c.n, axis=-1, keepdims=True) + 1e-9
-    edge = gf((c.m >= 0) * 1., 5); c.m[m & (edge < .40 + .42 * noise(H, W_, 9, 2, seed + 90))] = -1
+    q = c.S / 4; edge = gf((c.m >= 0) * 1., 5 * q); c.m[m & (edge < .40 + .42 * noise(H, W_, int(9 * q), 2, seed + 90))] = -1
 
 
 def tree(args):
@@ -107,6 +109,7 @@ def fence(i):
     return [(at(a), a, a, False, misty(img, a), HW, base)]
 
 
+@raster.fine(2)
 def stands(ex):
     jobs = [ex.submit(tree, t) for t in TREES] + [ex.submit(rock, t) for t in ROCKS]
     items = [s for j in jobs for s in j.result()] + [s for i in range(len(FENCE)) for s in fence(i)]
@@ -175,19 +178,20 @@ def ground():
     for _ in range(90):
         x, y = r.integers(4, w - 4), int(r.integers(6, line + 8))
         if m[y, x]: L = max(1, int(3 * k[y, x])); img[y, x:x + L] = earth[5]; img[y + 1, x:x + L] = earth[1]
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; yy = np.mgrid[0:H, 0:W][0].astype(float) + G0; k = (yy - HORIZON) / 78
+    img = xbr.double(img); H = GH; yy = np.mgrid[0:H, 0:W][0].astype(float) + G0; k = (yy - HORIZON) / 78
     dark = np.interp(yy, [216, 300, 326, 350, 480], [1, 1, .70, .36, .13])[..., None]
     img = clamp(img * np.array([1.04, 1, .92]) * (dark + (1 - dark) * C('0c2030') * .55) + (1 - dark) * C('10242e') * .22)
     xs = np.mgrid[0:H, 0:W][1].astype(float); gap = np.exp(-((xs - 352) / (40 + 60 * k)) ** 4)     # the light comes through the opening and falls on the line of the fight
     img = over(img, np.broadcast_to(C('2e5c4c'), img.shape), .85 * np.interp(yy, [216, 262, 284], [1, .72, 0]) * (1 - .8 * gap)); img = over(img, np.broadcast_to(HAZE, img.shape), .5 * clamp(1 - k / .8) ** 1.3 * gap)
-    soft = np.interp(yy, [216, 278, 296], [.62, .55, 0])[..., None]; calm = np.kron(blur(img[::2, ::2], 1.6), np.ones((2, 2, 1))); img = img * (1 - soft) + calm * soft     # quiet grass behind the fighters
+    soft = np.interp(yy, [216, 278, 296], [.62, .55, 0])[..., None]; calm = blur(img, 3.2); img = img * (1 - soft) + calm * soft     # quiet grass behind the fighters
     lv = [img] + [blur(img, s) for s in (1.2, 2.6, 5)]; b = np.interp(yy, [216, 312, 330, 350, 480], [0, 0, .8, 2, 3])
     out = sum(l * clamp(1 - np.abs(b - i))[..., None] for i, l in enumerate(lv))
     save('meadow_ground', clamp(out), clamp((yy - G0 + 1) / 6), quant=6, colours=200)
 
 
 if __name__ == '__main__':
-    with ProcessPoolExecutor() as ex:
+    with raster.fine(2): ex = ProcessPoolExecutor(); ex.submit(int).result()          # its workers paint what stands there, the ground does not ask
+    with ex:
         todo = sys.argv[1:] or ['far', 'ground', 'stands']; jobs = [ex.submit(globals()[t]) for t in todo if t != 'stands']
         if 'stands' in todo: stands(ex)
         for j in jobs: j.result()

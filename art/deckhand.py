@@ -23,7 +23,7 @@ def draw(p):
     c.blob(h((-1.6, 5, 0)), (9.8, 6.6, 10.2), 'stripe', R=F); k = h((-10, 3, 0))                    # a cloth on the head, knotted at the back
     for z in (-2, 2): c.tube([k, k + (-6 - 4 * p['sway'], 1 - 3 * abs(p['sway']), z), k + (-11 - 7 * p['sway'], -3 + 4 * p['sway'], 2 * z)], [2.2, 2.6, .8], 'stripe')
     for a, u in ((.3, 8), (-.5, 9), (.9, 6)): c.blob(h((9 * np.cos(a) - 1.4, u, 9 * np.sin(a))), 1.2, 'white')
-    hand, _, _ = f.arm(1, (1, 38, 11), 12, 12, [4.6, 3.6, 3.2], 'shirt'); c.blob(hand, 3.4, 'skin'); D = rot('z', p['aimN']); g = lambda v: hand + D @ np.array(v, float)
+    hand, _, _ = f.arm(1, (1, 38, 11), 12, 12, [4.6, 3.6, 3.2], 'shirt'); c.blob(hand, 3.4, 'skin'); D = rot('z', p['aimN'] - 34 * max(np.sin(np.radians(p['aimN'])), 0) ** 2); g = lambda v: hand + D @ np.array(v, float)
     c.tube([g((-16, 0, 0)), g((24, 0, 0))], [1.6], 'wood')       # a mop
     for i in range(7): a = i * .9; v = g((24, 0, 0)); c.tube([v, g((29, 4 * np.cos(a), 4 * np.sin(a))), g((35 - 1.5 * (i % 2), 7 * np.cos(a) - 3 * p['sway'], 6 * np.sin(a)))], [2.4, 2.2, 1], 'cream', new=i % 2 == 0)
     tip = g((34, 0, 0))

@@ -37,7 +37,7 @@ func folkPart(key string, pose int) rl.Rectangle {
 // drawFolk draws a helper with the feet at x, y.
 func drawFolk(t rl.Texture2D, key string, pose int, x, y, z float32, tint rl.Color) {
 	w, h := folkW*z, folkH*z
-	rl.DrawTexturePro(t, folkPart(key, pose), rl.Rectangle{X: round(x - w/2), Y: round(y - h + folkFeet*z), Width: w, Height: h}, rl.Vector2{}, 0, tint)
+	drawCell(t, folkPart(key, pose), rl.Rectangle{X: round(x - w/2), Y: round(y - h + folkFeet*z), Width: w, Height: h}, rl.Vector2{}, 0, tint)
 }
 
 // posed is what a helper does now.
@@ -80,7 +80,7 @@ func (s *scene) drawWall() {
 		}
 		drawFolk(l.folk, h.Key, posed(h), x, y, pixel, tint)
 	}
-	rl.DrawTexturePro(l.wall, whole(l.wall), rl.Rectangle{X: wallX, Y: wallY, Width: float32(l.wall.Width) * pixel, Height: float32(l.wall.Height) * pixel}, rl.Vector2{}, 0, rl.Color{R: 150, G: 142, B: 178, A: 255})
+	rl.DrawTexturePro(l.wall, whole(l.wall), rl.Rectangle{X: wallX, Y: wallY, Width: float32(l.wall.Width), Height: float32(l.wall.Height)}, rl.Vector2{}, 0, rl.Color{R: 150, G: 142, B: 178, A: 255})
 	for i, h := range s.siege.Team {
 		if h.Down > 0 {
 			s.drawDizzy(folkX(i), wallY-4)
@@ -117,7 +117,7 @@ func (s *scene) drawThrown() {
 		s.light(func() { drawAround(s.glow, x, y, 60, 60, 0, rl.Fade(gold, 0.5)) })
 		switch {
 		case throws && folk.ID > 0:
-			src := rl.Rectangle{X: float32(thing * thingSize), Y: float32(folk.Height) - thingSize, Width: thingSize, Height: thingSize}
+			src := rl.Rectangle{X: float32(thing * thingSize), Y: float32(folk.Height)/pixel - thingSize, Width: thingSize, Height: thingSize}
 			drawTurned(folk, src, x, y, thingSize*pixel*0.8, 540*q)
 		case h.Key == "hopper": // it goes itself
 			drawFolkSpun(folk, x, y, q)
@@ -129,12 +129,12 @@ func (s *scene) drawThrown() {
 
 // drawTurned draws a part of a texture around x, y.
 func drawTurned(t rl.Texture2D, src rl.Rectangle, x, y, size, angle float32) {
-	rl.DrawTexturePro(t, src, rl.Rectangle{X: x, Y: y, Width: size, Height: size}, rl.Vector2{X: size / 2, Y: size / 2}, angle, rl.White)
+	drawCell(t, src, rl.Rectangle{X: x, Y: y, Width: size, Height: size}, rl.Vector2{X: size / 2, Y: size / 2}, angle, rl.White)
 }
 
 func drawFolkSpun(t rl.Texture2D, x, y, q float32) {
 	src := folkPart("hopper", folkDoes)
-	rl.DrawTexturePro(t, src, rl.Rectangle{X: x, Y: y, Width: src.Width, Height: src.Height}, rl.Vector2{X: src.Width / 2, Y: src.Height / 2}, 60*q, rl.White)
+	drawCell(t, src, rl.Rectangle{X: x, Y: y, Width: src.Width, Height: src.Height}, rl.Vector2{X: src.Width / 2, Y: src.Height / 2}, 60*q, rl.White)
 }
 
 // drawCrowd shows who waits behind the foe, small and in the dark.
@@ -330,7 +330,7 @@ func (s *scene) drawGate(siege *core.Siege) {
 			drawFolk(l.folk, f.Key, folkStands, 60+104*float32(i), 236, pixel, rl.Color{R: 220, G: 214, B: 236, A: 255})
 		}
 		for i := range 2 {
-			rl.DrawTexturePro(l.wall, whole(l.wall), rl.Rectangle{X: -14 + 334*float32(i), Y: 200, Width: float32(l.wall.Width) * pixel, Height: float32(l.wall.Height) * pixel}, rl.Vector2{}, 0, rl.Color{R: 206, G: 198, B: 222, A: 255})
+			rl.DrawTexturePro(l.wall, whole(l.wall), rl.Rectangle{X: -14 + 334*float32(i), Y: 200, Width: float32(l.wall.Width), Height: float32(l.wall.Height)}, rl.Vector2{}, 0, rl.Color{R: 206, G: 198, B: 222, A: 255})
 		}
 	}
 	s.light(func() { s.drawMotes(true) })

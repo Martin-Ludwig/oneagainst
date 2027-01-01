@@ -3,11 +3,11 @@
 What counts lies above y 335, for below it stands what is said. Riva wears the hatband from the end of the act on."""
 import functools
 import numpy as np
-import agreeable as white, evenfield, hero, partner, queuefolk as q, scene_pass as pass_
+import raster, agreeable as white, evenfield, hero, partner, queuefolk as q, scene_pass as pass_
 from raster import Canvas, hexc
 from scene import noise, ramp
 from stage import *
-from story import big, place
+from story import big, place, wide
 from story_august import rect
 from story_low import child, grid
 from story_post import f32
@@ -33,11 +33,11 @@ def done(s, light=None): light and s.glow(*light); s.vignette(); return low(f32(
 
 def mouth(s, x, y, k):
     """The way into the mountain, in the pixels of a still."""
-    yy, xx = np.mgrid[0:240, 0:320].astype(float); a = s.a[::2, ::2].copy(); pass_.tunnel(a, k / 2, (x / 2, y / 2), xx, yy); s.a = np.kron(a, np.ones((2, 2, 1))).astype(np.float32); return s
+    yy, xx = np.mgrid[0:240, 0:320].astype(float); a = s.a[::2, ::2].copy(); pass_.tunnel(a, k / 2, (x / 2, y / 2), xx, yy); s.a = wide(a)[..., :3]; return s
 
 
 @functools.cache
-def backdrop(k): a = np.clip(pass_.hills(k), 0, 1); a = np.concatenate([np.repeat(a[:1], 20, 0), a]); a = np.kron(np.dstack([a, np.ones(a.shape[:2])]), np.ones((2, 2, 1))).astype(np.float32); return a
+def backdrop(k): a = np.clip(pass_.hills(k), 0, 1); a = np.concatenate([np.repeat(a[:1], 20, 0), a]); return wide(np.dstack([a, np.ones(a.shape[:2])]))
 
 
 def road(k=.9, things=lambda x, k: False, name='passroad'): return f32(place(name, rays=.35, show=things, far=backdrop(k)))
@@ -45,8 +45,8 @@ def road(k=.9, things=lambda x, k: False, name='passroad'): return f32(place(nam
 
 def leant(who, by=.22):
     """Somebody in a hurry: the whole figure leans forward, to the side that it looks at (the left one)."""
-    im, ox, oy = who; pad = int(oy * by) + 2; out = np.zeros((im.shape[0], im.shape[1] + 2 * pad, 4), np.uint8)
-    for y in range(im.shape[0]): d = pad - int(round((oy - y) * by)); out[y, d:d + im.shape[1]] = im[y]
+    im, ox, oy = who; F = getattr(im, 'F', 1); pad = int(oy * by) + 2; out = raster.painted(np.zeros((im.shape[0], im.shape[1] + 2 * pad * F, 4), np.uint8), F)
+    for y in range(im.shape[0]): d = pad * F - int(round((oy * F - y) * by)); out[y, d:d + im.shape[1]] = im[y]
     return out, ox + pad, oy
 
 
@@ -56,7 +56,7 @@ def horizon():
     """A pass, a line that reaches to the horizon, and at its front a tunnel that stands open."""
     s = road(.55); mouth(s, 530, 300, 3.1); P = []
     for i in range(64): t = i / 63; P.append((44 + 330 * t + 22 * np.sin(9 * t), 262 - 30 * t ** .8, 1 - t))
-    a = np.zeros(pass_.XX.shape + (3,)); a[:240, :320] = s.a[::2, ::2]; pass_.crowd(a, [(x / 2, y / 2, .20 + .34 * u ** 1.4) for x, y, u in P[::-1]], 7); s.a = np.kron(a[:240, :320], np.ones((2, 2, 1))).astype(np.float32)
+    a = np.zeros(pass_.XX.shape + (3,)); a[:240, :320] = s.a[::2, ::2]; pass_.crowd(a, [(x / 2, y / 2, .20 + .34 * u ** 1.4) for x, y, u in P[::-1]], 7); s.a = wide(a[:240, :320])[..., :3]
     for x, y, k, who in ((44, 272, 1, 4), (76, 282, 1, 6), (112, 290, 1, 3), (152, 297, 1, 1), (194, 303, 1, 5), (238, 308, 1, 2), (306, 316, 2, 2)): big(s, q.waits(who), x, y, k, True)
     big(s, q.second(), 388, 322, 2, True); big(s, q.first(through=70), 462, 324, 2); return done(f32(s), (530, 240, 200, 200, 'fff4d0', .12))
 

@@ -29,6 +29,7 @@ def card(c, at, D, size, i):
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=32, pitch=8, mirror=True); q = p['squash']
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     o = np.array(p['pos'], float) + (0, 9, 0); B = rot('z', -p['lean']); T = B @ rot('y', p['twist']); at = lambda v: o + T @ (np.array(v, float) * (1, q, 1)); Z = np.linalg.inv(c.V)
     for foot, s in ((p['footF'], -1), (p['footN'], 1)):
         foot = np.array(foot, float); c.tube([at((0, 2, 8 * s)), foot + (0, 3, 0)], [6, 4], 'coat'); c.blob(foot + (3.4, 2.8, 0), (7, 3.2, 4.4), 'boot')

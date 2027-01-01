@@ -7,6 +7,8 @@ the sky and hires them out: they hang on a line, and the day looks in where they
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from depth import HORIZON, write
@@ -130,6 +132,7 @@ def hammock(a):
     c.cut(h - 3); return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), w / 2, h - 4)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((chimney, CHIMNEYS), (dormer, DORMERS), (hammock, HAMMOCKS)) for a in l]
@@ -150,7 +153,7 @@ def ground():
     gap = np.abs((1 - b) - edge); near_edge = (gap * deep / d < .75) & (d < 9); img[near_edge] = C('140e26'); img[(np.abs(a) > .93) & ~under & (d < 6)] = C('1a1230')
     shine = ((1 - b) - edge < -.02) & ((1 - b) - edge > -.02 - .55 * d / deep) & (d < 5); img[shine & (fine > .44)] = C('9478ac')
     moss = (noise(h, w, 22, 3, 45) > .64) & (fine > .42); img[moss] = img[moss] * .45 + C('3c6c70') * .42
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0; x = X - 40
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0; x = X - 40
     # shadows of the chimneys, long as every evening. They all fall to the right but one
     for cx, k, rad, tall, _ in CHIMNEYS:
         foot = HORIZON + 78 * k; s = -1 if cx == 536 else 1; L = 150 * k; along = (x - cx) * s; m = clamp(1 - np.abs(Y - foot - along * .10) / (rad * k * 1.0 + 1)) * clamp(along / 6 + 1) * clamp((L - along) / 40); img *= (1 - .42 * clamp(gf(m, 1.2) * 1.6))[..., None]
@@ -158,7 +161,7 @@ def ground():
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .66, .32, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('141830') * .5) + (1 - shade) * C('120c24') * .5)
     img = over(img, np.broadcast_to(C('7c5074'), img.shape), np.interp(Y, [226, 268], [.55, 0]))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))

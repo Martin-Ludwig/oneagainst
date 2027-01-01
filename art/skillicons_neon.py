@@ -119,5 +119,5 @@ def f(c):
         q = np.zeros_like(m); q[a * SS:b * SS - 7] = np.roll(m, d * SS, 1)[a * SS:b * SS - 7]; out |= q
     split_light(c, out, 2)
     c.put(out, ramp('3a3478 6a60b8 a8a0ee dcd8ff ffffff'), 5, v=.1, out=None)
-    for y in range(3, 47, 3): r = c.fig[y]; c.a[y, r] *= .84
+    for y in range(3 * F, 47 * F, 3 * F): r = c.fig[y]; c.a[y, r] *= .84
     for x, y, w, col in ((5, 7, 9, '19f0e0'), (38, 21, 8, 'ff2e93'), (3, 38, 8, 'ffe14a'), (40, 10, 5, 'ff2e93')): c.flat(rect(x, y, x + w, y + 2), col)

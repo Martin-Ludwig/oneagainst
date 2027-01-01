@@ -216,7 +216,7 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	drawSized(fig.base, f, x, y, 1, pixel*size, tint)
 	s.light(func() {
 		if s.flash > 0.02 {
-			drawSized(fig.light, f, x, y, 1, pixel*size, rl.Fade(s.flashOf, s.flash*0.35))
+			drawSized(fig.light, f.dim(), x, y, 1, pixel*size, rl.Fade(s.flashOf, s.flash*0.35))
 		}
 	})
 }
@@ -292,11 +292,7 @@ func (s *scene) drawHead(hers bool, x, y float32, tint rl.Color) {
 		fig = s.pair.her
 	}
 	f, r := fig.anim("rest")[0], headOf[hers]
-	src := rl.Rectangle{X: f.X + r.X - f.Left, Y: f.Y + r.Y - f.Top, Width: r.Width, Height: r.Height}
-	if src.X < f.X { // never into the picture beside it
-		src.Width -= f.X - src.X
-		src.X = f.X
-	}
-	src.Y = max(src.Y, f.Y)
-	rl.DrawTexturePro(fig.base, src, rl.Rectangle{X: round(x - src.Width/2), Y: round(y - src.Height), Width: src.Width, Height: src.Height}, rl.Vector2{}, 0, tint)
+	left := max(r.X-f.Left, 0) // never into the picture beside it
+	w := r.Width - left + r.X - f.Left
+	rl.DrawTexturePro(fig.base, f.piece(left, max(r.Y-f.Top, 0), w, r.Height), rl.Rectangle{X: round(x - w/2), Y: round(y - r.Height), Width: w, Height: r.Height}, rl.Vector2{}, 0, tint)
 }

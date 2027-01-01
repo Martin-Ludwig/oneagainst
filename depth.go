@@ -10,7 +10,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 // stand is something that stands on the ground.
 type stand struct {
 	u, v, w, h float32 // its picture in the sheet
-	left, top  float32 // from its foot, in sprite pixels
+	left, top  float32 // from its foot, in pixels of the screen like all of them
 	x          float32 // on the screen while the camera rests
 	k          float32 // its scale; parts of one thing differ a little, which makes it round
 	foot       float32 // the scale where the thing touches the ground
@@ -125,16 +125,15 @@ func (s *scene) drawStands(sheet rl.Texture2D, stands []stand, tint rl.Color) {
 	for i, o := range stands {
 		x, _, size := s.project(o.x, o.k)
 		_, y, _ := s.project(o.x, o.foot)
-		p := pixel * size
 		tall := o.h
 		if o.k < sharpAt { // out of focus, with room around it
 			tall -= 2 * bleed
 		}
-		if s.cheer > 0 && s.here.cheers > 0 && tall < 48 {
+		if s.cheer > 0 && s.here.cheers > 0 && tall < 96 {
 			y -= max(sin(t*15+float32(i)*1.9), 0) * 22 * o.k * min(s.cheer*2, 1)
 		}
-		left, top := round(x+o.left*p), round(y+o.top*p)
-		w, h := o.w*p, o.h*p
+		left, top := round(x+o.left*size), round(y+o.top*size)
+		w, h := o.w*size, o.h*size
 		bend := float32(0)
 		if o.sways {
 			bend = round((sin(t*1.1+o.x*0.02)*2.4 + s.flash*7*sin(t*30)) * o.k * (1 - s.hush))

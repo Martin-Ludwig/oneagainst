@@ -397,14 +397,15 @@ func (h *hud) standsSized(name string, x, foot, size float32, late time.Duration
 			fetch([]string{l.figure})
 			return
 		}
-		t = loadTexture(l.figure, rl.FilterPoint)
+		t = loadTexture(l.figure, rl.FilterBilinear)
 		h.portraits[l.figure] = t
 	}
 	idle := atlas[l.figure]["idle"]
 	f := idle[int((rl.GetTime()+late.Seconds())/0.15)%len(idle)]
 	x, foot = round(x), round(foot)
 	rl.DrawEllipse(int32(x), int32(foot-2), 24*size, 7*size, with(ink, 0.4))
-	cast(t, f.source(), x, foot+(f.Top+f.H)*size, f.Left, size)
+	k := max(f.Fine, 1)
+	cast(t, f.source(), x, foot+(f.Top+f.H)*size, f.Left*k, size/k)
 	rl.DrawTexturePro(t, f.source(), rl.Rectangle{X: x + f.Left*size, Y: foot + f.Top*size, Width: f.W * size, Height: f.H * size}, rl.Vector2{}, 0, l.tint)
 }
 

@@ -353,8 +353,8 @@ def snowflake(c, x, y, r, col='ffffff', w=1.1, a0=0, branch=True):
 def dissolve(m, seed, x0, y0, x1, y1, grain=.9):
     """Lets a mask fall apart into pixels from (x0, y0), whole, to (x1, y1), gone."""
     d = np.array([x1 - x0, y1 - y0], float); t = ((X - x0) * d[0] + (Y - y0) * d[1]) / (d @ d)
-    keep = np.random.default_rng(seed).random((N, N)) * grain + (1 - grain) / 2 > t
-    return m & np.kron(keep, np.ones((SS, SS), bool))
+    keep = np.random.default_rng(seed).random((M, M)) * grain + (1 - grain) / 2 > t
+    return m & np.kron(keep, np.ones((CELL, CELL), bool))
 
 
 def mitten(c, cols=RED, cuff=None):
@@ -401,7 +401,7 @@ def hero(c, stride=1., cols=None):
 
 def ghosted(c, draw, alpha, tint=None, k=.5):
     """Paints with draw(), but see-through."""
-    a, g = c.a.copy(), c.fig.copy(); c.fig[:] = False; draw(); n = c.a.copy(); m = nd.binary_dilation(c.fig)
+    a, g = c.a.copy(), c.fig.copy(); c.fig[:] = False; draw(); n = c.a.copy(); m = wider(c.fig)
     if tint: n = n * (1 - k) + np.array(hx(tint)) * k * (.35 + n.mean(-1, keepdims=True) / 255)
     c.a = np.where(m[..., None], a * (1 - alpha) + n * alpha, a); c.fig = g | m
 
@@ -458,8 +458,9 @@ def brain(c, cols):
 
 def chip_grid(c, k=.12):
     """Faint scan lines and circuit traces for the Neon backgrounds."""
-    c.a[::4] = c.a[::4] * (1 - k) + np.array([25, 240, 224]) * k * .6
-    c.a[:, ::12] = c.a[:, ::12] * (1 - k) + np.array([255, 46, 147]) * k
+    y, x = np.arange(M) % (4 * F) < 1, np.arange(M) % (12 * F) < 1
+    c.a[y] = c.a[y] * (1 - k) + np.array([25, 240, 224]) * k * .6
+    c.a[:, x] = c.a[:, x] * (1 - k) + np.array([255, 46, 147]) * k
 
 
 def split_light(c, mask, d=1.4):

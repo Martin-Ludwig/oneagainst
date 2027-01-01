@@ -13,6 +13,7 @@ REST = BASE | dict(handN=(3, 13, 21), handF=(17, 23, -14), aimN=82., lean=2, emp
 
 def draw(p):
     f = Figure(p, SIZE, 1.22); c, at = f.c, f.at; e = p['empty']; j = p['sway'] + .4 * np.sin(p['phase'] * 6.283)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     for s in (-1, 1): f.leg(s, (0, 9, 7 * s), 4.5, 4.5, [3, 2.6], 'fold', 'dough', (5, 2.6, 3.6))
     far, _, _ = f.arm(-1, (4, 22, -14), 9, 9, [3, 2.6], 'dough'); c.blob(far, 3.8, 'dough')
     fat = 1 - .22 * e; c.blob(at((0, 18 - 3 * e, 0)), (17 * (1 + .08 * e), 13.4 * fat, 17.6 * (1 + .08 * e)), 'dough', R=f.T); c.blob(at((-.4, 24 - 5 * e, 0)), (13.4, 12 * fat, 14), 'dough', R=f.T, new=False)

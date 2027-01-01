@@ -7,7 +7,7 @@ from story_yard import smith
 from story_after import CLOTHES, on_the_line
 from story_carriage import paper_
 from story_moor import small_table
-import armchair, bedding, emil, fenna, hush, nightmayor, sausage, scene_inside as SI, scene_yard, tailorsdoll, village, waterbottle
+import raster, armchair, bedding, emil, fenna, hush, nightmayor, sausage, scene_inside as SI, scene_yard, tailorsdoll, village, waterbottle
 
 story_evenfield.MATS |= {k: v for m in (SI.HOUSE, scene_yard.YARD) for k, v in m.items() if k not in story_evenfield.MATS}
 WARMTH, COOL, DIM_ = np.array([1.06, .96, .88], np.float32), np.array([.80, .90, 1.08], np.float32), np.array([.62, .60, .78], np.float32)
@@ -33,20 +33,20 @@ def tram_(): return sprite_of(SI.tram, 300, 230, 1.2, box=(210, 60, 420, 236))
 
 def steam(s, x, y, n, k=4):
     """Steam in soft curls. n: how much is left of it, from 0 to 3."""
-    yy, xx = grid(); X, Y = xx // k * k, yy // k * k
+    yy, xx = grid(); X, Y = xx, yy
     for i in range(int(n)): h = 34 + 12 * n; t = clip((y - Y) / h); m = (np.abs(X - x - (i - (n - 1) / 2) * 16 - 6 * np.sin(Y / 9 + i * 2)) < 5.4 * (1 - t) + 1) & (Y < y) & (Y > y - h); s.a[m] = s.a[m] * .45 + hx('fff4e0') * .55
     return f32(s)
 
 
 def pot(s, x, y, n=0, k=1.):
     """Her pot. y is the plate of the stove."""
-    yy, xx = grid(); X, Y = xx // 4 * 4 + 2, yy // 4 * 4 + 2; w, h = 34 * k, 34 * k; m = (np.abs(X - x) < w + 4) & (Y > y - h - 4) & (Y < y + 2); s.a[m] = hx('241c34'); m = (np.abs(X - x) < w) & (Y > y - h) & (Y < y); s.a[m] = ramp(clip(.75 - (X - x + w) / (2.4 * w)), [(0, '6c3428'), (.6, 'b4643c'), (1, 'f0a868')])[m]
+    yy, xx = grid(); X, Y = xx + .5, yy + .5; w, h = 34 * k, 34 * k; m = (np.abs(X - x) < w + 4) & (Y > y - h - 4) & (Y < y + 2); s.a[m] = hx('241c34'); m = (np.abs(X - x) < w) & (Y > y - h) & (Y < y); s.a[m] = ramp(clip(.75 - (X - x + w) / (2.4 * w)), [(0, '6c3428'), (.6, 'b4643c'), (1, 'f0a868')])[m]
     rect(s, x - w - 4, y - h - 4, x + w + 4, y - h + 4, 'f4c088'); [rect(s, x + d * (w + 8) - 4, y - h * .7, x + d * (w + 8) + 4, y - h * .4, '241c34') for d in (-1, 1)]; f32(s); return steam(s, x, y - h - 6, n)
 
 
 def bowl(s, x, y, k=1., col='34a49c', full=True, plate=False, down=False):
     """A bowl from the side. down: washed, and it stands on its rim to dry."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; v = (y - Y) / (26 * k); v = 1 - v if down else v; w = 30 * k * np.sqrt(clip(.18 + .82 * v)); m = (np.abs(X - x) < w + 3) & (Y > y - 26 * k - 3) & (Y < y + 3); s.a[m] = hx('241c34'); m = (np.abs(X - x) < w) & (v > 0) & (v < 1); s.a[m] = (hx(col) * (1.24 - .5 * clip((X - x) / (60 * k) + .5))[..., None])[m]; q = m & (np.abs(v - .74) < .09); s.a[q] = hx('fff4dc')
+    yy, xx = grid(); X, Y = xx, yy; v = (y - Y) / (26 * k); v = 1 - v if down else v; w = 30 * k * np.sqrt(clip(.18 + .82 * v)); m = (np.abs(X - x) < w + 3) & (Y > y - 26 * k - 3) & (Y < y + 3); s.a[m] = hx('241c34'); m = (np.abs(X - x) < w) & (v > 0) & (v < 1); s.a[m] = (hx(col) * (1.24 - .5 * clip((X - x) / (60 * k) + .5))[..., None])[m]; q = m & (np.abs(v - .74) < .09); s.a[q] = hx('fff4dc')
     if not down: q = (np.hypot((X - x) / (30 * k), (Y - y + 26 * k) / (7 * k)) < 1); s.a[q] = hx('d8803c' if full else '1c5c60'); e = q & (np.hypot((X - x) / (26 * k), (Y - y + 26 * k) / (5 * k)) > 1); s.a[e] = hx('fff4dc')
     if plate: q = np.hypot((X - x) / (38 * k), (Y - y + 28 * k) / (8 * k)); s.a[q < 1.12] = hx('241c34'); s.a[q < 1] = hx('ece4ec'); s.a[(q < .66)] = hx('c8bcd0'); s.a[(q < .60) & (Y < y - 27 * k)] = hx('fffaf8')
     return f32(s)
@@ -62,7 +62,7 @@ def flipped(s): s.a = s.a[:, ::-1].copy(); return s
 
 def glimpse(s, x, y, n, r=48):
     """The kitchen through a round window: nobody is at the stove, and there is less steam every time."""
-    yy, xx = grid(); X, Y = xx // 4 * 4 + 2, yy // 4 * 4 + 2; d = np.hypot(X - x, Y - y); s.a[d < r + 14] = hx('241c34'); m = d < r + 10; s.a[m] = ramp(clip(.7 - (Y - y) / r * .4), [(0, '8c5820'), (1, 'fcdc80')])[m]; t = Stage(); f32(t); t.a[:] = ramp(clip(.5 + .3 * (Y - y) / r), [(0, '6c4444'), (1, 'd08c5c')]); f32(t); rect(t, x - 60, y + r * .62, x + 60, y + 100, 'dcd4dc'); pot(t, x, int(y + r * .62), n, .74); m = d < r; s.a[m] = t.a[m]; f32(s); s.glow(x, y, 170, 170, 'ffb860', .22); return f32(s)
+    yy, xx = grid(); X, Y = xx + .5, yy + .5; d = np.hypot(X - x, Y - y); s.a[d < r + 14] = hx('241c34'); m = d < r + 10; s.a[m] = ramp(clip(.7 - (Y - y) / r * .4), [(0, '8c5820'), (1, 'fcdc80')])[m]; t = Stage(); f32(t); t.a[:] = ramp(clip(.5 + .3 * (Y - y) / r), [(0, '6c4444'), (1, 'd08c5c')]); f32(t); rect(t, x - 60, y + r * .62, x + 60, y + 100, 'dcd4dc'); pot(t, x, int(y + r * .62), n, .74); m = d < r; s.a[m] = t.a[m]; f32(s); s.glow(x, y, 170, 170, 'ffb860', .22); return f32(s)
 
 
 # ---------------------------------------------------------------- soup for two
@@ -103,7 +103,7 @@ def inside_anvil_bath():
         c.hull((0, 24, 0), drum(20, 44, 30, 50), 'creamw'); c.hull((0, 43, 0), drum(2.4, 52, 30), 'gold'); [c.tube([(x, 7, 26), (x * 1.16, 1, 30)], [4, 3], 'gold') for x in (-26, 26)]; c.tube([(48, 42, 0), (52, 62, 0), (44, 66, 0), (40, 60, 0)], [2.6], 'copper')
         c.hull((0, 56, 0), slab(24, 7, 9, 1), 'castm'); c.tube([(-20, 58, 0), (-43, 62, 0)], [7, 1.6], 'castm'); r = np.random.default_rng(3); [c.blob((x, 46 + 4 * r.random(), 18 * r.uniform(-1, 1) + 12), r.uniform(6, 10), 'creamw') for x in np.linspace(-44, 42, 17)]; [c.blob((x, 66, z), q, 'creamw') for x, z, q in ((-4, 3, 6), (7, 5, 7.6), (15, 2, 5))]
     big(s, made(140, 90, tub, -8, 14, 8), 330, 338, 3); f32(s); big(s, tau('fist', 1, nod=-6), 108, 342, 3); big(s, smith(), 560, 342, 3, True); yy, xx = grid()
-    for x, y, q in ((226, 120, 13), (262, 78, 8), (420, 92, 10), (380, 52, 7), (196, 70, 6)): d = np.hypot(xx // 2 * 2 - x, yy // 2 * 2 - y); s.a[np.abs(d - q) < 1.6] = hx('e4f4ff'); s.a[np.hypot(xx - x + q * .4, yy - y + q * .4) < 2.4] = 1
+    for x, y, q in ((226, 120, 13), (262, 78, 8), (420, 92, 10), (380, 52, 7), (196, 70, 6)): d = np.hypot(xx - x, yy - y); s.a[np.abs(d - q) < 1.6] = hx('e4f4ff'); s.a[np.hypot(xx - x + q * .4, yy - y + q * .4) < 2.4] = 1
     return done(f32(s))
 
 
@@ -119,7 +119,7 @@ def inside_spoons():
 
 def inside_on_the_mast():
     """Two on the mast, and each has a blanket. Below in the round window there is almost no steam left."""
-    s = f32(night(300, 5, False)); s.a = s.a * .9; yy, xx = grid(); r = np.random.default_rng(8); [s.a.__setitem__(np.abs(xx // 2 * 2 - x) + np.abs(yy // 2 * 2 - y) < q, hx('f4f0ff')) for x, y, q in zip(r.uniform(0, 640, 60), r.uniform(0, 230, 60), r.uniform(2, 4.4, 60))]; f32(s); s.glow(476, 70, 200, 200, 'c8d8ff', .30); m = np.hypot(xx // 2 * 2 - 476, yy // 2 * 2 - 70) < 25; s.a[m] = hx('fff8e0'); f32(s)
+    s = f32(night(300, 5, False)); s.a = s.a * .9; yy, xx = grid(); r = np.random.default_rng(8); [s.a.__setitem__(np.abs(xx - x) + np.abs(yy - y) < q, hx('f4f0ff')) for x, y, q in zip(r.uniform(0, 640, 60), r.uniform(0, 230, 60), r.uniform(2, 4.4, 60))]; f32(s); s.glow(476, 70, 200, 200, 'c8d8ff', .30); m = np.hypot(xx - 476, yy - 70) < 25; s.a[m] = hx('fff8e0'); f32(s)
     top = 286 + .0010 * (xx - 330) ** 2; m = yy > top; s.a[m] = ramp(clip(.6 - (yy - top) / 90), [(0, '2c2c50'), (1, '6c7ca8')])[m]; s.a[m & ((yy - top) < 5)] = hx('c8643c'); s.a[m & ((xx + 20) % 90 < 3)] *= .7; f32(s); glimpse(s, 132, 316, 1, 34)
     rect(s, 336, 196, 356, 300, '4c3040'); rect(s, 336, 196, 343, 300, '9c6c54'); rect(s, 340, 0, 352, 60, '4c3040')
     big(s, tau('sit', 0, nod=-14), 292, 214, 3, tint=COOL); f32(s); big(s, under(1), 294, 214, 3, tint=COOL); f32(s); big(s, lookout(), 400, 214, 2, True, tint=COOL); f32(s); big(s, under(2), 400, 210, 2, tint=COOL); f32(s)
@@ -136,7 +136,7 @@ def inside_one_plate():
 def inside_still_warm():
     """He is alone. He takes the plate off, and the soup is still warm."""
     s = f32(kitchen(None, .16)); s.a = s.a * np.array((.52, .54, .80), np.float32); f32(s); s.glow(408, 280, 240, 180, 'ff9040', .36); f32(s); big(s, tau('sit', 0, nod=12), 206, 330, 4, tint=WARMTH * .88); f32(s); table_edge(s, 276, ('4c3034', '906048', 'd09c70')); bowl(s, 398, 318, 1.8, '34a49c'); steam(s, 398, 262, 3)
-    yy, xx = grid(); q = np.hypot((xx // 2 * 2 - 536) / 62, (yy // 2 * 2 - 316) / 12); s.a[q < 1.08] = hx('241c34'); s.a[q < 1] = hx('ece4ec'); s.a[q < .64] = hx('c8bcd0'); f32(s); s.glow(398, 240, 260, 220, 'ffc878', .42); return done(f32(s))
+    yy, xx = grid(); q = np.hypot((xx - 536) / 62, (yy - 316) / 12); s.a[q < 1.08] = hx('241c34'); s.a[q < 1] = hx('ece4ec'); s.a[q < .64] = hx('c8bcd0'); f32(s); s.glow(398, 240, 260, 220, 'ffc878', .42); return done(f32(s))
 
 
 def morning(s): s.a = s.a * np.array((1.08, 1.06, 1.06), np.float32); f32(s); s.glow(252, 152, 360, 280, 'd8e8ff', .34); return f32(s)
@@ -154,13 +154,13 @@ def inside_it_knocks():
 
 def inside_shut_behind():
     """She draws the hatch shut behind her. Only a narrow strip of the sky is left."""
-    s = f32(kitchen(None, .40)); s.a = s.a * .92; yy, xx = grid(); hatchway(s, 470, 640); rect(s, 498, 34, 640, 340, '241c34'); m = (xx >= 502) & (yy >= 38) & (yy < 336); s.a[m] = ramp(clip(.7 - (xx - 502) / 220), [(0, '5c5878'), (1, 'b4acc4')])[m]; [rect(s, 502, y, 640, y + 4, '4c4868') for y in (110, 230)]; d = np.hypot(xx // 4 * 4 - 584, yy // 4 * 4 - 172); s.a[d < 36] = hx('5c3818'); s.a[d < 32] = hx('d0a040'); s.a[d < 25] = hx('4c4868'); m = (d < 28) & ((np.abs(xx - 584) < 4) | (np.abs(yy - 172) < 4)); s.a[m] = hx('d0a040'); f32(s); s.glow(484, 180, 90, 320, 'e4f0ff', .7); f32(s)
+    s = f32(kitchen(None, .40)); s.a = s.a * .92; yy, xx = grid(); hatchway(s, 470, 640); rect(s, 498, 34, 640, 340, '241c34'); m = (xx >= 502) & (yy >= 38) & (yy < 336); s.a[m] = ramp(clip(.7 - (xx - 502) / 220), [(0, '5c5878'), (1, 'b4acc4')])[m]; [rect(s, 502, y, 640, y + 4, '4c4868') for y in (110, 230)]; d = np.hypot(xx - 584, yy - 172); s.a[d < 36] = hx('5c3818'); s.a[d < 32] = hx('d0a040'); s.a[d < 25] = hx('4c4868'); m = (d < 28) & ((np.abs(xx - 584) < 4) | (np.abs(yy - 172) < 4)); s.a[m] = hx('d0a040'); f32(s); s.glow(484, 180, 90, 320, 'e4f0ff', .7); f32(s)
     big(s, aunt('hold', 0, bare=0), 400, 344, 2, True); big(s, tau('rest', 1, nod=-8), 160, 342, 3); big(s, riva('rest', 1), 58, 340, 3); return done(f32(s))
 
 
 def inside_guest_room():
     """Where the sky was there is a corridor with a carpet. The ship stands in it like a guest, with a doily on its chimney."""
-    s = room('carpet'); yy, xx = grid(); i, ox, oy = story_evenfield.tie(); big(s, (i, ox, oy), 330, 330, 2, tint=WARMTH); f32(s); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; u = (X - 393) / 21; top = 64 + 9 * u * u; low_ = 86 + 7 * u * u + 3 * np.abs(np.sin(u * 7)); m = (np.abs(u) < 1.16) & (Y > top - 2) & (Y < low_ + 2); s.a[m] = hx('4c3c5c'); m = (np.abs(u) < 1.08) & (Y > top) & (Y < low_); s.a[m] = hx('fffaf0'); q = m & (((X // 2 + Y // 2) % 4 == 0) & (Y > top + 6)); s.a[q] = hx('b4a4bc'); q = m & (np.abs(Y - low_ + 7) < 1.4); s.a[q] = hx('e8a0b4'); return done(f32(s))
+    s = room('carpet'); yy, xx = grid(); i, ox, oy = story_evenfield.tie(); big(s, (i, ox, oy), 330, 330, 2, tint=WARMTH); f32(s); X, Y = xx, yy; u = (X - 393) / 21; top = 64 + 9 * u * u; low_ = 86 + 7 * u * u + 3 * np.abs(np.sin(u * 7)); m = (np.abs(u) < 1.16) & (Y > top - 2) & (Y < low_ + 2); s.a[m] = hx('4c3c5c'); m = (np.abs(u) < 1.08) & (Y > top) & (Y < low_); s.a[m] = hx('fffaf0'); q = m & (((X // 2 + Y // 2) % 4 == 0) & (Y > top + 6)); s.a[q] = hx('b4a4bc'); q = m & (np.abs(Y - low_ + 7) < 1.4); s.a[q] = hx('e8a0b4'); return done(f32(s))
 
 
 def inside_one_missing():
@@ -189,7 +189,7 @@ def sign(s, x, y, text, w=70, size=9.):
 
 def wallpaper(s, a=('4c3450', '8c6070', 'c89c84'), rail=250):
     """The wall of the corridor from quite near."""
-    yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; n = noise(480, 640, 60, 3, 5) - .5; s.a[:] = ramp(clip(.62 + .16 * n + .10 * (X // 40 % 2) - .0006 * np.hypot(X - 320, Y - 120)), [(0, a[0]), (.5, a[1]), (1, a[2])])
+    yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 60, 3, 5) - .5; s.a[:] = ramp(clip(.62 + .16 * n + .10 * (X // 40 % 2) - .0006 * np.hypot(X - 320, Y - 120)), [(0, a[0]), (.5, a[1]), (1, a[2])])
     for i in range(-1, 9):
         for j in range(5): cx, cy = 80 * i + 60, 70 * j + 20 + 35 * (i % 2); m = (np.abs(X - cx) + np.abs(Y - cy) * .7 < 9); s.a[m] = clip(s.a[m] * 1.16)
     m = yy > rail; s.a[m] = ramp(clip(.66 + .1 * n - (yy - rail) / 260), [(0, '34243c'), (.5, '745050'), (1, 'b08468')])[m]; rect(s, 0, rail - 6, 640, rail + 4, 'e0b890'); rect(s, 0, rail + 4, 640, rail + 8, '4c3040'); [s.a.__setitem__((yy > rail + 8) & (np.abs(xx - x) < 1.6), hx('4c3040')) for x in range(40, 640, 80)]; return f32(s)
@@ -204,7 +204,7 @@ def inside_clean_hook():
 
 def inside_two_blankets():
     """Two blankets at once. He goes on talking all the same, and one only hears a murmur."""
-    s = room('costumes'); s.a = s.a * .94; f32(s); big(s, riva('rest', 1), 470, 338, 4, True); f32(s); tucked(s, tau('rest', 1, nod=-4), 2, 190, 342, 4); yy, xx = grid(); X, Y = xx // 4 * 4 + 2, yy // 4 * 4 + 2
+    s = room('costumes'); s.a = s.a * .94; f32(s); big(s, riva('rest', 1), 470, 338, 4, True); f32(s); tucked(s, tau('rest', 1, nod=-4), 2, 190, 342, 4); yy, xx = grid(); X, Y = xx + .5, yy + .5
     d = np.hypot((X - 322) / 1.5, Y - 92); s.a[(d < 46)] = hx('241c34'); s.a[d < 42] = hx('fff8ec'); m = (np.abs(X - 278) < 12 - (Y - 126) * .5) & (Y > 124) & (Y < 146); s.a[m] = hx('fff8ec')
     for i, y in enumerate((74, 92, 110)): w = (40, 48, 30)[i]; m = (np.abs(Y - y - 5 * np.sin(X / 7 + i)) < 3) & (np.abs(X - 322) < w); s.a[m] = hx(('b48c44', '408478', '9c749c')[i])
     return done(f32(s))
@@ -240,7 +240,7 @@ def inside_among_costumes():
 
 def inside_open_door():
     """Every night her door stood open a little. A strip of light lay on the floor, and nobody stepped into it."""
-    s = Stage(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; n = noise(480, 640, 60, 3, 5) - .5; s.a[:] = ramp(clip(.44 + .2 * n + .04 * np.sin(np.floor(X / 90) * 5) - .0008 * np.abs(X - 380)), [(0, '141838'), (.5, '2c3460'), (1, '5c6c9c')]); s.a[(X % 90 < 3) & (Y < 300)] *= .7; m = Y > 300; s.a[m] = ramp(clip(.5 - (Y - 300) / 160 + .2 * n), [(0, '141430'), (1, '4c4468')])[m]; rect(s, 0, 20, 640, 36, '4c5478'); f32(s)
+    s = Stage(); yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 60, 3, 5) - .5; s.a[:] = ramp(clip(.44 + .2 * n + .04 * np.sin(np.floor(X / 90) * 5) - .0008 * np.abs(X - 380)), [(0, '141838'), (.5, '2c3460'), (1, '5c6c9c')]); s.a[(X % 90 < 3) & (Y < 300)] *= .7; m = Y > 300; s.a[m] = ramp(clip(.5 - (Y - 300) / 160 + .2 * n), [(0, '141430'), (1, '4c4468')])[m]; rect(s, 0, 20, 640, 36, '4c5478'); f32(s)
     rect(s, 288, 52, 476, 306, '141430'); rect(s, 294, 58, 470, 306, '7c5c5c'); rect(s, 304, 68, 460, 306, 'ffd890'); m = (X > 304) & (X < 334) & (Y > 68) & (Y < 306); s.a[m] = ramp(clip((Y - 68) / 238), [(0, 'fff4c8'), (1, 'ffc060')])[m]; m = (X > 334) & (X < 460) & (Y > 68) & (Y < 306); s.a[m] = ramp(clip(.62 - (X - 334) / 300 + .1 * n), [(0, '34243c'), (.5, '6c4848'), (1, 'a07458')])[m]; rect(s, 334, 68, 339, 306, 'd09c70')
     for y0, y1 in ((84, 176), (190, 292)): rect(s, 356, y0, 446, y1, '4c3440'); rect(s, 360, y0 + 4, 446, y1, '7c5450')
     q = np.hypot(X - 350, Y - 192); s.a[q < 7] = hx('e8bc50'); q = np.hypot((X - 402) / 17, (Y - 128) / 21); s.a[q < 1.14] = hx('241c34'); s.a[q < 1] = hx('f8f4ec'); [s.a.__setitem__(np.hypot((X - 402 - d) / 3.6, (Y - 125) / 4.6) < 1, hx('241c34')) for d in (-7, 7)]; rect(s, 401, 96, 404, 110, 'c8b090')
@@ -259,7 +259,7 @@ def inside_she_says_it():
 
 def inside_his_door():
     """The back of an old label, and on it a day."""
-    s = nest_(.36, 1); s.a = s.a * .55; f32(s); s.glow(320, 170, 480, 340, 'ffd8a0', .30); f32(s); yy, xx = grid(); a = np.radians(-5); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; U = (X - 330) * np.cos(a) + (Y - 176) * np.sin(a); V = -(X - 330) * np.sin(a) + (Y - 176) * np.cos(a); shape = lambda e: (np.abs(V) < 82 + e) & (U < 206 + e) & (U > -206 - e + np.clip(np.abs(V) - 34, 0, 99) * 1.0)
+    s = nest_(.36, 1); s.a = s.a * .55; f32(s); s.glow(320, 170, 480, 340, 'ffd8a0', .30); f32(s); yy, xx = grid(); a = np.radians(-5); X, Y = xx, yy; U = (X - 330) * np.cos(a) + (Y - 176) * np.sin(a); V = -(X - 330) * np.sin(a) + (Y - 176) * np.cos(a); shape = lambda e: (np.abs(V) < 82 + e) & (U < 206 + e) & (U > -206 - e + np.clip(np.abs(V) - 34, 0, 99) * 1.0)
     s.a[np.roll(shape(4), (9, 7), (0, 1))] *= .5; s.a[shape(5)] = hx('3c2430'); m = shape(0); n = noise(480, 640, 12, 3, 5) - .5; s.a[m] = ramp(clip(.72 + .3 * n - V / 600), [(0, 'c89c6c'), (1, 'fcecc4')])[m]; q = np.hypot(U + 176, V); s.a[q < 17] = hx('b4502c'); s.a[q < 10] = hx('241c34'); f32(s)
     d = np.minimum(seg(U, V, (-176, 0), (-236, -40)), seg(U, V, (-236, -40), (-300, -150))); s.a[d < 4] = hx('8c5c2c'); s.a[d < 2] = hx('e8c078'); f32(s); write(s, 'Thursday', 196, 208, 27, '4c4c60', 5, k=4.6, tilt=-.085)
     p, u = np.array((476., 250.)), np.array((.62, .78)); v = np.array((-u[1], u[0])); t = (X - p[0]) * u[0] + (Y - p[1]) * u[1]; w = np.abs((X - p[0]) * v[0] + (Y - p[1]) * v[1]); r_ = np.minimum(12, np.maximum(0, t) * .46)
@@ -270,7 +270,7 @@ def inside_his_door():
 
 def inside_a_gap():
     """The door stays open, but only a gap. Some snow blows on the carpet, and nobody minds it."""
-    s = room('halfopen', far='halfopen_2_far'); f32(s); big(s, aunt('idle', 0, tilt=-9, worry=.5, rug=0.), 490, 338, 2); big(s, riva('rest', 1), 66, 338, 3); big(s, tau('rest', 1), 160, 340, 3); f32(s); yy, xx = grid(); r = np.random.default_rng(3); [s.a.__setitem__(np.hypot((xx // 2 * 2 - x) / 3, (yy // 2 * 2 - y) / 1.6) < q, hx('eef4ff')) for x, y, q in zip(r.normal(290, 46, 34), r.uniform(290, 334, 34), r.uniform(1.5, 5, 34))]; return done(flakes_(f32(s), 26, 4, (210, 90, 380, 320)))
+    s = room('halfopen', far='halfopen_2_far'); f32(s); big(s, aunt('idle', 0, tilt=-9, worry=.5, rug=0.), 490, 338, 2); big(s, riva('rest', 1), 66, 338, 3); big(s, tau('rest', 1), 160, 340, 3); f32(s); yy, xx = grid(); r = np.random.default_rng(3); [s.a.__setitem__(np.hypot((xx - x) / 3, (yy - y) / 1.6) < q, hx('eef4ff')) for x, y, q in zip(r.normal(290, 46, 34), r.uniform(290, 334, 34), r.uniform(1.5, 5, 34))]; return done(flakes_(f32(s), 26, 4, (210, 90, 380, 320)))
 
 
 def bed(c):
@@ -280,7 +280,7 @@ def bed(c):
 
 def lying_(s, im, x, y, k, deg, rows=62):
     """Only the head of somebody, on its side on a pillow."""
-    from PIL import Image as I_; t = np.flatnonzero(im[..., 3].any(1))[0]; q = im[t:t + rows].copy(); a = np.asarray(I_.fromarray(q).rotate(deg, I_.NEAREST, expand=True)); w = np.flatnonzero(a[..., 3].any(0)); h = np.flatnonzero(a[..., 3].any(1)); a = a[h[0]:h[-1] + 1, w[0]:w[-1] + 1]; big(s, (a, a.shape[1] // 2, a.shape[0] // 2), x, y, k)
+    from PIL import Image as I_; F = getattr(im, 'F', 1); t = np.flatnonzero(im[..., 3].any(1))[0]; q = np.array(im[t:t + rows * F]); a = np.asarray(I_.fromarray(q).rotate(deg, I_.NEAREST, expand=True)); w = np.flatnonzero(a[..., 3].any(0)); h = np.flatnonzero(a[..., 3].any(1)); a = np.array(a[h[0]:h[-1] + 1, w[0]:w[-1] + 1]); big(s, (raster.painted(a, F), a.shape[1] // (2 * F), a.shape[0] // (2 * F)), x, y, k)
 
 
 def inside_eight_more():
@@ -291,7 +291,7 @@ def inside_eight_more():
 
 
 def big_key(s, x, y, k, col, edge=None, fill=True):
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; ring = np.hypot(X - x, Y - y); m = ((ring < 30 * k) & (ring > 16 * k)) | ((np.abs(X - x) < 7 * k) & (Y > y + 26 * k) & (Y < y + 128 * k)) | ((X > x) & (X < x + 30 * k) & (np.abs(Y - y - 116 * k) < 8 * k)) | ((X > x) & (X < x + 22 * k) & (np.abs(Y - y - 94 * k) < 7 * k)); e = m & ~(np.roll(m, 3, 0) & np.roll(m, -3, 0) & np.roll(m, 3, 1) & np.roll(m, -3, 1))
+    yy, xx = grid(); X, Y = xx, yy; ring = np.hypot(X - x, Y - y); m = ((ring < 30 * k) & (ring > 16 * k)) | ((np.abs(X - x) < 7 * k) & (Y > y + 26 * k) & (Y < y + 128 * k)) | ((X > x) & (X < x + 30 * k) & (np.abs(Y - y - 116 * k) < 8 * k)) | ((X > x) & (X < x + 22 * k) & (np.abs(Y - y - 94 * k) < 7 * k)); e = m & ~(np.roll(m, 3, 0) & np.roll(m, -3, 0) & np.roll(m, 3, 1) & np.roll(m, -3, 1))
     if fill: s.a[m] = hx(col)
     if edge: s.a[e] = hx(edge)
     return f32(s)
@@ -305,7 +305,7 @@ def inside_big_hook():
 
 
 def ladder_(s, a, b, w=11, col='b08858'):
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]])
+    yy, xx = grid(); X, Y = xx, yy; a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]])
     for q in (-w, w): e = seg(X, Y, a + v * q, b + v * q); s.a[e < 4.4] = hx('1c1838'); s.a[e < 2.6] = hx(col)
     for t in np.arange(12, np.linalg.norm(b - a), 18): p = a + u * t; e = seg(X, Y, p - v * w, p + v * w); s.a[e < 2.6] = hx('d8b078')
     return f32(s)
@@ -313,7 +313,7 @@ def ladder_(s, a, b, w=11, col='b08858'):
 
 def inside_sky_is_closed():
     """At the top of the ladder he turns the big key. Beside him the stars go out one after the other."""
-    s = Stage(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; s.a[:] = ramp(clip(Y / 330), [(0, '141c50'), (.6, '3c508c'), (1, 'a8a0c4')]); r = np.random.default_rng(6); shut = X > 344 + 30 * np.sin(Y / 50); s.a[shut] = s.a[shut] * .34 + hx('0c1028') * .3; [s.a.__setitem__(np.minimum(np.abs(X - x) * 3 + np.abs(Y - y), np.abs(X - x) + np.abs(Y - y) * 3) < q * 2.4, hx('fff8d8')) for x, y, q in zip(r.uniform(0, 320, 46), r.uniform(0, 260, 46), r.uniform(1.6, 5, 46))]
+    s = Stage(); yy, xx = grid(); X, Y = xx, yy; s.a[:] = ramp(clip(Y / 330), [(0, '141c50'), (.6, '3c508c'), (1, 'a8a0c4')]); r = np.random.default_rng(6); shut = X > 344 + 30 * np.sin(Y / 50); s.a[shut] = s.a[shut] * .34 + hx('0c1028') * .3; [s.a.__setitem__(np.minimum(np.abs(X - x) * 3 + np.abs(Y - y), np.abs(X - x) + np.abs(Y - y) * 3) < q * 2.4, hx('fff8d8')) for x, y, q in zip(r.uniform(0, 320, 46), r.uniform(0, 260, 46), r.uniform(1.6, 5, 46))]
     for y in range(36, 330, 58): rect(s, 372, y, 640, y + 4, '24305c')
     for x in range(400, 640, 80): rect(s, x, 0, x + 4, 330, '24305c')
     f32(s); [s.a.__setitem__(np.hypot((X - x) / 1.7, Y - y) < q, hx('8c9ccc')) for x, y, q in ((60, 344, 46), (190, 350, 54), (330, 346, 42), (470, 352, 56), (600, 346, 48))]; f32(s); ladder_(s, (196, 340), (330, 150)); big(s, lock('lock', 1), 338, 218, 3, True, tint=np.array([.92, .94, 1.12], np.float32)); f32(s); s.glow(400, 130, 130, 130, 'ffe8a0', .4); return done(f32(s))
@@ -354,7 +354,7 @@ def inside_far_tail():
 
 def inside_back_half():
     """At night his other half lies on the step and wags. In the round window somebody looks out and sees only the step."""
-    s = outside(0., 0, 0, 'night'); yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; d = np.hypot(X - 500, Y - 120); s.a[d < 56] = hx('141c40'); m = d < 52; s.a[m] = ramp(clip(.7 - (Y - 120) / 110), [(0, '5c4c5c'), (1, 'c4a468')])[m]; m = d < 42; s.a[m] = ramp(clip(.5 - (Y - 120) / 120), [(0, 'd08848'), (1, 'ffe0a0')])[m]; f32(s); t = Stage(); f32(t); t.a[:] = s.a; big(t, foe(emil, 'stand', 0), 500, 186, 2); f32(t); s.a[m] = t.a[m]; f32(s); s.glow(500, 130, 170, 160, 'ffc870', .5); f32(s)
+    s = outside(0., 0, 0, 'night'); yy, xx = grid(); X, Y = xx, yy; d = np.hypot(X - 500, Y - 120); s.a[d < 56] = hx('141c40'); m = d < 52; s.a[m] = ramp(clip(.7 - (Y - 120) / 110), [(0, '5c4c5c'), (1, 'c4a468')])[m]; m = d < 42; s.a[m] = ramp(clip(.5 - (Y - 120) / 120), [(0, 'd08848'), (1, 'ffe0a0')])[m]; f32(s); t = Stage(); f32(t); t.a[:] = s.a; big(t, foe(emil, 'stand', 0), 500, 186, 2); f32(t); s.a[m] = t.a[m]; f32(s); s.glow(500, 130, 170, 160, 'ffc870', .5); f32(s)
     snowy(s, 312, ('24346c', '5068a8', 'a4b8e8'), 6, 5); f32(s); big(s, dog('back', 1), 300, 338, 3, tint=np.array([.74, .78, 1.02], np.float32)); return done(flakes_(f32(s), 60, 8))
 
 

@@ -59,7 +59,7 @@ def SOUVENIRS():
 
 def less(im, h):
     from PIL import Image
-    im = Image.fromarray(im).convert('RGBA'); im = im.crop(im.getbbox()); k = min(h / im.height, 24 / im.width); a = np.asarray(im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)).copy(); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); return a
+    im = Image.fromarray(im).convert('RGBA'); im = im.crop(im.getbbox()); k = min(h / im.height, 24 / im.width); import raster; return raster.shrunk(im, (max(1, round(im.width * k)), max(1, round(im.height * k))))
 
 
 def kept(paint, h):

@@ -21,7 +21,7 @@ MISTY = low.depth.misty
 
 def lit(img, *a):
     """Whatever stands on the ice becomes as blue as the evening, only not the light in the lanterns."""
-    out = np.array(MISTY(img, *a)); q = np.asarray(img).astype(float); m = (q[..., 0] > 222) & (q[..., 1] > 145) & (q[..., 0] - q[..., 2] > 70) & (q[..., 3] > 0) & (q[..., 1] < q[..., 0]); out[m, :3] = np.asarray(img)[m, :3]; return out
+    out = MISTY(img, *a).copy(); q = np.asarray(img).astype(float); m = (q[..., 0] > 222) & (q[..., 1] > 145) & (q[..., 0] - q[..., 2] > 70) & (q[..., 3] > 0) & (q[..., 1] < q[..., 0]); out[m, :3] = np.asarray(img)[m, :3]; return out
 
 
 low.depth.misty = lit

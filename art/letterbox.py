@@ -9,6 +9,7 @@ REST = BASE | dict(handN=(18, 26, 19), handF=(17, 28, -17), aimN=30., lean=0)
 def draw(p, size=SIZE, S=1.1):
     """big: the one that guards the third hut, under as much snow as fits on top of it."""
     big = p.get('big', 0.); f = Figure(p, size, S, yaw=46, pitch=10); c, at, T = f.c, f.at, f.T; hop = 2.4 * max(0, np.sin(p['phase'] * 6.283)); up = lambda v: at(np.array(v, float) + (0, hop, 0))
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     c.blob(np.array([2, 2 + hop * .6, 0]) + f.o * (1, 0, 1), (7, 3, 6), 'soot'); c.tube([np.array([0, 3 + hop * .6, 0]) + f.o * (1, 0, 1), up((0, 22, 0))], [2.8, 2.8], 'wood'); c.tube([up((-1, 10, 0)), up((-1, 13, 0))], [3.6], 'edge')
     far, _, _ = f.arm(-1, (0, 34 + hop, -13), 10, 10, [2, 1.8], 'soot'); c.blob(far, 3.4, 'cream')
     X, Y, Z = 11, 14, 13.5; q = lambda x, y, z: up((x, 36 + y, z))

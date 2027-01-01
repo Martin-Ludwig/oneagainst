@@ -39,7 +39,7 @@ def far(kind):
     if kind == 'evening': img = L.sky((0, '34407c'), (.3, '6c64a0'), (.52, 'c08ca4'), (.66, 'f0b48c'), (.76, 'fcd890'), (1, 'a88098'))
     if kind == 'night': img = L.sky((0, '10163c'), (.4, '1c2858'), (.7, '344480'), (1, '20285c'))
     c = dict(morning=(('dcdcec', 'f4f0f4'), ('f0e4e4', 'fffaf0')), evening=(('a884a0', 'e4a898'), ('8c7098', 'c894a0')), night=(('202c5c', '34447c'), ('18224c', '2c3a6c')))[kind]
-    moor.bank(img, 236, 24, *c[0], 5); moor.bank(img, 262, 30, *c[1], 9); a = np.dstack([np.concatenate([np.repeat(img[:1], 20, 0), img]), np.ones((320, 720))]); return np.kron(a[::2, ::2], np.ones((2, 2, 1))).astype(np.float32)
+    moor.bank(img, 236, 24, *c[0], 5); moor.bank(img, 262, 30, *c[1], 9); a = np.dstack([np.concatenate([np.repeat(img[:1], 20, 0), img]), np.ones((320, 720))]); return a.astype(np.float32)
 
 
 def sky(kind='morning'):
@@ -233,7 +233,7 @@ def stars(s, dx, dy, turn):
 def beside(dx=0, dy=0, turn=0., nod=0):
     """Night. He sits on the ramp beside the hatch and says nothing, and the ship says nothing either."""
     s = sky('night'); stars(s, dx, dy, turn); yy, xx = grid(); w = shell(Stage(), .34, 1.).a; w = np.roll(w, -196, 1); m = xx < 236 - .22 * (yy - 60); lit = np.exp(-(((xx - 150) / 150) ** 2 + ((yy - 200) / 170) ** 2)); s.a[m] = (w * (np.array([.30, .33, .56]) + lit[..., None] * np.array([.66, .46, .16])))[m]; e = (np.abs(xx - 236 + .22 * (yy - 60)) < 4); s.a[e] = hx('1c2040'); f32(s)
-    board(s, 0, 420, 306, 18, ('6c5058', 'a87c68', '3c2c48')); s.glow(180, 240, 330, 220, 'ffc880', .34); f32(s); big(s, tau('sit', rope=True, nod=nod), 300, 314, 4, tint=np.array([.86, .78, .90], np.float32)); return done(f32(s))
+    board(s, 0, 420, 306, 18, ('6c5058', 'a87c68', '3c2c48')); s.glow(180, 240, 330, 220, 'ffc880', .34); f32(s); big(s, tau('sit', rope=True, nod=nod), 300, 360, 4, tint=np.array([.86, .78, .90], np.float32)); return done(f32(s))
 
 
 def quiet(): return beside()

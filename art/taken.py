@@ -46,7 +46,7 @@ def main():
     for slide in sorted(set(slides)):
         still = picture(slide)
         for i, k in enumerate(keys):
-            solid = np.kron(sheet[:24, 24 * i:24 * i + 24, 3] > 100, np.ones((2, 2), bool)); x, y = at[k][0] // 2 - 24, at[k][1] // 2; ys, xs = np.nonzero(solid); ys, xs = ys + y, xs + x; ok = (xs >= 0) & (xs < 320) & (ys < 240); a, b = still[ys[ok], xs[ok]], room[ys[ok], xs[ok]]
+            solid = sheet[:96:2, 96 * i:96 * i + 96:2, 3] > 100; x, y = at[k][0] // 2 - 24, at[k][1] // 2; ys, xs = np.nonzero(solid); ys, xs = ys + y, xs + x; ok = (xs >= 0) & (xs < 320) & (ys < 240); a, b = still[ys[ok], xs[ok]], room[ys[ok], xs[ok]]
             light = np.clip(np.median(a / (b + 8), axis=0), .35, 1.6)
             if (np.abs(a - b * light).max(1) > OFF).mean() > SHARE: out.setdefault(slide, []).append(k)
     with open(os.path.join(ROOT, 'taken.go'), 'w', encoding='utf-8') as f:
@@ -61,6 +61,6 @@ if __name__ == '__main__':
         for n, s in enumerate(names):
             im = Image.open(os.path.join(ROOT, 'assets', f'story_{s}.png')).convert('RGB').resize((320, 240))
             for i, k in enumerate(keys):
-                if k not in out.get(s, []) and k not in ('kept_spoon', 'kept_bell'): c = sheet.crop((24 * i, 0, 24 * i + 24, 24)).resize((48, 48), 0); im.paste(c, (at[k][0] // 2 - 24, at[k][1] // 2), c)
+                if k not in out.get(s, []) and k not in ('kept_spoon', 'kept_bell'): c = sheet.crop((96 * i, 0, 96 * i + 96, 96)).resize((48, 48), 0); im.paste(c, (at[k][0] // 2 - 24, at[k][1] // 2), c)
             big.paste(im, (n % 4 * 320, n // 4 * 240))
         big.save(sys.argv[1])

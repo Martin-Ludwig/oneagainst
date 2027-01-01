@@ -127,10 +127,11 @@ def eye(im):
 
 def mouth(what, k, where=None):
     """She has no mouth in the game, for it is too small. From near one sees the corner of it. k: how wide the smile is, 2 is a laugh. where: her eye, if it is shut."""
-    im, ox, oy = what; im = im.copy(); y, x = where or eye(im); y += 2; lip = (112, 40, 48); big_ = k > .7
-    if k > 1.5: im[y:y + 4, x - 1:x + 5, :3] = lip; im[y, x:x + 5, :3] = (255, 250, 244); im[y + 2:y + 3, x + 1:x + 4, :3] = (228, 108, 104); im[y - 1, x - 2, :3] = lip; im[y - 2:y, x - 4:x - 2, :3] = (244, 140, 120); return im, ox, oy
-    im[y + big_, x:x + 3 + 2 * big_, :3] = lip; im[y - 1, x - 1, :3] = lip
-    if big_: im[y, x - 1, :3] = lip; im[y, x:x + 5, :3] = (255, 250, 244); im[y - 1, x + 5, :3] = lip; im[y - 1, x - 3:x - 1, :3] = (244, 140, 120)
+    im, ox, oy = what; im = im.copy(); F = getattr(im, 'F', 1); y, x = where or eye(im); y += 2 * F; lip = (112, 40, 48); big_ = k > .7
+    def put(y0, y1, x0, x1, c): im[y + y0 * F:y + y1 * F, x + x0 * F:x + x1 * F, :3] = c
+    if k > 1.5: put(0, 4, -1, 5, lip); put(0, 1, 0, 5, (255, 250, 244)); put(2, 3, 1, 4, (228, 108, 104)); put(-1, 0, -2, -1, lip); put(-2, 0, -4, -2, (244, 140, 120)); return im, ox, oy
+    put(big_, big_ + 1, 0, 3 + 2 * big_, lip); put(-1, 0, -1, 0, lip)
+    if big_: put(0, 1, -1, 0, lip); put(0, 1, 0, 5, (255, 250, 244)); put(-1, 0, 5, 6, lip); put(-1, 0, -3, -1, (244, 140, 120))
     return im, ox, oy
 
 
@@ -167,15 +168,15 @@ def rowboat(c, o=(0, 0, 0), S=1., near=True, far=True, inside=True):
 
 def afloat(s, x, y, k, tip=0.):
     """Her in the boat, asleep over her arms, with a blanket, the soup and the lantern. tip: how far it leans with this snore."""
-    W0, H0 = 150, 112; img = np.zeros((H0, W0, 4), np.float32)
+    import raster; F = raster.FINE; W0, H0 = 150, 112; img = np.zeros((H0 * F, W0 * F, 4), np.float32)
     def lay(im, ox, oy, X, Y, flip=False):
-        im = im[:, ::-1] if flip else im; ox = im.shape[1] - ox if flip else ox; a = im.astype(np.float32) / 255; x0, y0 = int(X - ox), int(Y - oy); h, w = a.shape[:2]; u0, v0 = max(0, -x0), max(0, -y0); u1, v1 = min(w, W0 - x0), min(h, H0 - y0); D = img[y0 + v0:y0 + v1, x0 + u0:x0 + u1]; P = a[v0:v1, u0:u1]; al = P[..., 3:]; D[..., :3] = D[..., :3] * (1 - al) + P[..., :3] * al; D[..., 3:] = np.maximum(D[..., 3:], al)
+        im = im[:, ::-1] if flip else im; ox = im.shape[1] / F - ox if flip else ox; a = np.asarray(im).astype(np.float32) / 255; x0, y0 = int((X - ox) * F), int((Y - oy) * F); h, w = a.shape[:2]; u0, v0 = max(0, -x0), max(0, -y0); u1, v1 = min(w, W0 * F - x0), min(h, H0 * F - y0); D = img[y0 + v0:y0 + v1, x0 + u0:x0 + u1]; P = a[v0:v1, u0:u1]; al = P[..., 3:]; D[..., :3] = D[..., :3] * (1 - al) + P[..., :3] * al; D[..., 3:] = np.maximum(D[..., 3:], al)
     back = lambda c: (rowboat(c, near=False), c.tube([(41, 20, 0), (43, 50, 0), (36, 53, 0)], [1.3], 'bake'), lantern(c, (34, 30, 0)), kettle(c, (18, 13, -1)))
     lay(*made(W0, H0, back, 14, 13, 14), 75, 98)
     lay(*riva('sit', 0, eyes='shut', nod=30, lean=16, handR=(17, 17, 9), handL=(16, 18, -6)), 58, 92)
     def rug(c): [c.tube([(-22 + 4 * i, 23 + 1.6 * np.sin(i), 6), (-20 + 4 * i, 17, 15), (-20 + 4 * i, 9 - (i % 2), 19.4)], [2.7, 2.9, 2.3], ('quilt', 'yarn', 'quilt', 'cream')[i % 4]) for i in range(8)]; slipper(c, (20, 20, 14), rot('y', -60) @ rot('z', 72)); slipper(c, (27, 20, 12), rot('y', -80) @ rot('z', 60))
     lay(*made(W0, H0, lambda c: rowboat(c, far=False), 14, 13, 14), 75, 98); lay(*made(W0, H0, rug, 14, 13, 14), 75, 98)
-    big_ = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).rotate(tip, Image.NEAREST, center=(75, 90)); big(s, (np.asarray(big_), 75, 94), x, y, k); f32(s); return s
+    big_ = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).rotate(tip, Image.NEAREST, center=(75 * F, 90 * F)); big(s, (raster.painted(np.array(big_), F), 75, 94), x, y, k); f32(s); return s
 
 
 def sea(s, y0, night=True, seed=3):
@@ -238,7 +239,7 @@ eats = dict(pelvis=(-3, 6.6, 0), lean=4, footR=(9, 1.6, 7), footL=(10, 1.6, -3),
 
 def seated(pose='sit', i=0, **kw):
     """Her on the sand. What hangs down lies on the ground and does not go through it."""
-    im, ox, oy = riva(pose, i, **eats | kw); im = im.copy(); xs = np.nonzero(im[int(oy)][:, 3])[0]; cx, w = (xs.min() + xs.max()) / 2, (np.ptp(xs) + 2) / 2; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; cut = yy - oy - 4 + 3.4 * ((xx - cx) / w) ** 2; im[cut > 0] = 0; im[(cut > -1) & (im[..., 3] > 0), :3] = (28, 22, 44); return im, ox, oy
+    im, ox, oy = riva(pose, i, **eats | kw); im = im.copy(); F = getattr(im, 'F', 1); xs = np.nonzero(im[int(oy) * F][:, 3])[0] / F; cx, w = (xs.min() + xs.max()) / 2, (np.ptp(xs) + 2) / 2; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]] / F; cut = yy - oy - 4 + 3.4 * ((xx - cx) / w) ** 2; im[cut > 0] = 0; im[(cut > -1 / F) & (im[..., 3] > 0), :3] = (28, 22, 44); return im, ox, oy
 
 
 def shade(s, x, y, w, h=.10, k=.55):
@@ -421,7 +422,7 @@ def coat(c):
 
 def wrapped(k=3, **kw):
     """Her in that coat, wet hair and all. Only her head looks out."""
-    im, ox, oy = home('rest', 1, **kw); c = Canvas(im.shape[1], im.shape[0], ox, im.shape[0] - oy, yaw=30, pitch=8); coat(c); over = c.finish(MATS, front=1)[0]; im = im.copy(); m = over[..., 3] > 0; im[m] = over[m]; return im, ox, oy
+    im, ox, oy = home('rest', 1, **kw); F = getattr(im, 'F', 1); h, w = im.shape[0] // F, im.shape[1] // F; c = Canvas(w, h, ox, h - oy, yaw=30, pitch=8); coat(c); over = c.finish(MATS, front=1)[0]; im = im.copy(); m = over[..., 3] > 0; im[m] = over[m]; return im, ox, oy
 
 
 def his_coat():

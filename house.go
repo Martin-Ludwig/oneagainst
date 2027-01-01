@@ -125,7 +125,7 @@ func (h *hud) teacup(filling int, x, y, alpha float32) {
 		}
 		h.cups = loadTexture("house", rl.FilterPoint)
 	}
-	rl.DrawTexturePro(h.cups, rl.Rectangle{X: float32(filling) * cupW, Y: cupTop, Width: cupW, Height: cupH},
+	drawCell(h.cups, rl.Rectangle{X: float32(filling) * cupW, Y: cupTop, Width: cupW, Height: cupH},
 		rl.Rectangle{X: round(x - cupW), Y: round(y - cupH), Width: cupW * pixel, Height: cupH * pixel}, rl.Vector2{}, 0, white(alpha))
 }
 
@@ -177,7 +177,7 @@ func (s *scene) drawHangs(light rl.Color) {
 				drawAround(s.glow, x-78*sin(swing), y+86, 300, 190, 0, rl.Fade(rl.Color{R: 255, G: 200, B: 112, A: 255}, 0.2))
 			})
 		}
-		rl.DrawTexturePro(s.decor, src, rl.Rectangle{X: round(x - p.w), Y: round(y - nail*pixel), Width: p.w * pixel, Height: p.h * pixel}, rl.Vector2{}, 0, light)
+		drawCell(s.decor, src, rl.Rectangle{X: round(x - p.w), Y: round(y - nail*pixel), Width: p.w * pixel, Height: p.h * pixel}, rl.Vector2{}, 0, light)
 	}
 }
 

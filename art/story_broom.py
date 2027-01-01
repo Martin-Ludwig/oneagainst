@@ -3,6 +3,7 @@
 For the first time he sees his friends the way the Smalls see them."""
 from story_crank import *
 from story_rusk import _there_
+import stage
 import broomshadow, little as hand_, scene_broom as BR, splinter, thebroom
 from PIL import Image, ImageFilter
 
@@ -14,9 +15,9 @@ def boards_(kind='', b=0): BR.low.SCRIPT = 'scene_broom.py'; s = _there_('floor'
 
 def huge(s, im, x, y, k, blur=2.4, tint=(1, 1, 1), flip=False):
     """Somebody from upstairs: large and a bit out of focus. x, y: the middle of the feet, also far below the picture."""
-    a, ox, oy = im; q = Image.fromarray(np.asarray(a).astype(np.uint8)); w = q.width
+    a, ox, oy = im; a = stage.casting.call(a, min(k, 4)) if stage.casting else a; F = getattr(a, 'F', 1); q = Image.fromarray(np.asarray(a).astype(np.uint8)); w = q.width / F; k_ = k / F
     if flip: q = q.transpose(Image.FLIP_LEFT_RIGHT); ox = w - ox
-    q = q.resize((w * k, q.height * k), Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur)); l = Image.new('RGBA', (640, 480)); l.paste(q, (int(x - ox * k), int(y - oy * k))); b = np.asarray(l).astype(np.float32) / 255; b = np.kron(b[::2, ::2], np.ones((2, 2, 1), np.float32)); s.a = s.a * (1 - b[..., 3:]) + b[..., :3] * np.array(tint, np.float32) * b[..., 3:]; return f32(s)
+    q = q.resize((int(q.width * k_), int(q.height * k_)), Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur)); l = Image.new('RGBA', (640, 480)); l.paste(q, (int(x - ox * k), int(y - oy * k))); b = np.asarray(l).astype(np.float32) / 255; s.a = s.a * (1 - b[..., 3:]) + b[..., :3] * np.array(tint, np.float32) * b[..., 3:]; return f32(s)
 
 
 def broom_were_down_here():
@@ -46,7 +47,7 @@ def broom_into_the_gaps():
     s = boards_('fenna', 1); dim(s, .84); pic(s, foe(thebroom, 'final', 0), 520, 340, 2); X, Y = XY(); r = np.random.default_rng(4)
     # the gap in front, and heads that are in it already
     q = np.abs(Y - 326 - 3 * np.sin(X / 40)) < 9; s.a[q & (X < 330)] = hx('0c0a16'); s.a[(np.abs(Y - 316.4 - 3 * np.sin(X / 40)) < 1.6) & (X < 330)] = hx('d4b08c')
-    for x, w in ((60, 'c'), (112, 'b'), (246, 'e')): im = np.array(sm(w, 'up', 0, eyes='wide')[0]).copy(); im[66:] = 0; pic(s, (im, smalls.OX, smalls.H - smalls.OY), x, 372, 1)
+    for x, w in ((60, 'c'), (112, 'b'), (246, 'e')): im = sm(w, 'up', 0, eyes='wide')[0].copy(); im[66 * getattr(im, 'F', 1):] = 0; pic(s, (im, smalls.OX, smalls.H - smalls.OY), x, 372, 1)
     for x, y, w, f_ in ((330, 312, 'a', False), (290, 296, 'd', False), (182, 306, 'farmer', False)): small_run(s, x, y, w, 1, f_)
     for x, y, k in ((300, 176, 1.), (236, 214, .8), (352, 226, .9)): basket_(s, x, y, k)
     [hat_(s, x, y, k) for x, y, k in ((262, 140, 1.), (196, 178, .9))]; [ell_(s, x, y, a, a * .8, c) for x, y, a, c in zip(r.uniform(180, 420, 26), r.uniform(150, 330, 26), r.uniform(2, 7, 26), r.choice(['a49cba', 'c4bcd8', 'e4b46c'], 26))]; return done(f32(s))
@@ -107,7 +108,7 @@ def broom_no_roof_no_street():
     s = boards_(b=1); X, Y = XY()
     for y0, w, L in ((262, 7, ((330, 'a'), (392, 'c'), (456, 'b'), (520, 'e'), (584, 'd'))), (330, 10, ((300, 'child'), (372, 'e'), (448, 'farmer'), (590, 'b')))):
         s.a[(np.abs(Y - y0) < w) & (X > 266)] = hx('0c0a16'); s.a[(np.abs(Y - y0 + w + 1) < 1.6) & (X > 266)] = hx('d4b08c')
-        for x, who in L: im = np.array(sm(who, 'idle', 0, eyes='wide' if who in 'ae' else 'open')[0]).copy(); im[62 if who != 'child' else 72:] = 0; pic(s, (im, smalls.OX, smalls.H - smalls.OY), x, y0 + (46 if w < 9 else 92), 1 if w < 9 else 2)
+        for x, who in L: im = sm(who, 'idle', 0, eyes='wide' if who in 'ae' else 'open')[0].copy(); im[(62 if who != 'child' else 72) * getattr(im, 'F', 1):] = 0; pic(s, (im, smalls.OX, smalls.H - smalls.OY), x, y0 + (46 if w < 9 else 92), 1 if w < 9 else 2)
     pic(s, sm('old', 'talk', 0), 524, 350, 3); return done(f32(two(s, 62, rider='bobbin')))
 
 

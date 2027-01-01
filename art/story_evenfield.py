@@ -287,7 +287,7 @@ def windows():
             for k in range(3): rect(q, X + 8 + 34 * k, Y + 16, X + 26 + 34 * k, Y + 20, 'a87c5c'); rect(q, X + 10 + 34 * k, Y + 6, X + 24 + 34 * k, Y + 16, ('74b8a8', 'a894d4', 'e8b84c')[(i + j + k) % 3])
             f32(q); who = (i + 4 * j); fl = x > 320
             if who == 1:                                                                                      # their necks are long enough for one window each half
-                im = twin.draw(twin.frames()['idle'][0])[0]; [big(q, (im[44:88, c0:c0 + 36], 18, 44), cx, Y + 106, 2) for c0, cx in ((84, x - 24), (134, x + 26))]
+                im = twin.draw(twin.frames()['idle'][0])[0]; F = getattr(im, 'F', 1); [big(q, (im[44 * F:88 * F, c0 * F:(c0 + 36) * F], 18, 44), cx, Y + 106, 2) for c0, cx in ((84, x - 24), (134, x + 26))]
             elif who == 6: big(q, bird, x + 4, Y + 164, 2, fl)
             elif who == 3: big(q, lady, x + 6, Y + 214, 2)
             else: big(q, folk_at(who), x + (6 if fl else -6), Y + (150, 168, 168, 152, 148, 152, 0, 168)[who], 2, fl)

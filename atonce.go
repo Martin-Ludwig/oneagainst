@@ -40,7 +40,7 @@ func trifle(name, anim string, x, y, size float32, tint rl.Color) {
 			fetch([]string{name})
 			return
 		}
-		t = loadTexture(name, rl.FilterPoint)
+		t = loadTexture(name, rl.FilterBilinear) // some are shown half as large
 		trifles[name] = t
 	}
 	drawSized(t, atlas[name][anim][0], x, y, 1, size, tint)

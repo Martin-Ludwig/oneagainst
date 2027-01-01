@@ -9,7 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// story shows a slide of the story. Its picture is half as large as the
+// story shows a slide of the story. Its picture is as large as the
 // screen. Without it the words stand in front of the meadow.
 func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 	slide := s.Slide()
@@ -87,7 +87,7 @@ func behindTheClock(now time.Duration) {
 			fetch([]string{name})
 			return
 		}
-		t = loadTexture(name, rl.FilterPoint)
+		t = loadTexture(name, filterOf(name))
 		trifles[name] = t
 	}
 	a := atlas[name]["idle"]
@@ -95,9 +95,7 @@ func behindTheClock(now time.Duration) {
 	if now%(3*time.Second) > 2850*time.Millisecond { // a blink
 		f = a[len(a)-1]
 	}
-	src := f.source()
-	src.X, src.Y, src.Width, src.Height = src.X+9, src.Y+16, 22, 15
-	rl.DrawTexturePro(t, src, rl.Rectangle{X: 276, Y: 150, Width: 88, Height: 60}, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(t, f.piece(9, 16, 22, 15), rl.Rectangle{X: 276, Y: 150, Width: 88, Height: 60}, rl.Vector2{}, 0, rl.White)
 }
 
 // pictureOf names the picture of a slide. Those of towns have their own prefix.

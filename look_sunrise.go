@@ -246,7 +246,7 @@ func (h *hud) swingLamp(s *core.Swing) {
 	for row := float32(0); row < f.H; row += step {
 		q := min(row/-f.Top, 1)
 		x := bulbX + (target-bulbX)*q
-		rl.DrawTexturePro(cone.base, rl.Rectangle{X: f.X, Y: f.Y + row, Width: f.W, Height: min(step, f.H-row)},
+		rl.DrawTexturePro(cone.base, f.piece(0, row, f.W, min(step, f.H-row)),
 			rl.Rectangle{X: x + f.Left*1.5, Y: bulbY + row*tall, Width: f.W * 1.5, Height: min(step, f.H-row) * tall}, rl.Vector2{}, 0, white(0.5))
 	}
 	rl.DrawEllipse(int32(target), groundY+2, 116, 14, with(gold, 0.3)) // where it falls

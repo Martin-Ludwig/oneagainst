@@ -6,6 +6,8 @@ each of them the town and the clouds stay dark.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import another, clock, depth
 from depth import HORIZON, write
@@ -132,6 +134,7 @@ POSTS = [(258, .505, 46, 0), (506, .51, 60, 0), (588, .51, 60, 0), (636, .60, 10
 CHAIRS = [(x + 10 * i, k) for i, k in enumerate((.70, .58)) for x in (240, 268, 296)]
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((rail, RAILS), (pinnacle, POSTS), (bell, [(46, .66)]), (chair, CHAIRS), (case, [(338, .78)]), (friend, [(612, .72, .74)])) for a in l]
@@ -151,10 +154,10 @@ def ground():
     ring = (abs(rad - 176) < 5) | (abs(rad - 128) < 2.4) | ((rad > 137) & (rad < 166) & (a12 < 3)); worn = noise(h, w, 9, 3, 47) > .26
     brass = np.array([C(c) for c in ('4a2c30', '7c4a34', 'b07840', 'e8b45c', 'fff0b0')]); shine = clamp(.30 + .5 * (fine - .5) + .5 * warm); m = ring & worn
     img[m] = brass[np.clip((shine[m] * 5).astype(int), 0, 4)]; img[ring & worn & ~np.roll(ring, 1, 0)] = C('241830')
-    img = np.kron(img, np.ones((2, 2, 1))); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0
+    img = xbr.double(img); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0
     glow = np.exp(-(((X - 40 - SUN[0]) / 70) ** 2 + ((Y - 252) / 34) ** 2)); img = clamp(img + glow[..., None] * C('ff9450') * .26)
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .70, .34, .12])[..., None]; img = clamp(img * (shade + (1 - shade) * C('1c1430') * .5) + (1 - shade) * C('140e28') * .5)
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     save('roof_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), (Y >= HORIZON + 78 * EDGE - 3) * 1., quant=4, colours=200)
 
