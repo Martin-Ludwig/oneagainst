@@ -148,6 +148,8 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 133 | Verbrauchte Muster in der Story: Gründe einiger Gegner neu, Prüfung für neue Akte (`tools/act.py worn`, `docs/akte/README.md`) (Achtung, Spoiler: Martin nur zu den Akten 1 bis 3 etwas sagen) | Projekt, `claude/project-thread-d4ivoa` | fertig 31.12.2026, 0.150.0 |
 | 134 | KI-Sätze und KI-Wörter: Zeilen umgeschrieben, Frage 12 in `docs/text-qa.md`, drei Regeln je Saga in `docs/akte/README.md`, Schlussbild ist kein Muss mehr | Projekt, `claude/project-thread-d4ivoa` | fertig 31.12.2026, 0.150.1 |
 | 135 | 2.5D-Look: Kampf diagonal mit leichter Unschärfe hinten, erste Weltkarte gekippt, freie Karte mit Dingen, hinter denen man läuft, alle anderen Karten geglättet. Alles in einer Version | Projekt, `claude/project-thread-pb8oja` | fertig 31.12.2026, 0.151.0 |
+| 136 | Pixelregel (`docs/pixel.md`, `art/grain.py`), erste Weltkarte mit Höhe und Tiefe, Helden laufen hinter Bäumen und Häusern, Helden, Schilder und Menüzeichen in voller Auflösung | Projekt, `claude/project-thread-pb8oja` | fertig 31.12.2026, 0.152.0 |
+| 137 | Karten von Akt 2 und 3 kippen wie die grüne (`art/map_tilt.py`) | Projekt, `claude/project-thread-pb8oja` | belegt 31.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

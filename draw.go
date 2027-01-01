@@ -176,12 +176,11 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			h.shine(x+w/2, y+height/2, w*1.5, height*2.6, with(amber, 0.4+0.2*pulse(0.5)))
 			box(x-3, y-3, w+6, height+6, ink)
 			box(x, y, w, height, ivory)
-			sign := marks[m.Signs[i]]
-			h.stamp(rl.Rectangle{X: 1, Y: sign.row, Width: sign.w, Height: sign.h}, x+28, y+8, 4, 0, ink)
+			h.mapSign("menu_"+m.Signs[i], x+60, y+height/2)
 			h.write(b.Label, x+112, y+26, 4, 0, 0, ink)
 		case i < len(m.Signs):
 			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
-			h.mark(m.Signs[i], x+w/2, y+68, 3, solid, ivory)
+			h.mapSign("menu_"+m.Signs[i], x+w/2, y+44)
 			if m.Signs[i] == "house" && p.QuestsDone() > 0 {
 				h.ready(x+w/2+36, y+26)
 			} else if m.Signs[i] == "house" && p.NewVillage() || m.Signs[i] == "tunic" && p.NewSkills() {

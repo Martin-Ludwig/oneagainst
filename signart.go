@@ -21,4 +21,11 @@ var mapSigns = map[string]rl.Rectangle{
 	"pointer":     {X: 438, Width: 38, Height: 38},
 	"stop":        {X: 477, Width: 25, Height: 25},
 	"stop_large":  {X: 503, Width: 27, Height: 27},
+	"menu_tunic":  {X: 531, Width: 46, Height: 45},
+	"menu_trophy": {X: 578, Width: 44, Height: 53},
+	"menu_house":  {X: 623, Width: 42, Height: 49},
+	"menu_ship":   {X: 666, Width: 54, Height: 41},
+	"menu_book":   {X: 721, Width: 54, Height: 39},
+	"menu_gear":   {X: 776, Width: 48, Height: 48},
+	"menu_path":   {X: 825, Width: 74, Height: 78},
 }

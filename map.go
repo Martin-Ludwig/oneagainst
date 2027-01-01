@@ -565,7 +565,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 
 	b := m.Buttons[m.Action()+1]
 	h.plate(b.Area)
-	h.mark("trophy", float32(b.Area.X)+36, float32(b.Area.Y)+66, 3, solid, gold)
+	h.mapSign("menu_trophy", float32(b.Area.X)+36, float32(b.Area.Y)+42)
 
 	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Key == core.KeyX }); i >= 0 {
 		b, name := m.Buttons[i].Area, m.Buttons[i].Label
@@ -577,9 +577,9 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		case core.TextLodger:
 			h.teacup(2, mid, float32(b.Y)+34, 1)
 		case core.TextOldCobalt:
-			h.mark("house", mid, float32(b.Y)+52, 2, solid, ivory)
+			h.mapSign("menu_house", mid, float32(b.Y)+34)
 		default:
-			h.stampMark("tunic", mid, float32(b.Y)+44, 3, ivory)
+			h.mapSign("menu_tunic", mid, float32(b.Y)+40)
 			name = ""
 			if p.NewSkills() {
 				h.text(core.TextNew, mid, float32(b.Y)+64, 2, 0.5, gold)

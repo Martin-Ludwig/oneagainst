@@ -7,6 +7,7 @@ above, and on it a pale thing with an edge of its own. Every size is painted, no
 """
 import math, os
 import numpy as np
+import menu
 from build import save
 from raster import hexc
 
@@ -100,12 +101,18 @@ def pointer():
     s = Sign(38, 38); shape = (abs(s.x) < 5.5) & (s.y > -14) & (s.y < 2) | (s.y > 0) & (abs(s.x) < 14 - s.y) & (abs(s.x) < 13); m = s.mask(shape); s.fill(grown(m, 4), INK); s.fill(grown(m, 2), PALE); s.lit(m, AMBER); return s
 
 
+def model(img):
+    """A large sign of the menus, cut out, with the same dark edge."""
+    m = img[..., 3] > 110; y, x = np.where(m); s = Sign(int(x.max() - x.min()) + 3, int(y.max() - y.min()) + 3); cut = np.pad(img[y.min():y.max() + 1, x.min():x.max() + 1], ((1, 1), (1, 1), (0, 0))); m = cut[..., 3] > 110
+    s.fill(grown(m), INK); s.a[m] = cut[m]; return s
+
+
 def stop(r): s = Sign(2 * r + 9, 2 * r + 9); m = s.mask(abs(s.x) + abs(s.y) < r); s.fill(grown(m, 2), INK); s.lit(m, ('ffffff', 'fbefd5', 'd8c4a0')); return s
 
 
 if __name__ == '__main__':
     signs = dict(fight=fight(20, 1.25), fight_guide=fight(16, 1.), fight_bar=fight(12, .75), ship=quiet(17, 'ship', 1.05), ship_bar=quiet(12, 'ship', .75), house=quiet(17, 'house', 1.05), house_bar=quiet(12, 'house', .75),
-                 pin=pin(), check=check(), wanted=wanted(), ready=ready(), lock=lock(), pointer=pointer(), stop=stop(8), stop_large=stop(9))
+                 pin=pin(), check=check(), wanted=wanted(), ready=ready(), lock=lock(), pointer=pointer(), stop=stop(8), stop_large=stop(9)) | {'menu_' + n: model(f()) for n, f in menu.MODELS.items()}
     w = sum(s.w + 1 for s in signs.values()); sheet = np.zeros((max(s.h for s in signs.values()), w, 4), np.uint8); x, rows = 0, []
     for n, s in signs.items(): sheet[:s.h, x:x + s.w] = s.a; rows.append(f'\t"{n}": {{X: {x}, Width: {s.w}, Height: {s.h}}},'); x += s.w + 1
     save(sheet, 'map_signs')

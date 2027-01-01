@@ -281,7 +281,7 @@ func (h *hud) chartBar(p *core.Profile, c *core.Chart) {
 
 	wear := c.Buttons[c.Action()+1].Area
 	h.plate(wear)
-	h.stampMark("tunic", float32(wear.X)+36, float32(wear.Y)+44, 3, ivory)
+	h.mapSign("menu_tunic", float32(wear.X)+36, float32(wear.Y)+44)
 
 	b = c.Buttons[c.Action()]
 	x, y, width, height := float32(b.Area.X), float32(b.Area.Y)+4, float32(b.Area.W)-4, float32(b.Area.H)-8

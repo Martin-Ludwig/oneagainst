@@ -17,15 +17,7 @@ const mapWide = 320
 
 // mapCanvas is a map as it is drawn, see mapFine.
 func mapCanvas(c canvas) canvas {
-	strip := func(c canvas) canvas { // what moves on the map, it lies between the two parts
-		p := newCanvas(c.w, mapOpen-mapLand)
-		p.put(c, 0, mapLand, c.w, p.h, 0, 0)
-		return p.smoothed()
-	}
 	if c.w > mapWide {
-		if c.h > mapOpen*mapFine {
-			c.put(strip(c.halved()), 0, 0, c.w, (mapOpen-mapLand)*mapFine, 0, mapLand*mapFine)
-		}
 		return c
 	}
 	part := func(top int) canvas {
@@ -41,7 +33,9 @@ func mapCanvas(c canvas) canvas {
 		}
 	}
 	out := c.doubled()
-	moving := strip(c)
+	strip := newCanvas(c.w, mapOpen-mapLand) // what moves on the map, it lies between the two parts
+	strip.put(c, 0, mapLand, c.w, strip.h, 0, 0)
+	moving := strip.smoothed()
 	out.put(moving, 0, 0, out.w, moving.h, 0, mapLand*mapFine)
 	smooth, paved := shut.smoothed(), way.smoothed()
 	out.put(smooth, 0, 0, out.w, smooth.h, 0, 0)
@@ -60,15 +54,6 @@ func (c canvas) doubled() canvas {
 	for i := range out.pix {
 		x, y := i%out.w, i/out.w
 		out.pix[i] = c.pix[y/2*c.w+x/2]
-	}
-	return out
-}
-
-// halved takes one of every four pixels.
-func (c canvas) halved() canvas {
-	out := newCanvas(c.w/2, c.h/2)
-	for i := range out.pix {
-		out.pix[i] = c.pix[i/out.w*2*c.w+i%out.w*2]
 	}
 	return out
 }

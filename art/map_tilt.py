@@ -159,7 +159,7 @@ def tilted(paint, open_way):
 def sheet(name, paint, turning, finds):
     """assets/map_<name>.png: as map.sheet writes it, but everything twice as large."""
     shut, free = (tilted(paint, o) for o in (False, True)); a = np.zeros(((flat.OPEN + flat.LAND) * FINE, W, 4), np.uint8); half = np.zeros((flat.OPEN + flat.LAND, flat.W, 4), np.uint8); none = np.zeros((flat.LAND, flat.W, 3))
-    at = flat.way_of(half, none, none, flat.small(turning, finds)); half[:flat.LAND] = 0; a[:] = np.repeat(np.repeat(half, FINE, 0), FINE, 1); a[:H, :, :3], a[:H, :, 3] = (shut * 255).round(), 255
+    at = flat.way_of(half, none, none, flat.small(turning, finds)); half[:flat.LAND] = 0; a[:] = (np.clip(xbr.double(half / 255), 0, 1) * 255).round(); a[:H, :, :3], a[:H, :, 3] = (shut * 255).round(), 255
     pale = np.abs(shut - free).max(-1) > .02; a[flat.OPEN * FINE:][pale] = np.concatenate([(free[pale] * 255).round(), np.full((pale.sum(), 1), 255)], 1)
     Image.fromarray(tilted.feet).save(f'{flat.ART}/../assets/map_{name}_feet.png', optimize=True)
     im = Image.fromarray(a).quantize(256, dither=Image.Dither.NONE); path = f'{flat.ART}/../assets/map_{name}.png'; im.save(path, optimize=True); print(path, os.path.getsize(path) // 1024, 'KB'); return at
