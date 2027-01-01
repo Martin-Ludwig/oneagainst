@@ -269,8 +269,9 @@ type walk struct {
 	age      time.Duration
 }
 
-// walkTime is how long the hero needs for any way.
-const walkTime = 450 * time.Millisecond
+// walkTime is how long the hero needs for any way. Nothing waits for it, and one sees how
+// trees and houses hide them meanwhile.
+const walkTime = 900 * time.Millisecond
 
 // showMap opens the map with a spot. Whenever the story goes on somewhere else
 // than before, it is that spot instead, so that nobody has to look for it.

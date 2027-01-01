@@ -30,10 +30,14 @@ func (h *hud) daytime(d core.Day, x, y float32) {
 func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	p, now := &g.Profile, float32(view.now.Seconds())
-	x, y, walks, left := m.Hero()
-	t, painted := h.still(mapOf(m.World, p))
+	picture := mapOf(m.World, p)
+	t, painted := h.still(picture)
+	h.survey(picture)
+	hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
+	if slices.Contains(tiltedMaps, picture) {        // it has shadows of its own and needs the light
+		hush = rl.Color{R: 228, G: 224, B: 234, A: 255}
+	}
 	if painted {
-		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, m.World, p, now)
@@ -44,13 +48,25 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		}
 	} else {
 		plainMap(m.Road)
+		x, y, _, left := m.Hero()
 		f := view.hero.fig
 		drawHero(f.base, loop(f.anim("idle"), view.now, 130*time.Millisecond), x, y+6, left)
 	}
 	focus := m.Spot().At
 	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
-	for i := range m.Spots {
-		h.spot(p, m, i)
+	for i, s := range m.Spots { // they lie by the road, all other signs hang above the heroes
+		if s.Stop != nil {
+			h.spot(p, m, i)
+		}
+	}
+	_, _, walks, _ := m.Hero()
+	if painted && walks {
+		h.travellers(t, m, view, p.Together(), hush)
+	}
+	for i, s := range m.Spots {
+		if s.Stop == nil {
+			h.spot(p, m, i)
+		}
 	}
 	for _, s := range m.Spots {
 		if p.Calls(s) { // somebody blinks with a lamp
@@ -62,24 +78,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		rippling(float32(s.Stop.At.X), float32(s.Stop.At.Y), 1)
 	}
 	h.spotName(p, m)
-	if painted {
-		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
-		i := 0
-		if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
-			i = 1
-		}
-		step, side := mapHero[i], float32(26)
-		if left {
-			side = -side
-		}
-		if p.Together() { // right behind him
-			with := mapPartner[1-i]
-			stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
-		}
-		if walks {
-			y -= 4 * pulse(5)
-		}
-		stampMap(t, step, x, y+13-step.Height, left, rl.White)
+	if painted && !walks { // at a place nothing lies over them
+		h.travellers(t, m, view, p.Together(), hush)
 	}
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 72, with(ink, 0.8), with(ink, 0))
@@ -130,6 +130,34 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		l.Selected = len(l.Buttons)
 	}
 	h.selection(l)
+}
+
+// travellers are the heroes on the map. Trees and houses in front of the road hide them
+// while they walk.
+func (h *hud) travellers(t rl.Texture2D, m *core.Map, view *scene, both bool, tint rl.Color) {
+	x, y, walks, left := m.Hero()
+	now := view.now.Seconds()
+	drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
+	i := 0
+	if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
+		i = 1
+	}
+	step, side, foot := mapHero[i], float32(26), int(y)+12
+	if left {
+		side = -side
+	}
+	if both { // right behind him
+		with := mapPartner[1-i]
+		stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
+	}
+	if walks {
+		y -= 4 * pulse(5)
+	}
+	stampMap(t, step, x, y+13-step.Height, left, rl.White)
+	if !walks {
+		return
+	}
+	h.cover(t, core.Rect{X: int32(x) - 60, Y: int32(y) - 50, W: 120, H: 72}, foot, tint)
 }
 
 // stampMap draws one of the small pictures of the map around x, y.
@@ -194,10 +222,10 @@ var mapLives = map[string]mapLife{
 		},
 	},
 	"green": {
-		smoke: []rl.Vector2{{X: 431, Y: 246}, {X: 455, Y: 234}}, drift: 22,
+		smoke: []rl.Vector2{{X: 435, Y: 242}, {X: 456, Y: 228}}, drift: 22,
 		lights: []mapLight{
-			{428, 152, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
-			{462, 122, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
+			{428, 160, 90, 0.35, rl.Color{R: 255, G: 70, B: 170, A: 255}},
+			{456, 156, 80, 0.25, rl.Color{R: 60, G: 230, B: 220, A: 255}},
 		},
 	},
 	"depot": { // the lamp of the door, what shines in the aisles and the last drawer

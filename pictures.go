@@ -35,6 +35,9 @@ func mapPictures() []string {
 			}
 		}
 	}
+	for _, name := range tiltedMaps {
+		names = append(names, feetOf(name))
+	}
 	return names
 }
 

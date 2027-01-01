@@ -76,6 +76,8 @@ type hud struct {
 	boats                                               [2]rl.Texture2D         // see parts.go
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
+	feet                                                canvas                  // where everything on the map stands, see mapfront.go
+	feetFor                                             string                  // the map it belongs to
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
