@@ -2,7 +2,7 @@
 // land (the flight and its story, map and town), forest, earth, frost, storm, bath (stories, words and a fight), hooks (loadouts), more (tins, stops, guide), end.
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls'];
-const places = {forest: [300, 146], earth: [452, 122], frost: [560, 214], storm: [436, 290], bath: [302, 284]};
+const places = {forest: [302, 158], earth: [436, 138], frost: [542, 216], storm: [433, 288], bath: [303, 282]};
 const scenes = ['bench', 'deep', '', 'chairs'], tale = ['nets', 'dinner', 'ferry', 'lamp'], order = Object.keys(places);
 
 module.exports = async ({shot, tap, wait, save, page}) => {

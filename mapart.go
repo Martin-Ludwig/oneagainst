@@ -24,8 +24,8 @@ var mapTurns = [...]rl.Rectangle{
 // mapAxles are where their middles are.
 var mapAxles = map[string]rl.Vector2{
 	"green":        {X: 170, Y: 131},
-	"dusk":         {X: 100, Y: 63},
-	"low":          {X: 60, Y: 107},
+	"dusk":         {X: 106, Y: 78},
+	"low":          {X: 65, Y: 117},
 	"case":         {X: 113, Y: 93},
 	"depot":        {X: 150, Y: 60},
 	"august":       {X: 118, Y: 106},
