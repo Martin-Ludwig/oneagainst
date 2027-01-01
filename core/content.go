@@ -3268,11 +3268,11 @@ var greenPaths = []Path{
 	{From: "fire", To: "clockwork", Way: []Point{{495, 290}, {540, 251}}},
 }
 
-// duskSpots are the spots of Long Dusk. The road starts at the harbour, and the wind blows
+// duskSpots are the spots of Long Dusk, seen from a slant like greenSpots. The road starts at the harbour, and the wind blows
 // from the ice on the right to the desert on the left.
 var duskSpots = []Spot{
-	{Key: "harbour", Name: "Tiebreaker", At: Point{84, 330}},
-	{Key: "eventide", Name: "Eventide", At: Point{204, 306}, Host: true, Lines: []string{"Harbour Master: The Mayor's rented out all the nights."}, News: []Hearsay{
+	{Key: "harbour", Name: "Tiebreaker", At: Point{85, 329}},
+	{Key: "eventide", Name: "Eventide", At: Point{206, 304}, Host: true, Lines: []string{"Harbour Master: The Mayor's rented out all the nights."}, News: []Hearsay{
 		{"shadow", []string{"Harbour Master: Ask at the fair, they saw the thief."}},
 		{"illusion", []string{"Harbour Master: The thief's living at the opera."}},
 		{"mesmer", []string{"Harbour Master: Everybody at the opera is fast asleep."}},
@@ -3295,37 +3295,37 @@ var duskSpots = []Spot{
 		{"jokes", []string{"Ringmaster: A clown wrote to me! I laughed!"}},
 		{"lane", []string{"Harbour Master: Our Mayor checked in at seven."}},
 	}},
-	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
-		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
+	{Key: "pillow", Name: "Roof pillow", At: Point{284, 261}, Stop: &Stop{
+		Before: "shadow", At: Point{307, 274}, Touch: Point{291, 267}, Gold: 60,
 		Hint: "Somebody left a pillow up here",
 		Text: "Thank you for being quiet. H.",
 	}},
-	{Key: "shadow", At: Point{362, 214}, Way: []Point{{282, 262}}},
-	{Key: "chimney", Name: "Chimney", At: Point{300, 164}, Stop: &Stop{
-		Before: "shadow", At: Point{320, 146}, Touch: Point{300, 160}, Supplies: 3,
+	{Key: "shadow", At: Point{359, 216}, Way: []Point{{284, 261}}},
+	{Key: "chimney", Name: "Chimney", At: Point{302, 173}, Stop: &Stop{
+		Before: "shadow", At: Point{320, 158}, Touch: Point{302, 169}, Supplies: 3,
 		Hint: "Something is odd about it",
 		Text: "Somebody has painted a shadow on this chimney.",
 	}},
-	{Key: "illusion", At: Point{170, 150}, Way: []Point{{300, 164}}},
-	{Key: "gondola", Name: "Big wheel", At: Point{260, 96}, Stop: &Stop{
-		Before: "illusion", At: Point{276, 78}, Touch: Point{262, 88}, Gold: 80,
+	{Key: "illusion", At: Point{186, 161}, Way: []Point{{302, 173}}},
+	{Key: "gondola", Name: "Big wheel", At: Point{268, 117}, Stop: &Stop{
+		Before: "illusion", At: Point{282, 103}, Touch: Point{270, 111}, Gold: 80,
 		Hint: "The wheel turns without a sound",
 		Text: "Children: We laugh, but nothing comes out.",
 	}},
-	{Key: "mesmer", At: Point{446, 128}, Way: []Point{{260, 96}, {352, 92}}},
-	{Key: "jar", Name: "Jar", At: Point{502, 158}, Stop: &Stop{
-		Before: "hush", At: Point{486, 144}, Touch: Point{502, 154}, Gold: 100,
+	{Key: "mesmer", At: Point{431, 143}, Way: []Point{{268, 117}, {348, 114}}},
+	{Key: "jar", Name: "Jar", At: Point{483, 168}, Stop: &Stop{
+		Before: "hush", At: Point{468, 156}, Touch: Point{483, 164}, Gold: 100,
 		Hint: "Something small moves in it",
 		Text: "On the jar: Doorbell, small.",
 	}},
-	{Key: "hush", At: Point{524, 196}, Way: []Point{{502, 158}}},
+	{Key: "hush", At: Point{507, 200}, Way: []Point{{483, 168}}},
 }
 
-// lowSpots are the spots of Low Tide, where a sea used to be. The road starts at the
+// lowSpots are the spots of Low Tide, seen from a slant like greenSpots, where a sea used to be. The road starts at the
 // lighthouse on the old shore and ends at the lowest point.
 var lowSpots = []Spot{
-	{Key: "lowshore", Name: "Tiebreaker", At: Point{76, 178}},
-	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Whelk: Five to one that all nine boats still float at high tide."}, News: []Hearsay{
+	{Key: "lowshore", Name: "Tiebreaker", At: Point{99, 185}},
+	{Key: "drydock", Name: "Drydock", At: Point{189, 204}, Host: true, Lines: []string{"Whelk: Five to one that all nine boats still float at high tide."}, News: []Hearsay{
 		{"forest", []string{"Whelk: There's a forest where I learned to swim."}},
 		{"earth", []string{"Whelk: We dug forty-one harbours for nine boats."}},
 		{"earth", []string{"Swimmer: That hill was further left yesterday!"}},
@@ -3347,8 +3347,8 @@ var lowSpots = []Spot{
 		{"thaw", []string{"Whelk: They invited us for a swim in August."}},
 		{"noon", []string{"Whelk: Our King asked me for a bucket."}},
 	}},
-	{Key: "board", Name: "Notice board", At: Point{237, 187}, Stop: &Stop{
-		Before: "forest", At: Point{252, 204}, Touch: Point{254, 212}, Gold: 60,
+	{Key: "board", Name: "Notice board", At: Point{244, 192}, Stop: &Stop{
+		Before: "forest", At: Point{257, 207}, Touch: Point{259, 215}, Gold: 60,
 		Hint: "Many notes hang on top of each other",
 		Text: "Lost: one sea, blue, very large.",
 		More: []string{
@@ -3359,16 +3359,16 @@ var lowSpots = []Spot{
 			"Below, in pencil: We only want to ask why.",
 		},
 	}},
-	{Key: "forest", At: Point{300, 146}, Way: []Point{{237, 187}}},
-	{Key: "basin", Name: "Basin 41", At: Point{366, 112}, Stop: &Stop{
-		Before: "earth", At: Point{404, 152}, Touch: Point{384, 140}, Supplies: 3,
+	{Key: "forest", At: Point{302, 158}, Way: []Point{{244, 192}}},
+	{Key: "basin", Name: "Basin 41", At: Point{360, 130}, Stop: &Stop{
+		Before: "earth", At: Point{395, 163}, Touch: Point{377, 153}, Supplies: 3,
 		Hint: "It is very deep and very clean",
 		Text: "Your pebble goes clack.",
 		More: []string{"Your pebble lands on a freshly swept floor.", "Swimmer: I bring it a cup of water every day!"},
 	}},
-	{Key: "earth", At: Point{452, 122}, Way: []Point{{366, 112}}},
-	{Key: "corner", Name: "Clear ice", At: Point{528, 142}, Stop: &Stop{
-		Before: "frost", At: Point{546, 126}, Touch: Point{532, 130}, Gold: 100,
+	{Key: "earth", At: Point{436, 138}, Way: []Point{{360, 130}}},
+	{Key: "corner", Name: "Clear ice", At: Point{505, 154}, Stop: &Stop{
+		Before: "frost", At: Point{519, 141}, Touch: Point{507, 144}, Gold: 100,
 		Hint: "Something is under the ice",
 		Text: "Under the ice a boot stands very straight.",
 		More: []string{
@@ -3379,24 +3379,24 @@ var lowSpots = []Spot{
 			"Riva: Come inside, it's only ice.",
 		},
 	}},
-	{Key: "frost", At: Point{560, 214}, Way: []Point{{528, 142}}},
-	{Key: "bottles", Name: "Three bottles", At: Point{520, 292}, Stop: &Stop{
-		Before: "storm", At: Point{538, 306}, Touch: Point{526, 298}, Supplies: 4,
+	{Key: "frost", At: Point{542, 216}, Way: []Point{{505, 154}}},
+	{Key: "bottles", Name: "Three bottles", At: Point{515, 290}, Stop: &Stop{
+		Before: "storm", At: Point{534, 304}, Touch: Point{521, 296}, Supplies: 4,
 		Hint: "They hang in the ropes",
 		Text: "To my successor: The stove needs a kick.",
 		More: []string{"To my successor: Nobody tells you that you may stop.", "To my successor: Climb up, I have a second chair."},
 	}},
-	{Key: "storm", At: Point{436, 290}, Way: []Point{{520, 292}}},
-	{Key: "bath", At: Point{302, 284}},
-	{Key: "dryring", Name: "Dry sand", From: "lowshore", At: Point{80, 244}, Hidden: true, Stop: &Stop{
-		Before: "shelf", At: Point{56, 266}, Touch: Point{56, 264}, Supplies: 4,
+	{Key: "storm", At: Point{433, 288}, Way: []Point{{515, 290}}},
+	{Key: "bath", At: Point{303, 282}},
+	{Key: "dryring", Name: "Dry sand", From: "lowshore", At: Point{93, 244}, Hidden: true, Stop: &Stop{
+		Before: "shelf", At: Point{67, 265}, Touch: Point{68, 263}, Supplies: 4,
 		Hint:  "A ring of dry sand",
 		Text:  "A boat used to lie here.",
 		Later: "It is back, and tied up twice.", When: since("shelf"),
 	}},
-	{Key: "shelf", At: Point{148, 332}, Way: []Point{{92, 208}, {80, 244}, {88, 276}, {112, 308}}, Hidden: true},
-	{Key: "seagrass", Name: "Seagrass", At: Point{148, 332}, Hidden: true, Stop: &Stop{
-		Before: "shelf", At: Point{220, 344}, Touch: Point{224, 340}, Gold: 140,
+	{Key: "shelf", At: Point{148, 331}, Way: []Point{{109, 211}, {93, 244}, {96, 274}, {115, 306}}, Hidden: true},
+	{Key: "seagrass", Name: "Seagrass", At: Point{148, 331}, Hidden: true, Stop: &Stop{
+		Before: "shelf", At: Point{219, 343}, Touch: Point{224, 339}, Gold: 140,
 		Hint: "Seagrass, standing in a row",
 		Text: "It is waiting, though nobody said for what.",
 	}},

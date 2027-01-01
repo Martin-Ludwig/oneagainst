@@ -165,6 +165,7 @@ def paint(open_way=False, shelf=False):
         for a, c in ((.97, '78ccd4'), (.80, '4ca4c4'), (.58, '3478ac'), (.36, '245490')): s.a[q < a] = rgb(c) / 255
         s.a[(q < .9) & (np.sin(yy * 1.6 + 2.2 * np.sin(xx / 7)) > .93) & (np.sin(xx / 4.4 + yy) > .1)] = rgb('b8ecf0') / 255; lane = curve([(46, 104), (40, 122), (44, 138), (56, 154)])
         for r_, c in ((4.2, '8c7058'), (2.8, 'fff0c4')): s.a[(np.hypot(xx - lane[:, 0][:, None, None], (yy - lane[:, 1][:, None, None]) * 1.25).min(0) < r_) & (q > 1.02)] = rgb(c) / 255
+    paint.water = pool | (q < 1.02) if shelf else pool
     sand, dull = ('fff0c4', 'e4d4f4') if open_way else ('c0ac8c', '5c547c')
     for r, c in ((5.2, '8c7058'), (3.7, sand)):
         m = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0) < r; col = np.broadcast_to(rgb(c) / 255, s.a.shape).copy(); col[kind == 4] = rgb('241c40' if r > 4 else dull) / 255; s.a[m] = col[m]
