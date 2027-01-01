@@ -7,6 +7,7 @@ skies    the quay below the town for the last fight. skies_blue_far is the same 
 The hard road at the beach is under water (beach_deep_ground), in town the paint is still wet (town_wet_ground)."""
 import sys
 import numpy as np
+import raster
 import bay
 import depth
 import scene_low as low
@@ -186,6 +187,7 @@ low.PLACES |= {   # near and far air, darkest tone, tone in the shade, then what
 low.PLACES |= {'beach_deep': low.PLACES['beach'], 'town_wet': low.PLACES['town']}
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid(place):
     """As in scene_low, but lit windows stay lit in the haze and in the shade."""
     near, away, dark, shade, all_ = low.PLACES[place]; rows = []

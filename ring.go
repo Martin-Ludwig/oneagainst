@@ -47,5 +47,5 @@ func (s *scene) approved(foe *core.Fighter) {
 	default:
 		return
 	}
-	stampMap(s.crowd, whole(s.crowd), x, round(foot-high-float32(s.crowd.Height)*pixel), false, rl.White)
+	stampMap(s.crowd, rl.Rectangle{Width: float32(s.crowd.Width) / mapFine, Height: float32(s.crowd.Height) / mapFine}, x, round(foot-high-float32(s.crowd.Height)), false, rl.White)
 }

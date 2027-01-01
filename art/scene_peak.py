@@ -6,6 +6,7 @@ huts    on the ridge: a hut as large as a cupboard, and a telescope
 ridge   the same ridge at night, with the table on its skis, all the lanterns, and the third hut"""
 import sys
 import numpy as np
+import raster
 import scene_low as low
 from clock import disc, drum
 from mountain import HUSH, cap
@@ -236,13 +237,14 @@ low.RAYS |= dict(slope=('fffce8', 140, -20, 80, 11), cable=('fff4dc', 88, -24, 3
 SHADE = dict(slope='7088bc', cable='7c5c64', huts='7468ac', ridge='4c5c98'); ALL = tuple(SHADE)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid(place):
     """As in scene_low, but what gives light keeps its colour in the mist and has a glow round it."""
     keep = low.depth.misty
 
     def warm(img, *a):
         out = keep(img, *a); q = img[..., :3].astype(int); lit = (img[..., 3] > 0) & (q[..., 0] > 244) & (q[..., 1] > 176) & (q[..., 0] - q[..., 2] > 60) & (q[..., 2] < 190); out[lit, :3] = img[lit, :3]; lit.any() or None
-        g = clamp(low.gf(lit.astype(float), 5) * 1.5) * (img[..., 3] > 0) * ~lit; out[..., :3] = np.clip(out[..., :3] + g[..., None] * np.array([120, 84, 24]), 0, 255); return out
+        g = clamp(low.gf(lit.astype(float), 5 * raster.FINE) * 1.5) * (img[..., 3] > 0) * ~lit; out[..., :3] = np.clip(out[..., :3] + g[..., None] * np.array([120, 84, 24]), 0, 255); return out
     low.depth.misty = warm if place in ('ridge', 'huts') else keep
     try: low.mid(place)
     finally: low.depth.misty = keep

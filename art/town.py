@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 import acts, story, story_august, story_bay, story_dusk, story_evenfield, story_guffaw, story_passage, story_case, story_low, story_post, story_refund, story_yesterday, map as chart
 from story import place, dark, champion
+import raster, stage
 from stage import Stage, hx
 from clock import drum
 from raster import Canvas, hexc, slab
@@ -80,14 +81,15 @@ def millstead():
 TOWNS = dict(millstead=millstead, eventide=story_dusk.town_eventide, drydock=story_low.town_drydock, queue=story_case.town_queue, door=story_refund.town_door, promenade=story_august.town_promenade, townsteps=story_bay.town_townsteps, booth=story_guffaw.town_booth, counter=story_post.door, busstop=story_yesterday.busstop, fence=story_evenfield.both_smile, tents=story_passage.town_tents) | acts.merged('TOWNS')
 
 
-def save(a, name, colours=128):
-    path = f'{chart.ART}/../assets/{name}.png'; Image.fromarray(a).quantize(colours, dither=Image.Dither.NONE).save(path, optimize=True); print(name, os.path.getsize(path) // 1024, 'KB')
+def save(a, name, colours=256):
+    path = f'{chart.ART}/../assets/{name}.png'; whole = a[..., 3].min() == 255; Image.fromarray(a[..., :3] if whole else a).quantize(colours, method=1 if whole else 2, dither=Image.Dither.NONE).save(path, optimize=True); print(name, os.path.getsize(path) // 1024, 'KB')
 
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or TOWNS:
-        im = Image.fromarray((np.clip(TOWNS[n]().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
+        im = Image.fromarray((np.clip(stage.finely(TOWNS[n]).a, 0, 1) * 255).round().astype(np.uint8)).convert('RGBA')
         if n == 'millstead':
-            tall = Image.new('RGBA', (320, 440)); tall.paste(im); im = tall
-            for i in range(6): im.paste(Image.fromarray(sails(15 * i)), (i % 3 * 100, 240 + i // 3 * 100))
+            tall = Image.new('RGBA', (640, 880)); tall.paste(im); im = tall
+            with raster.fine(2):
+                for i in range(6): im.paste(Image.fromarray(np.asarray(sails(15 * i))), (i % 3 * 200, 480 + i // 3 * 200))
         save(np.asarray(im), 'town_' + n)

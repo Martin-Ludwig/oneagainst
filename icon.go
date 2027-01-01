@@ -17,7 +17,35 @@ type cell struct{ x, y float32 }
 const (
 	skillCell  = 48
 	statusCell = 16
+	skillRow   = 12 // pictures in a row
+	fineRow    = 42 // and in a row of the fine sheet
 )
+
+// skillSheet is the sheet for a picture that is shown in this size, where the picture at c lies in it, and how many
+// pixels of it stand for one of a cell. The fine one is painted twice as large; until it is there, the other one helps out.
+func (h *hud) skillSheet(c cell, size float32) (rl.Texture2D, cell, float32) {
+	if size <= skillCell || !h.fineSkillsThere() {
+		return h.skills, c, 1
+	}
+	n := int(c.y/skillCell)*skillRow + int(c.x/skillCell)
+	return h.fineSkills, cell{x: float32(n%fineRow) * skillCell * 2, y: float32(n/fineRow) * skillCell * 2}, 2
+}
+
+// statusSheet is the same for the sign of a status. They lie in a row below the skills.
+func (h *hud) statusSheet(c cell, size float32) (rl.Texture2D, cell, float32) {
+	if size <= statusCell || !h.fineSkillsThere() {
+		return h.skills, c, 1
+	}
+	return h.fineSkills, cell{x: c.x * 2, y: float32(h.fineSkills.Height) - statusCell*2}, 2
+}
+
+// fineSkillsThere tells whether the fine sheet is there.
+func (h *hud) fineSkillsThere() bool {
+	if h.fineSkills.ID == 0 && have("skills_fine") {
+		h.fineSkills = loadTexture("skills_fine", rl.FilterBilinear)
+	}
+	return h.fineSkills.ID != 0
+}
 
 // hues remembers the colors that core names like #FF5A1F.
 var hues = map[string]rl.Color{}
@@ -67,8 +95,9 @@ func (h *hud) pictureShare(s *core.Skill, stage int, x, y, size, share float32, 
 		return
 	}
 	c := cells[min(stage, len(cells)-1)]
+	sheet, c, k := h.skillSheet(c, size)
 	skip := cut * skillCell / size
-	rl.DrawTexturePro(h.skills, rl.Rectangle{X: c.x, Y: c.y + skip, Width: skillCell, Height: skillCell - skip},
+	rl.DrawTexturePro(sheet, rl.Rectangle{X: c.x, Y: c.y + skip*k, Width: skillCell * k, Height: (skillCell - skip) * k},
 		rl.Rectangle{X: left, Y: top + cut, Width: size, Height: size - cut}, rl.Vector2{}, 0, tint)
 }
 
@@ -162,10 +191,11 @@ func (h *hud) status(s core.Status, x, y, size float32, tint rl.Color) {
 		h.text(s.String()[:2], x, y-7, 2, 0.5, tint)
 		return
 	}
-	src := rl.Rectangle{X: c.x, Y: c.y, Width: statusCell, Height: statusCell}
+	sheet, c, k := h.statusSheet(c, size)
+	src := rl.Rectangle{X: c.x, Y: c.y, Width: statusCell * k, Height: statusCell * k}
 	left, top := round(x-size/2), round(y-size/2)
-	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left + 2, Y: top + 2, Width: size, Height: size}, rl.Vector2{}, 0, with(ink, float32(tint.A)/255))
-	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left, Y: top, Width: size, Height: size}, rl.Vector2{}, 0, tint)
+	rl.DrawTexturePro(sheet, src, rl.Rectangle{X: left + 2, Y: top + 2, Width: size, Height: size}, rl.Vector2{}, 0, with(ink, float32(tint.A)/255))
+	rl.DrawTexturePro(sheet, src, rl.Rectangle{X: left, Y: top, Width: size, Height: size}, rl.Vector2{}, 0, tint)
 }
 
 // colorOf is the color of a status, ivory if it has none of its own.

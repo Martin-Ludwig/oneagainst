@@ -7,6 +7,8 @@ behind each of them the night stays dark and calm.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 from scipy.spatial import cKDTree
 import clock, depth
@@ -195,6 +197,7 @@ def fence(a):
     return (at(k0), k0, k0, False, misty(img, k0), ox, oy)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((bare, TREES), (stone, STONES), (chapel, [(312, .30)]), (lamp, LAMPS), (fence, [(s, i) for s in (-1, 1) for i in range(len(FENCE) - 1)])) for a in l]
@@ -236,11 +239,11 @@ def ground():
     for _ in range(60):                                         # leaves from last autumn
         x, y = r.integers(4, w - 4), int(r.normal(line + 2, 11))
         if 2 < y < h - 2: img[y, x:x + 2] = C(r.choice(['7c5c80', '9c7088', '6c5880'])); img[y + 1, x] = C('2a2450')
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
     shade = np.interp(Y, [226, 300, 326, 350, 480], [.68, .88, .68, .34, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('141a40') * .5) + (1 - shade) * C('0c1028') * .5)
     fog = clamp(np.interp(Y, [226, 244, 268], [.50, .28, 0]) * (.6 + .9 * (noise(H, W, 60, 3, 62) - .2))); img = over(img, np.broadcast_to(C('46588e'), img.shape), clamp(fog))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
     save('graveyard_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 3), quant=5, colours=144)

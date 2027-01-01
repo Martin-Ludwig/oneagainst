@@ -48,7 +48,7 @@ def board(s, things=lambda c: None, half=34, x=322, y=392):
 
 def steam(s, *at):
     for x, y in at:
-        for j in range(9): u = y + j * 7; q = x + int(5 * np.sin(j * 1.1 + x)) // 4 * 4; s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] = s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] * .5 + .45
+        for j in range(64): u = y + j; q = x + int(round(5 * np.sin(j * .157 + x))); w = 2 + (8 < j < 56); s.a[u, q:q + w] = s.a[u, q:q + w] * .5 + .45
 
 
 def cover(s, x, y, wide, tall, mats=('wool', 'rose'), k=4):
@@ -63,7 +63,7 @@ def cover(s, x, y, wide, tall, mats=('wool', 'rose'), k=4):
 
 def bridge():
     """The front room of the ship by night: a wall of plates, a door that sticks, and somewhere in the wall a small hole."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float) // 4 * 4; wall(s, xx, yy); pipes(s); s.a *= np.array([.80, .80, .96], np.float32)
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); wall(s, xx, yy); pipes(s); s.a *= np.array([.80, .80, .96], np.float32)
     s.a[40:372, 452:612] = hx('1c1a34'); s.a[48:372, 460:604] = hx('6c6488'); s.a[48:56, 460:604] = hx('a09cb4'); s.a[48:372, 460:466] = hx('8c86a4'); s.a[210:216, 466:604] = hx('4c4668')
     for y in (72, 350): s.a[y:y + 8, 474:482] = hx('c8a0b8'); s.a[y:y + 8, 584:592] = hx('c8a0b8')
     m = np.hypot(xx - 532, yy - 128) < 40; s.a[m] = hx('2c2844'); m = np.hypot(xx - 532, yy - 128) < 32; s.a[m] = hx('54b8f4') * .5; s.a[236:252, 474:506] = hx('d09840'); s.a[236:240, 474:506] = hx('f8d470')
@@ -184,7 +184,7 @@ def pancakes():
         c.hull((0, 24, 0), drum(.9, 13, 20), 'enamel')
         for i in range(6): c.hull((1.2 * np.sin(i * 2.1), 26 + 2.6 * i, 0), drum(1.3, 9.6 - .3 * i, 20), 'batter', new=True)
         c.hull((1, 41.6, 0), slab(2.2, 1, 2), 'pillow')
-    seat(s, tau('sit', draw=hero.draw_dusk), 104, False); seat(s, her('sit'), 540, True); board(s, things); yy, xx = np.mgrid[0:480, 0:640] // 4 * 4; m = np.hypot(xx - 288, yy - 232) < 13; s.a[m] = kitchen(lamp=.4).a[m]
+    seat(s, tau('sit', draw=hero.draw_dusk), 104, False); seat(s, her('sit'), 540, True); board(s, things); yy, xx = np.mgrid[0:480, 0:640]; m = np.hypot(xx - 288, yy - 232) < 13; s.a[m] = kitchen(lamp=.4).a[m]
     steam(s, (330, 146)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 

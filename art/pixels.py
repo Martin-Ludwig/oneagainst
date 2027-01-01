@@ -14,17 +14,19 @@ from PIL import Image
 
 ART = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(ART); LIST = f'{ART}/pixels.txt'
 SOFT = {'glow', 'shadow', 'ring', 'star', 'burst', 'slash', 'vignette', 'font'}          # light and letters have no grain
-LAYERS = ('_far', '_rays', '_lava', '_cloud', '_drift')                                  # light, and what is blurred
-ONE = {'acres', 'acres_map', 'acres_things', 'acres_clouds', 'walkers', 'map_pair', 'map_signs', 'skills', 'gear', 'tin', 'ui', 'moods'}
-FIGURES = set(re.findall(r'^\t"(\w+)": \{$', open(f'{ROOT}/atlas.go').read(), re.M))
+LAYERS = ('_far', '_rays', '_lava', '_cloud', '_drift', '_near')                         # light, and what is blurred
+ONE = {'acres', 'acres_map', 'acres_things', 'acres_clouds', 'walkers', 'map_pair', 'map_signs', 'skills', 'skills_fine', 'gear_fine', 'gear', 'tin', 'ui', 'moods',
+       'galley', 'gallery', 'house', 'mould', 'buckets', 'bigstamp', 'ambush_folk', 'ambush_wall', 'boat_menu', 'boat_chart', 'chart', 'chest', 'ship', 'parts'}
+ATLAS = re.split(r'^\t"(\w+)": \{$', open(f'{ROOT}/atlas.go').read(), flags=re.M)
+FIGURES = {n: int(re.search(r'(\d+)\},', rows)[1]) for n, rows in zip(ATLAS[1::2], ATLAS[2::2])}              # how many pixels one of their units has
 
 
 def enlarged(name, w):
     """How many pixels of the screen the game makes from one of the picture, 0 if it has no grain."""
     if name in SOFT or name.endswith(LAYERS) or name.endswith('_feet'): return 0
-    if name.startswith(('story_', 'town_')): return 2 if w <= 320 else 1                     # they fill the screen
-    if name.startswith('map_') or name in ONE or name.endswith('_ground'): return 1         # maps in the old size are smoothed while they are loaded
-    return 2                                                                                # figures and things, see pixel in sprite.go
+    if name.startswith(('story_', 'town_', 'village_')): return 2 if w <= 320 else 1                     # they fill the screen
+    if name.startswith('map_') or name in ONE or name.endswith(('_ground', '_mid')): return 1         # maps in the old size are smoothed while they are loaded
+    return 2 // min(FIGURES.get(name.replace('_grey', ''), 1), 2)                           # figures and things, a unit is two pixels of the screen
 
 
 def inside(a, tile=32):
@@ -65,9 +67,7 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['list']:
         open(LIST, 'w').write('# Pictures from before the pixel rule (docs/pixel.md) and the size of their pixels on the screen, and how many signs a file of code enlarges.\n# Only art/pixels.py list writes this. It may only get shorter.\n' + ''.join(f'{k} {v}\n' for k, v in sorted(now.items())))
     old = known(); bad = {k: v for k, v in now.items() if v > old.get(k, 0)}
-    # A new figure stands beside the old ones, so it has their grain until all of them change (docs/pixel.md).
-    beside = {k for k in bad if k not in old and bad[k] == 2 and (k in FIGURES or k.endswith(('_mid', '_near')))}
-    for k in sorted(set(bad) - beside): print(f'{k}: {"enlarges " + str(bad[k]) + " signs" if k.startswith("code ") else "pixels of size " + str(bad[k])}, allowed {old.get(k, "1, paint it finer" if not k.startswith("code ") else 0)}')
+    for k in sorted(bad): print(f'{k}: {"enlarges " + str(bad[k]) + " signs" if k.startswith("code ") else "pixels of size " + str(bad[k])}, allowed {old.get(k, "1, paint it finer" if not k.startswith("code ") else 0)}')
     finer = [k for k in old if now.get(k, 0) < old[k]]
-    print(f'grain: {len(paths)} pictures, {len(old)} known exceptions, {len(set(bad) - beside)} wrong' + (f', {len(finer)} got finer: run art/pixels.py list' if finer else ''))
-    sys.exit(bool(set(bad) - beside))
+    print(f'grain: {len(paths)} pictures, {len(old)} known exceptions, {len(bad)} wrong' + (f', {len(finer)} got finer: run art/pixels.py list' if finer else ''))
+    sys.exit(bool(bad))

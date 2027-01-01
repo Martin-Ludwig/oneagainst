@@ -18,25 +18,25 @@ def hopper_(s, x, y, q=4): yy, xx = grid(); minihopper.small(s.a, xx, yy, hx, x,
 
 def winter(s, y=250, seed=3):
     """The sky behind the bridge, and far away a village that has gone to sleep."""
-    yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; n = noise(480, 640, 90, 3, seed) - .5; s.a[:] = ramp(clip(Y / y + .14 * n), [(0, '94a8e0'), (.6, 'd0d8f4'), (1, 'f8e4ec')]); f32(s); s.glow(330, y, 700, 200, 'fff0dc', .34); f32(s)
+    yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 90, 3, seed) - .5; s.a[:] = ramp(clip(Y / y + .14 * n), [(0, '94a8e0'), (.6, 'd0d8f4'), (1, 'f8e4ec')]); f32(s); s.glow(330, y, 700, 200, 'fff0dc', .34); f32(s)
     for x, w, h, c, r in ((60, 40, 62, 'd4c4dc', '9c8cc0'), (150, 32, 44, 'c4d8dc', '7ca4b0'), (470, 36, 52, 'dcd0c8', 'a890a0'), (570, 44, 70, 'c8c8e4', '8890bc')): m = (np.abs(X - x) < w) & (Y > y - h) & (Y < y); s.a[m] = hx(c); m = (Y > y - h - w * .9 + np.abs(X - x) * .8) & (Y < y - h + 4) & (np.abs(X - x) < w + 8); s.a[m] = hx(r); m &= Y < y - h - w * .9 + np.abs(X - x) * .8 + 12; s.a[m] = hx('fcfaff'); rect(s, x - 18, y - h + 16, x - 4, y - h + 34, 'ffe4a0')
     m = Y > y - 16 + 8 * np.sin(X / 70); s.a[m] = hx('e8ecfc'); return f32(s)
 
 
 def rail(s, y, foot, drip=9, dim=1.):
     """The railing: sugar, and still a little wet. foot: where its posts stand."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; u = X % 46 - 23; v = (Y - y) / (foot - y); w = 7 + 5 * np.cos(v * 9.4)
+    yy, xx = grid(); X, Y = xx, yy; u = X % 46 - 23; v = (Y - y) / (foot - y); w = 7 + 5 * np.cos(v * 9.4)
     m = (np.abs(u) < w + 2) & (Y > y) & (Y < foot); s.a[m] = hx('8c84b8') * dim; m = (np.abs(u) < w) & (Y > y) & (Y < foot); s.a[m] = hx('fcf8ff') * dim; m &= u > w * .3; s.a[m] = hx('ccc4ec') * dim
     low_ = y + 13 + drip * (.7 + .6 * np.sin(X / 12) + .4 * np.sin(X / 29 + 2)); m = (Y > y - 13) & (Y < low_ + 2); s.a[m] = hx('8c84b8') * dim; m = (Y > y - 11) & (Y < low_); s.a[m] = hx('fcfaff') * dim; s.a[m & (Y > low_ - 5)] = hx('d0c8f0') * dim; s.a[m & (Y < y - 6)] = hx('ffffff') * dim; return f32(s)
 
 
 def deck(s, y):
-    yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; n = noise(480, 640, 60, 3, 9) - .5; m = Y > y; s.a[m] = ramp(clip(.96 - (Y - y) / 190 + .16 * n), [(0, '7c84c4'), (.5, 'b8c0e8'), (1, 'f0f0fc')])[m]; return f32(s)
+    yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 60, 3, 9) - .5; m = Y > y; s.a[m] = ramp(clip(.96 - (Y - y) / 190 + .16 * n), [(0, '7c84c4'), (.5, 'b8c0e8'), (1, 'f0f0fc')])[m]; return f32(s)
 
 
 def slice_on(s, x, y, k=1., half=False, plate=True):
     """A slice from the side: two floors, a berry layer between them, icing on top. half: somebody has cut it with care."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; el = lambda y0, a, b: np.hypot((X - x) / (a * k), (Y - y0) / (b * k)) < 1
+    yy, xx = grid(); X, Y = xx, yy; el = lambda y0, a, b: np.hypot((X - x) / (a * k), (Y - y0) / (b * k)) < 1
     if plate: s.a[el(y - 3 * k, 50, 12)] = hx('5c6498'); s.a[el(y - 4 * k, 47, 10)] = hx('dce4f8'); s.a[el(y - 5 * k, 36, 6.4)] = hx('b4bce0')
     x1, x0 = x + 28 * k, x - (0 if half else 30) * k; T = lambda q: y - (q + 5) * k; edge = lambda g: (X > x0 - g) & (X < x1 + g); slope = 8 * k * np.clip((X - x0) / (x1 - x0), 0, 1)
     m = edge(2) & (Y > T(47) - slope * .5 - 2) & (Y < T(0) + 2); s.a[m] = hx('4c3458')
@@ -46,7 +46,7 @@ def slice_on(s, x, y, k=1., half=False, plate=True):
 
 def den(night_=False, lit=True, seed=4):
     """Below the arch: somebody has furnished it. Washing on a line, a door in the pillar, and a window that is only as large as a face."""
-    s = Stage(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; n = noise(480, 640, 50, 3, seed) - .5; s.a[:] = ramp(clip(.60 + .20 * n - Y / 900), [(0, '383464'), (.5, '6c689c'), (1, 'a49cc8')])
+    s = Stage(); yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 50, 3, seed) - .5; s.a[:] = ramp(clip(.60 + .20 * n - Y / 900), [(0, '383464'), (.5, '6c689c'), (1, 'a49cc8')])
     row = np.floor(Y / 46); j = (Y % 46 < 3) | ((X + 40 * (row % 2)) % 92 < 3); s.a[j] *= .82; f32(s)
     d = np.hypot((X - 250) / 236, (Y - 330) / 268); m = d < 1.07; s.a[m] = hx('c4b8e0'); m = d < 1.05; s.a[m] = hx('ece4fc'); m = d < 1.0; s.a[m] = ramp(clip((Y - 60) / 270 + .1 * n), [(0, '141c48' if night_ else '94a4dc'), (.7, '2c3870' if night_ else 'ccd8f8'), (1, '44549c' if night_ else 'fcecf0')])[m]
     q = m & (Y > 262 + 12 * np.sin(X / 60)); s.a[q] = hx('6474b4' if night_ else 'f0f4ff'); f32(s)
@@ -61,7 +61,7 @@ def den(night_=False, lit=True, seed=4):
 
 def line_of(s, x0=30, x1=470, y=96, k=1.):
     """Her washing. All of it is clean, and some of it has been clean for years."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; yl = lambda x: y + 16 * np.sin(np.pi * (x - x0) / (x1 - x0)); m = (np.abs(Y - yl(X)) < 2) & (X > x0) & (X < x1); s.a[m] = hx('fff0d8')
+    yy, xx = grid(); X, Y = xx, yy; yl = lambda x: y + 16 * np.sin(np.pi * (x - x0) / (x1 - x0)); m = (np.abs(Y - yl(X)) < 2) & (X > x0) & (X < x1); s.a[m] = hx('fff0d8')
     for t, w, h, a, b in ((.14, 24, 66, '7ca8d4', 'd8ecf8'), (.36, 27, 56, 'e0b050', 'fff0c0'), (.60, 18, 62, 'a89ccc', 'f4f0ff'), (.80, 11, 34, '68bc9c', 'dcfcec')):
         x = x0 + t * (x1 - x0); u = (Y - yl(X)) / (h * k); W_ = (w + 3 * u) * k; X_ = X - x - 4 * np.sin(u * 3); m = (u > -.05) & (u < 1.03 + .03 * np.sin(X / 5)) & (np.abs(X_) < W_ + 2); s.a[m] = hx('3c3464'); m = (u > 0) & (u < 1 + .03 * np.sin(X / 5)) & (np.abs(X_) < W_); s.a[m] = hx(b); s.a[m & (np.abs(u - .74) < .08)] = hx(a); s.a[m & (X_ > W_ * .5)] *= .88; [rect(s, x + q * w * k * .7 - 2, yl(x) - 7, x + q * w * k * .7 + 2, yl(x) + 6, 'c08850') for q in (-1, 1)]
     return f32(s)
@@ -78,14 +78,14 @@ def slice_sugar_railing():
 
 def slice_two_eyes():
     """Down there somebody opens two eyes, and shuts them again."""
-    s = den(lit=False); s.a = s.a * np.array((.40, .42, .66), np.float32); f32(s); line_of(s); s.a[:200] = s.a[:200]; yy, xx = grid(); X, Y = xx // 3 * 3, yy // 3 * 3; m = np.hypot((X - 336) / 150, (Y - 262) / 96); s.a = s.a * (.18 + .82 * clip(m * 1.1 - .2))[..., None]; f32(s)
+    s = den(lit=False); s.a = s.a * np.array((.40, .42, .66), np.float32); f32(s); line_of(s); s.a[:200] = s.a[:200]; yy, xx = grid(); X, Y = xx, yy; m = np.hypot((X - 336) / 150, (Y - 262) / 96); s.a = s.a * (.18 + .82 * clip(m * 1.1 - .2))[..., None]; f32(s)
     for dx in (-30, 30): q = np.hypot((X - 336 - dx) / 17, (Y - 236) / 20); s.a[q < 1] = hx('fff4c8'); s.a[np.hypot((X - 332 - dx) / 7, (Y - 236) / 12) < 1] = hx('141028'); s.a[np.hypot(X - 340 - dx, Y - 228) < 4] = 1
     f32(s); s.glow(336, 236, 130, 90, 'fff0b0', .18); return done(f32(s))
 
 
 def slice_old_couple():
     """Two very old people lean over the railing. She has put on her veil for it, and he his good hat."""
-    s = winter(Stage(), 200); yy, xx = grid(); X, Y = xx // 3 * 3 + 1, yy // 3 * 3 + 1; groom = _folk(coat='navy', hat='nose', build='tall', hair='silver'); bride = _folk(coat='icing_', hat='', hatless=True, build='round', hair='silver')
+    s = winter(Stage(), 200); yy, xx = grid(); X, Y = xx + .5, yy + .5; groom = _folk(coat='navy', hat='nose', build='tall', hair='silver'); bride = _folk(coat='icing_', hat='', hatless=True, build='round', hair='silver')
     bx, by = 240, 356; t = by - 5 * (bride[2] - np.flatnonzero(bride[0][..., 3].any(1))[0]); V = lambda g: ((Y > t + 14) & (Y < 262) & (np.abs(X - bx + 4) < 62 + g + (Y - t - 14) * .5)) | (np.hypot((X - bx + 2) / (76 + g), (Y - t - 60) / (66 + g)) < 1); s.a[V(4)] = hx('6c64a0'); s.a[V(0)] = hx('f4f0ff'); s.a[V(0) & (np.sin(X / 5 + Y / 60) > .7)] = hx('d4ccf0'); f32(s)
     big(s, bride, bx, by, 5); [s.a.__setitem__(np.hypot(X - bx - x, Y - t - y) < r, hx(c)) for x, y, r, c in ((-20, 14, 9, 'f0b8e4'), (-2, 8, 10, 'fffaff'), (17, 13, 9, 'f0b8e4'), (-2, 8, 4, 'f8d868'))]; f32(s); big(s, groom, 420, 424, 5, True); f32(s)
     deck_ = Y > 224; s.a[deck_] = hx('d8b0a8'); rail(s, 226, 300); m = (Y > 296); n = noise(480, 640, 40, 3, 5) - .5; row = np.floor((Y - 296) / 34); s.a[m] = (hx('dcb8ac') * (1 + .2 * n - (Y - 296) / 420)[..., None])[m]; s.a[m & (((Y - 296) % 34 < 3) | ((X + 32 * (row % 2)) % 64 < 3))] *= .84; low_ = 312 + 12 * np.sin(X / 13) + 7 * np.sin(X / 31 + 1); m = (Y > 292) & (Y < low_); s.a[m] = hx('fcfaff'); s.a[m & (Y > low_ - 6)] = hx('ccc4ec'); f32(s)
@@ -106,7 +106,7 @@ def slice_one_paw_down():
 
 def slice_his_writing():
     """Half a slice on a plate, and below the plate a note that somebody has folded twice."""
-    s = Stage(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; n = noise(480, 640, 60, 3, 4) - .5; s.a[:] = ramp(clip(.62 + .22 * n - Y / 1300), [(0, '444c8c'), (.5, '8c98d0'), (1, 'd8e0f8')]); f32(s); s.glow(250, 150, 460, 300, 'ffe4b8', .34); f32(s)
+    s = Stage(); yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 60, 3, 4) - .5; s.a[:] = ramp(clip(.62 + .22 * n - Y / 1300), [(0, '444c8c'), (.5, '8c98d0'), (1, 'd8e0f8')]); f32(s); s.glow(250, 150, 460, 300, 'ffe4b8', .34); f32(s)
     a = np.radians(-4); U, V = (X - 258) * np.cos(a) + (Y - 182) * np.sin(a), -(X - 258) * np.sin(a) + (Y - 182) * np.cos(a); q = lambda g: (np.abs(U) < 212 + g) & (np.abs(V) < 128 + g); s.a[np.roll(q(3), (9, 7), (0, 1))] *= .6; s.a[q(4)] = hx('4c3c5c'); m = q(0); s.a[m] = (hx('fff4d8') * (1 + .06 * n)[..., None])[m]; s.a[m & (U > 0)] *= .97; s.a[m & (V > 0)] *= .96; [s.a.__setitem__(m & (np.abs(q_) < 1.4), hx('d4bc98')) for q_ in (U, V)]; f32(s)
     for i, l in enumerate(('I left half a slice', 'for her. She did not', 'eat it, so I will', 'come back.')): write(s, l, 74, 118 + 48 * i, 13.4, '4c4c60', 5 + i, k=2.8, tilt=-.07)
     slice_on(s, 536, 262, 1.7, True); return done(f32(s))

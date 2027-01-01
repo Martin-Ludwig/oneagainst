@@ -3,6 +3,8 @@ the moon behind the glass of the great dial."""
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from depth import HORIZON, write
@@ -145,6 +147,7 @@ def pedestal(a):
     c.cut(h - 5); return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), w / 2, h - 6)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((pillar, PILLARS), (cogwheel, WHEELS), (weight, WEIGHTS), (crate, CRATES), (pedestal, PEDESTAL)) for a in l]
@@ -172,7 +175,7 @@ def ground():
     ring = (abs(rad - 176) < 5) | (abs(rad - 128) < 2.4) | ((rad > 137) & (rad < 166) & (abs(np.angle(np.exp(1j * an * 12))) / 12 * rad < np.where(np.round(an / (np.pi / 2)) * np.pi / 2 - an < .06, 3.4, 3.4)))
     worn = noise(h, w, 9, 3, 44) > .28; m = ring & worn; img[m] = brass[np.clip((shine[m] * 5).astype(int), 0, 4)]
     edge = ring & ~np.roll(ring, 1, 0); img[edge & worn] = C('241628')
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
     # the moon throws the ribs of the great dial on the boards
     D = 40 / ((Y - 212) / 2); U = (X - W / 2) / 2 * D; V = D * 112 - vl
     q = np.hypot(U * .74, (V + 34) * .55); a = np.arctan2(U * .74, V + 34)
@@ -181,7 +184,7 @@ def ground():
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .66, .32, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('141830') * .5) + (1 - shade) * C('0e1024') * .5)
     img = over(img, np.broadcast_to(C('6c94c8'), img.shape), np.interp(Y, [226, 270], [.50, 0]))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))

@@ -4,7 +4,7 @@ The hall glows, and the one who is worth nothing stands in the middle of it. Nob
 from story_piggy import *
 from story_bill import _I, _curve
 from PIL import Image as _P
-import bidder, canape, chandelierarm, costume212, dancecard, grandma, hat, map_favours as MF, monkey, mrtare, rabbit, scene_ball as SA, usher, wallflower, minihopper
+import raster, bidder, canape, chandelierarm, costume212, dancecard, grandma, hat, map_favours as MF, monkey, mrtare, rabbit, scene_ball as SA, usher, wallflower, minihopper
 
 story_evenfield.MATS |= {k: v for k, v in SA.low.SEA.items() if k not in story_evenfield.MATS}
 for m_ in (bidder, canape, chandelierarm, dancecard, grandma, hat, wallflower): story_evenfield.MATS |= {k: v for k, v in m_.MATS.items() if k not in story_evenfield.MATS}
@@ -16,7 +16,7 @@ def lady(an='idle', i=0, **kw): return foe(grandma, an, i, **kw)
 
 def leaned(im, a):
     """A figure that bows: turned about its feet. a: degrees, forward to the left."""
-    p, ox, oy = im; h, w = p.shape[:2]; q = np.zeros((h + 80, w + 120, 4), np.uint8); q[60:60 + h, 60:60 + w] = p; t = _P.fromarray(q).rotate(a, _P.NEAREST, center=(60 + ox, 60 + oy)); return np.asarray(t), 60 + ox, 60 + oy
+    p, ox, oy = im; F = getattr(p, 'F', 1); h, w = p.shape[:2]; q = np.zeros((h + 80 * F, w + 120 * F, 4), np.uint8); q[60 * F:60 * F + h, 60 * F:60 * F + w] = p; t = _P.fromarray(q).rotate(a, _P.NEAREST, center=((60 + ox) * F, (60 + oy) * F)); return raster.painted(np.array(t), F), 60 + ox, 60 + oy
 
 
 def price(s, x, y, text, k=1., a=0.):

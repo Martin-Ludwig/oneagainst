@@ -11,6 +11,7 @@ REST = BASE | dict(handN=(5, 12, 22), handF=(22, 22, -15), aimN=20.0, footN=(4, 
 
 def draw(p):
     f = Figure(p, SIZE, 1.2); c, at = f.c, f.at; fl = f.T @ rot('y', -34 + p['turn'] * .5); mid = at((0, 24, 0)); h = lambda v: mid + fl @ (np.array(v, float) * (f.w, f.q, f.w))
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     for s in (-1, 1): f.leg(s, (0, 12, 7 * s), 6, 6, [3.4, 3.2], 'clay', 'dark', (6, 3, 4.2))
     far, _, _ = f.arm(-1, (7, 24, -13), 9, 9, [3.2, 3], 'clay'); c.blob(far, 4, 'mortar')
     c.hull(mid, slab(7.4 * f.w, 14.4 * f.q, 15 * f.w, 1.6), 'clay', R=fl)

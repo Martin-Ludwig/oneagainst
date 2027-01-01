@@ -6,16 +6,18 @@ native pixels and mapped to a hand-picked colour ramp, with a dark outline. So
 all icons share one light, one line and one pixel size.
 
 Coordinates are native pixels, x to the right and y down, 0..48. `at` moves,
-turns and scales everything drawn inside it.
+turns and scales everything drawn inside it. With FINE=2 in the environment every
+native pixel becomes two by two of its own, for the buttons of the fight.
 """
 from contextlib import contextmanager
-import math
+import math, os
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 N, SS = 48, 8
 W = N * SS
+F = int(os.environ.get('FINE', 1)); M, CELL = N * F, SS // F          # pixels of the finished picture, and how much of a mask one of them covers
 LIGHT = np.array([.52, -.62, .58]); LIGHT /= np.linalg.norm(LIGHT)
 INK = (15, 10, 22)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
@@ -137,22 +139,26 @@ def grow(m, r):
     return nd.distance_transform_edt(m) > -r * SS
 
 
-def low(a): return a.reshape(N, SS, N, SS).mean((1, 3))
+def low(a): return a.reshape(M, CELL, M, CELL).mean((1, 3))
+
+
+def wider(m): return nd.binary_dilation(m, iterations=F)
 
 
 def noise(seed, scale, sy=None):
     """Smooth noise in -1..1 at native size; scale is the grain in pixels."""
     r = np.random.default_rng(seed)
     a = nd.gaussian_filter(r.standard_normal((N, N)), (sy or scale, scale), mode='wrap')
-    return a / (np.abs(a).max() + 1e-9)
+    a = a / (np.abs(a).max() + 1e-9)
+    return a if F == 1 else nd.zoom(a, F, order=2, mode='grid-wrap', grid_mode=True)
 
 
-Y, X = np.mgrid[0:N, 0:N] + .5
+Y, X = (np.mgrid[0:M, 0:M] + .5) / F
 
 
 class Icon:
     def __init__(self):
-        self.a = np.zeros((N, N, 3)); self.fig = np.zeros((N, N), bool)
+        self.a = np.zeros((M, M, 3)); self.fig = np.zeros((M, M), bool)
 
     # --- background --------------------------------------------------------
     def bg(self, cols, x=24, y=22, r=30, power=1., rays=0, tex=.10, seed=1, swirl=0, floor=None, turn=0, streak=None):
@@ -166,7 +172,7 @@ class Icon:
         if streak: # painted streaks along one direction (degrees)
             t = math.radians(streak); v += .10 * np.sin((X * math.sin(t) - Y * math.cos(t)) * 1.3 + 3 * noise(seed + 3, 7))
         if floor is not None: v = np.where(Y > floor, v * .55, v)
-        k = np.clip(v * (len(cols) - 1) + np.tile(BAYER, (12, 12)) * .16 + .4, 0, len(cols) - 1).astype(int)
+        k = np.clip(v * (len(cols) - 1) + np.tile(BAYER, (M // 4, M // 4)) * .16 + .4, 0, len(cols) - 1).astype(int)
         self.a[:] = np.array(cols, float)[k]
         return self
 
@@ -177,11 +183,11 @@ class Icon:
 
     def halo(self, mask, col, r=4, k=.8, steps=4):
         """Light around a shape."""
-        d = nd.distance_transform_edt(~mask).reshape(N, SS, N, SS).mean((1, 3)) / SS
+        d = low(nd.distance_transform_edt(~mask)) / SS
         self._add(np.clip(1 - d / r, 0, 1) ** 1.2 * k, col, steps)
 
     def _add(self, d, col, steps):
-        d = np.floor(d * steps + np.tile(BAYER, (12, 12)) * .22 + .5) / steps
+        d = np.floor(d * steps + np.tile(BAYER, (M // 4, M // 4)) * .22 + .5) / steps
         c = np.array(hx(col), float); d = np.clip(d, 0, 1)[..., None]
         self.a = self.a + (255 - self.a) * (c / 255) * d
 
@@ -202,8 +208,8 @@ class Icon:
         q = 1 / np.sqrt(gx * gx + gy * gy + 1)
         val = .10 + .78 * k * (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) * q + (1 - k) * .45
         val = low(val * mask) / np.maximum(cov, 1e-6)
-        ys, xs = np.where(m); cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
-        size = max(np.ptp(xs), np.ptp(ys), 4)
+        ys, xs = np.where(m); cx, cy = (xs.min() + xs.max()) / 2 / F, (ys.min() + ys.max()) / 2 / F
+        size = max(np.ptp(xs) / F, np.ptp(ys) / F, 4)
         val += v + grad * ((X - cx) - (Y - cy)) / size
         if tex: val += tex * noise(seed, *grain)
         val += gloss * np.clip(val - .66, 0, 1) * 2
@@ -212,14 +218,14 @@ class Icon:
         if lines: self._outline(m, cols, out)
         self.a[m] = np.array(cols, float)[L][m]
         if rim is not None: # light from behind on the upper right edge
-            up, ri = np.roll(m, 1, 0), np.roll(m, -1, 1)
-            self.a[m & (~up | ~ri) & ~(np.roll(self.fig, 1, 0) & np.roll(self.fig, -1, 1))] = hx(rim)
+            up, ri = np.roll(m, F, 0), np.roll(m, -F, 1)
+            self.a[m & (~up | ~ri) & ~(np.roll(self.fig, F, 0) & np.roll(self.fig, -F, 1))] = hx(rim)
         self.fig |= m
         return m
 
     def _outline(self, m, cols, out):
         if out is None: return
-        o = nd.binary_dilation(m) & ~m
+        o = wider(m) & ~m
         inner = o & self.fig
         self.a[o & ~self.fig] = hx(out)
         self.a[inner] = self.a[inner] * .30 + np.array(mix(cols[0], INK, .45)) * .70
@@ -230,7 +236,7 @@ class Icon:
         for _ in range(2):
             o = L.copy()
             for y, x in zip(*np.where(m)):
-                nb = [L[b, a] for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < N and 0 <= b < N and m[b, a]]
+                nb = [L[b, a] for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < M and 0 <= b < M and m[b, a]]
                 if len(nb) >= 3 and L[y, x] not in nb: o[y, x] = max(set(nb), key=nb.count)
             L = o
         return L
@@ -251,7 +257,7 @@ class Icon:
         cov = low(mask.astype(float)); m = cov >= th
         if not m.any(): return m
         d = low(nd.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]) / SS
-        ys = np.where(m)[0]; t = (ys.max() + 1 - Y) / max(np.ptp(ys), 1)
+        ys = np.where(m)[0]; t = ((ys.max() + 1) / F - Y) / max(np.ptp(ys) / F, 1)
         q = d / step - up * t * len(cols) + (tex * noise(seed, 1.5) if tex else 0)
         L = self._clean(np.clip(q, 0, len(cols) - 1).astype(int), m)
         if out is not None: self._outline(m, cols, out)
@@ -265,11 +271,14 @@ class Icon:
         self.a[m] = self.a[m] * f + np.array(INK) * (1 - f) * .5
 
     def px(self, x, y, col):
-        if 0 <= x < N and 0 <= y < N: self.a[int(y), int(x)] = hx(col)
+        if 0 <= x < N and 0 <= y < N: y, x = int(y) * F, int(x) * F; self.a[y:y + F, x:x + F] = hx(col)
 
     def twinkle(self, x, y, r, col='ffffff', core='ffffff'):
         """Four-pointed star made of whole pixels."""
         x, y = int(x), int(y)
+        if F > 1: # its arms run out to a point
+            u, v = np.abs(X - x - .5), np.abs(Y - y - .5); d = np.maximum(u, v); m = np.sqrt(u) + np.sqrt(v) < math.sqrt(r + .9); t = np.clip(1 - d / (r * .6 + .1), 0, 1)[..., None]
+            self.a[m] = (np.array(hx(col)) * (1 - t) + np.array(hx(core)) * t)[m]; return
         for i in range(1, r + 1):
             c = mix(col, core, max(0, 1 - i / (r * .6 + .1))) if i < r or r < 3 else col
             for a, b in ((i, 0), (-i, 0), (0, i), (0, -i)): self.px(x + a, y + b, c)
@@ -282,6 +291,8 @@ class Icon:
         r = np.random.default_rng(seed); c = [hx(q) for q in (ramp(col) if isinstance(col, str) else col)]
         for _ in range(n):
             x, y = int(r.uniform(box[0], box[2])), int(r.uniform(box[1], box[3])); q = c[r.integers(len(c))]
+            if F > 1:
+                big_ = r.random() < big; m = np.hypot(X - x - (1 if big_ else .5), Y - y - (1 if big_ else .5)) < (1.15 if big_ else .55); self.a[m & ~self.fig if behind else m] = q; continue
             for a, b in [(0, 0)] + ([(1, 0), (0, 1), (1, 1)] if r.random() < big else []):
                 if x + a < N and y + b < N and not (behind and self.fig[y + b, x + a]): self.px(x + a, y + b, q)
 

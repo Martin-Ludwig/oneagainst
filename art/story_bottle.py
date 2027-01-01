@@ -19,7 +19,7 @@ def bottle_(empty=True):
 
 def lying(s, x0, x1, cy, r, stage=1, lamp=.7, dark=0., crabk=None, dot=False):
     """The bottle as a house: it lies in the snow with its neck to the left, and one can see through the wall."""
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; t = (X - x0) / (x1 - x0); u = clip((t - .19) / .22); h = r * (.34 + .66 * u * u * (3 - 2 * u)) * np.sqrt(np.clip(1 - (np.maximum(t - .90, 0) / .10) ** 2, 0, 1)); h = np.where(t < .035, r * .43, h); on = (t > 0) & (t < 1); m = on & (np.abs(Y - cy) < h); a = s.a
+    yy, xx = grid(); X, Y = xx, yy; t = (X - x0) / (x1 - x0); u = clip((t - .19) / .22); h = r * (.34 + .66 * u * u * (3 - 2 * u)) * np.sqrt(np.clip(1 - (np.maximum(t - .90, 0) / .10) ** 2, 0, 1)); h = np.where(t < .035, r * .43, h); on = (t > 0) & (t < 1); m = on & (np.abs(Y - cy) < h); a = s.a
     v = (Y - cy) / r; a[m] = a[m] * .32 + ramp(clip(.52 - .42 * v), [(0, '1c4c48'), (.5, '4c9c84'), (1, 'b0e4c8')])[m] * .68; f32(s); lamp and s.glow(x0 + .66 * (x1 - x0), cy, (x1 - x0) * .8, r * 2.2, 'ffe09c', lamp * .5); f32(s); a = s.a
     sand = m & (Y > cy + r * .66 + 3 * np.sin(X / 23)); a[sand] = ramp(clip(1.1 - (Y - cy - r * .6) / (r * .6)), [(0, '7c6448'), (1, 'f0d8a0')])[sand]; f32(s)
     k = r / 100 * 1.1; big(s, B.ship(stage, k, stage > 0, dot), x0 + .64 * (x1 - x0), cy + r * .84, 1); f32(s)
@@ -83,7 +83,7 @@ def until_evening():
 
 def our_ship():
     """Through his glasses, very large: planks, two round windows, and a chimney that somebody liked. At the hatch there is a dot with a hat."""
-    s = Stage(); yy, xx = grid(); s.a[:] = ramp(clip(.4 + .3 * noise(480, 640, 50, 3, 5) - yy / 1400), [(0, '3c241c'), (1, 'a8683c')]); f32(s); X, Y = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; big_ = np.hypot(X - 252, Y - 170); small_ = np.hypot(X - 548, Y - 186)
+    s = Stage(); yy, xx = grid(); s.a[:] = ramp(clip(.4 + .3 * noise(480, 640, 50, 3, 5) - yy / 1400), [(0, '3c241c'), (1, 'a8683c')]); f32(s); X, Y = xx, yy; big_ = np.hypot(X - 252, Y - 170); small_ = np.hypot(X - 548, Y - 186)
     t = Stage(); t.a[:] = ramp(clip(yy / 340), [(0, '7cc4a8'), (.6, 'd4ecc8'), (1, 'f0d8a0')]); f32(t); t.glow(250, 110, 420, 320, 'fff4c0', .34); f32(t); y_ = Y > 292; t.a[y_] = hx('ecd49c'); f32(t); big(t, B.ship(3, 1.12, True, True), 236, 322, 2); f32(t)
     q = big_ < 156; s.a[q] = t.a[q]; u = Stage(); u.a[:] = ramp(clip(yy / 340), [(0, '7cc4a8'), (.6, 'd4ecc8'), (1, 'f0d8a0')]); f32(u); big(u, B.ship(3, .5, True, True), 552, 236, 1); f32(u); q = small_ < 84; s.a[q] = u.a[q]
     for d, R_ in ((big_, 156), (small_, 84)): s.a[np.abs(d - R_ - 7) < 11] = hx('4c300c'); m = np.abs(d - R_ - 7) < 8; s.a[m] = ramp(clip(.75 - (Y - 40) / 330), [(0, '9c6c18'), (.6, 'f0c040'), (1, 'fff4b0')])[m]
@@ -124,7 +124,7 @@ def stool_at_night():
     s = yard_(True, stage=1, lamp=1.3, box=(196, 900, 128, 160), crabk=(('build', 1), (520, 250, 2, False), {})); s.a = s.a * np.array([.9, .92, 1.], np.float32); f32(s); drift_(s, 262, True, 6); s.glow(420, 290, 520, 150, 'ffd890', .30); f32(s); yy, xx = grid()
     for x, y, on in ((214, 332, True), (372, 330, False)):
         d = ((xx - x) / 76) ** 2 + ((yy - y) / 13) ** 2 < 1; s.a[d] = s.a[d] * .6 + hx('4458a0') * .4; f32(s); big(s, stool_(), x, y + 2, 4, tint=DUSK * (1.1, 1., .84)); f32(s)
-        if on: X, Y = xx // 4 * 4 + 2., yy // 4 * 4 + 2.; m = (((X - x) / 58) ** 2 + ((Y - 236) / 21) ** 2 < 1) & (Y < 246 + 3 * np.sin(X / 9)); s.a[m] = ramp(clip((Y - 216) / 36), [(0, 'f4f8ff'), (1, '94a8dc')])[m]; e = (np.abs(((X - x) / 58) ** 2 + ((Y - 236) / 21) ** 2 - 1.06) < .09) & (Y < 240); s.a[e] = hx('2c3870')
+        if on: X, Y = xx + .5, yy + .5; m = (((X - x) / 58) ** 2 + ((Y - 236) / 21) ** 2 < 1) & (Y < 246 + 3 * np.sin(X / 9)); s.a[m] = ramp(clip((Y - 216) / 36), [(0, 'f4f8ff'), (1, '94a8dc')])[m]; e = (np.abs(((X - x) / 58) ** 2 + ((Y - 236) / 21) ** 2 - 1.06) < .09) & (Y < 240); s.a[e] = hx('2c3870')
     f32(s); [step(s, x, y, 1.2, -20, '5468ac') for x, y in ((452, 326), (488, 318), (520, 308), (552, 300))]; return done(flakes_(f32(s), 60, 8))
 
 

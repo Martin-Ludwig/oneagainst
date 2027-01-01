@@ -1,4 +1,5 @@
 """Somebody's Hand and Somebody's Shield: a chain that comes out of the dark at the left edge. Whose it is, Tau knows long before Tau sees who holds it."""
+import raster
 import numpy as np
 from clock import R, drum
 from partner import MATS as HER, links
@@ -50,5 +51,5 @@ def frames():
 
 def framed(p):
     """The same on a canvas that both kinds of picture fit on."""
-    p = dict(p); im, ox, oy = globals()[p.pop('what')](**p); out = np.zeros((FH, FW, 4), np.uint8); y, x = FH - FOY - oy, FOX - ox; h, w = min(im.shape[0], FH - y), min(im.shape[1], FW - x); out[y:y + h, x:x + w] = im[:h, :w]
+    p = dict(p); im, ox, oy = globals()[p.pop('what')](**p); out = raster.empty(FH, FW); raster.paste(out, im, FOX - ox, FH - FOY - oy)
     return out, out, dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))

@@ -1,6 +1,7 @@
 """Captain Bill: a huge pelican with a captain's cap. He picks things up because he likes them, and then he forgets where he is.
 
 full: how full the pouch is, 0 to 1. open: how far the beak stands open. who: 'tau' or 'riva' looks out of it."""
+import raster
 from nest import *
 
 W, H, OX, OY = SIZE = (200, 182, 110, 12)
@@ -36,14 +37,14 @@ def draw(p):
     # somebody looks out of the beak: first the bird, then the head, then the bag before it
     import hero, partner
     im = np.array(out[0]); front = np.asarray(bird(p, True)[0]); F = hero.frames()['idle'][0] | dict(sheathed=True, bare=True, flip=False) if p['who'] == 'tau' else partner.frames()['idle'][0] | dict(tool=False)
-    a = np.asarray((hero.draw_bigbow if p['who'] == 'tau' else partner.draw_sash)(F)[0]); ys, xs = np.nonzero(a[..., 3] > 40); top = ys.min(); a = a[top:top + 52, ::-1]; ox = a.shape[1] - 1 - (hero.OX if p['who'] == 'tau' else partner.OX); m = front[..., 3] > 40; ay, ax = np.nonzero(m); cx = int(ax.min() + (ax.max() - ax.min()) * .50); col = np.nonzero(m[:, cx])[0]; y0 = int(col.min()) - 36 + int(4 * p['full']); x0 = cx - ox
+    a = np.asarray((hero.draw_bigbow if p['who'] == 'tau' else partner.draw_sash)(F)[0]); ys, xs = np.nonzero(a[..., 3] > 40); F = raster.FINE; top = ys.min(); a = a[top:top + 52 * F, ::-1]; ox = a.shape[1] - 1 - (hero.OX if p['who'] == 'tau' else partner.OX) * F; m = front[..., 3] > 40; ay, ax = np.nonzero(m); cx = int(ax.min() + (ax.max() - ax.min()) * .50); col = np.nonzero(m[:, cx])[0]; y0 = int(col.min()) - 36 * F + int(4 * p['full']) * F; x0 = cx - ox
     for y in range(a.shape[0]):
         for x in range(a.shape[1]):
             Y, X = y0 + y, x0 + x
-            if a[y, x, 3] > 40 and 0 <= Y < im.shape[0] and 0 <= X < im.shape[1] and abs(X - cx) < 34:
+            if a[y, x, 3] > 40 and 0 <= Y < im.shape[0] and 0 <= X < im.shape[1] and abs(X - cx) < 34 * F:
                 below = np.nonzero(m[:, X])[0]
                 if len(below) and Y <= below.max() and not m[Y, X]: im[Y, X] = a[y, x]
-                elif not len(below) and Y < y0 + 30: im[Y, X] = a[y, x]
+                elif not len(below) and Y < y0 + 30 * F: im[Y, X] = a[y, x]
     im[m] = front[m]; return (type(out[0]).fromarray(im) if hasattr(out[0], 'save') else im, *out[1:])
 
 

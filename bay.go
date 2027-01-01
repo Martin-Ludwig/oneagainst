@@ -129,7 +129,7 @@ func (d drift) washed(t rl.Texture2D, f frame, x, y, alpha float32) {
 			from, to float32
 			c        rl.Color
 		}{{0, tall, d.light}, {tall - 2, tall, d.dark}} {
-			rl.DrawTexturePro(t, rl.Rectangle{X: f.X + left, Y: f.Y + part.from, Width: wide, Height: part.to - part.from},
+			rl.DrawTexturePro(t, f.piece(left, part.from, wide, part.to-part.from),
 				rl.Rectangle{X: x + (f.Left+left)*pixel, Y: y + (f.Top+part.from)*pixel, Width: wide * pixel, Height: (part.to - part.from) * pixel}, rl.Vector2{}, 0, with(part.c, alpha*0.8))
 		}
 	}

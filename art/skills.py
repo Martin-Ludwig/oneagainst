@@ -1,6 +1,6 @@
 """Builds the skill icon atlas: python3 skills.py <skills.json> <output folder> [set ...]
 
-Writes skills.png (48x48 cells, 12 columns, the 16x16 status icons below), icons.go and sheet.png.
+Writes skills.png (48x48 cells, 12 columns, the 16x16 status icons below), skills_fine.png (the same in 96x96), icons.go and sheet.png.
 With set names, only a contact sheet of these sets is written to check-<set>.png.
 """
 import importlib, json, os, subprocess, sys
@@ -22,7 +22,7 @@ EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magp
          ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1), ('undertow_fold', 1), ('undertow_tuck', 1), ('even_ovation', 1), ('topiary_fan', 1), ('topiary_pour', 1), ('twins_tug', 1), ('twins_sleeve', 1), ('speaker_bell', 1), ('speaker_motion', 1), ('nod_bob', 1), ('nod_agreement', 1),
          ('bolster_swing', 2), ('bolster_night', 1), ('bolster_fluff', 1), ('doorman_aside', 1), ('doorman_insist', 1)]    # of a single foe, not in the design
 EXTRA += acts.all_of('MOVES')
-COLS = 12
+COLS, FINE_COLS = 12, 42                                                        # FINE_COLS is fineRow in icon.go
 
 
 def painters():
@@ -72,6 +72,7 @@ def main():
     top = -(-total // COLS) * 48
     st = d['vocabulary']['statuses']
     from skillstatus import status
+    if sp.F > 1: return fine(P, [(k['id'], i) for _, k in order for i in range(len(k['stages']))], st, f'{out}/skills_fine.png')
     atlas = Image.new('RGBA', (COLS * 48, top + 16), (0, 0, 0, 0))
     cells, groups, n, missing = {}, {}, 0, []
     for s, k in order:
@@ -97,7 +98,27 @@ def main():
     try: subprocess.run(['gofmt', '-w', f'{out}/icons.go'], check=True)
     except FileNotFoundError: print('gofmt not found, icons.go is not formatted')
     owner_sheet(d, groups, st, status, f'{out}/sheet.png')
+    subprocess.run([sys.executable, *sys.argv], env=os.environ | {'FINE': '2'}, check=True)
     print(total, 'pictures,', os.path.getsize(f'{out}/skills.png') // 1024, 'KB, missing:', missing or 'none')
+
+
+def one(job): return paint(painters(), *job) or sp.Icon().done()
+
+
+def fine(P, jobs, st, path):
+    """The same pictures twice as fine, for the buttons of the fight: FINE_COLS in a row, and the statuses below them."""
+    import xbr
+    from concurrent.futures import ProcessPoolExecutor
+    from skillstatus import status
+    c = 48 * sp.F; top = -(-len(jobs) // FINE_COLS) * c; atlas = Image.new('RGBA', (FINE_COLS * c, top + 32), (0, 0, 0, 0))
+    with ProcessPoolExecutor(4) as ex:
+        for n, im in enumerate(ex.map(one, jobs, chunksize=12)): atlas.paste(im, (n % FINE_COLS * c, n // FINE_COLS * c))
+    for i, q in enumerate(st):
+        im = status(q['id'])
+        if im is None: continue
+        a = xbr.double(np.asarray(im) / 255.); a[..., 3] = a[..., 3] > .5; atlas.paste(Image.fromarray((a * 255).round().clip(0, 255).astype(np.uint8)), (i * 32, top))
+    atlas.save(path + '.tmp', 'PNG', optimize=True)
+    os.replace(path + '.tmp', path); print(path, atlas.size, os.path.getsize(path) // 1024, 'KB')
 
 
 def owner_sheet(d, groups, st, status, name):

@@ -1,10 +1,11 @@
 """The stamp that comes down from above in the last fight of the fourth world.
 Writes assets/bigstamp.png. Run from anywhere: python3 art/bigstamp.py"""
 import os
+import numpy as np
 from PIL import Image
 from clock import drum
 from paper import DESK
-from raster import Canvas, slab
+from raster import Canvas, fine, slab
 
 
 def stamp():
@@ -16,4 +17,4 @@ def stamp():
 
 
 if __name__ == '__main__':
-    Image.fromarray(stamp()).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bigstamp.png'), optimize=True)
+    with fine(2): Image.fromarray(np.asarray(stamp())).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bigstamp.png'), optimize=True)

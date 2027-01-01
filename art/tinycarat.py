@@ -1,4 +1,5 @@
 """Uncle Carat as the Baron tells him: tiny, and the ring is much too large for him. trips: he stumbles over it."""
+import raster
 import numpy as np
 from PIL import Image
 import pencil, unclecarat as U
@@ -15,11 +16,8 @@ def ring(p):
 
 
 def raw(p):
-    out = U.draw(p | dict(pos=(0, 0, 0))); im = np.asarray(out[0]); s = Image.fromarray(im).resize((int(U.W * K), int(U.H * K)), Image.BOX); a = np.array(s); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); h = ring(p); r = np.array(h[0]); full = np.zeros((H, W, 4), np.uint8); x0, y0 = OX - int(U.OX * K) + int(p['pos'][0] * .5), H - OY - (a.shape[0] - int(U.OY * K))
-    for y in range(a.shape[0]):
-        for x in range(a.shape[1]):
-            if a[y, x, 3] and 0 <= y + y0 < H and 0 <= x + x0 < W: full[y + y0, x + x0] = a[y, x]
-    yy = np.mgrid[0:H, 0:W][0]; mid = H - OY - 21 + int(14 * p.get('hoop', 0.)); on = (r[..., 3] > 0) & ((yy > mid - 1) | (full[..., 3] == 0)); full[on] = r[on]; return (full, *h[1:])
+    out = U.draw(p | dict(pos=(0, 0, 0))); im = np.asarray(out[0]); s = Image.fromarray(im).resize((int(U.W * K) * raster.FINE, int(U.H * K) * raster.FINE), Image.BOX); a = np.array(s); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); h = ring(p); r = np.array(h[0]); full = raster.empty(H, W); raster.paste(full, a, OX - int(U.OX * K) + int(p['pos'][0] * .5), H - OY - int(U.H * K) + int(U.OY * K))
+    yy = raster.units(H, W)[0]; mid = H - OY - 21 + int(14 * p.get('hoop', 0.)); on = (r[..., 3] > 0) & ((yy > mid - 1) | (full[..., 3] == 0)); full[on] = r[on]; return (full, *h[1:])
 
 
 draw = pencil.drawn(raw, 5)

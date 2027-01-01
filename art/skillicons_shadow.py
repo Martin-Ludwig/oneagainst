@@ -92,7 +92,7 @@ def f(c):
     for dx, dy, rot in ((-4.6, -4.4, -8), (4.6, 4.4, 5)): # the lamp twice, one half of each
         c.a[:] = base; c.fig[:] = False
         with at(24 + dx, 24 + dy, rot, 1.12): lamp()
-        o = nd.binary_dilation(c.fig); parts.append((c.a.copy(), o))
+        o = wider(c.fig); parts.append((c.a.copy(), o))
     u = low(half.astype(float)) >= .5; c.a[:] = base; c.fig[:] = False
     for (a, o), side in zip(parts, (u, ~u)): c.a[o & side] = a[o & side]; c.fig |= o & side
     s = line([(-2, 39.6), (24, 23.6), (50, 7)], [1, 5.4, 1], False)

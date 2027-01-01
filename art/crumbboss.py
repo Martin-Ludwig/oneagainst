@@ -1,6 +1,7 @@
 """Countess Crumb on the hob: she stands on a chair that stands on a chair, a candle in front of her, the crank as a sceptre.
 
 form: '' with the candle, dark_ after she blew it out, tiny_ without the thimble, on the hob itself. She is painted by smalls.py, here are only the chairs and the crank."""
+import raster
 import smalls
 from smallstuff import *
 
@@ -18,7 +19,7 @@ def draw(p):
     # the crank as a sceptre: it stands behind her hand
     a = p['crank']; F = T @ rot('z', -4 + a); o = g(29 + a * .3, p['up'] * .52 + 2, -16) if p['up'] else g(31, 2, -14); v = lambda x, y, z=0.: o + F @ np.array([x, y, z], float); L = 92 if p['up'] else 78
     c.tube([v(0, 4), v(0, L - 10)], [4.2], 'brs'); c.hull(v(0, L), drum(4, 9.4, 24), 'brs', R=F @ rot('x', 80)); c.hull(v(0, L, 4.6), drum(1, 4, 16), 'inkn', R=F @ rot('x', 80)); c.tube([v(0, 6), v(13, 6)], [3.8], 'brs'); c.hull(v(21, 6), drum(8, 5.4, 20, 4.4), 'walnut', R=F @ rot('z', 90))
-    back = f.finish(MATS, g(0, 40), g(20, 40), g(0, 90)); q = {n: p[n] for n in smalls.REST}; top = smalls.draw(q); dy = int(round(p['up'])); X, Y = OX - smalls.OX, (H - OY) - (smalls.H - smalls.OY) - dy; out = []; on = np.asarray(top[0])[max(0, -Y):, :, 3] > 128
+    back = f.finish(MATS, g(0, 40), g(20, 40), g(0, 90)); q = {n: p[n] for n in smalls.REST}; top = smalls.draw(q); dy = int(round(p['up'])); X, Y = OX - smalls.OX, (H - OY) - (smalls.H - smalls.OY) - dy; F = raster.FINE; X *= F; Y *= F; out = []; on = np.asarray(top[0])[max(0, -Y):, :, 3] > 128
     for a, b in zip(back, top):
         if np.ndim(a) == 3: a = np.array(a); d = a[max(0, Y):max(0, Y) + on.shape[0], X:X + on.shape[1]]; d[on] = np.asarray(b)[max(0, -Y):][on]; out.append(a)
         else: out.append({n: [x, y - dy] for n, (x, y) in b.items()})

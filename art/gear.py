@@ -8,7 +8,7 @@ gems the raw ones, under the scrap a Star Crumb. The places are repeated in gear
 import os
 import numpy as np
 from PIL import Image
-import acts, champion
+import acts, champion, raster
 from raster import Canvas, hexc, slab
 from tin import cube
 
@@ -257,4 +257,9 @@ for i, gem in enumerate(list(GEMS)[:-1]):
     grown = GROWN.get(gem, lambda img: img)
     put(grown(cut(gem)), 48 + i * 24, 84)
     put(grown(raw(gem)), 48 + i * 24, 108)
-if __name__ == '__main__': Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear.png'), optimize=True)
+if __name__ == '__main__':
+    Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear.png'), optimize=True)
+    large = np.zeros((84 * 2, 80 * 2 * 5, 4), np.uint8)                              # the pieces twice as fine, for the page on which they are large
+    with raster.fine(2):
+        for i, f in enumerate((weapon, gloves, amulet, armor, shoes)): im = f(); large[:im.shape[0], i * 160:i * 160 + im.shape[1]] = im
+    Image.fromarray(large, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear_fine.png'), optimize=True)

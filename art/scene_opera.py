@@ -6,6 +6,8 @@ who fight, and in one box a few glasses glow.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from depth import HORIZON, write
@@ -111,6 +113,7 @@ def pole(a):
     return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), w / 2, h - 4)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((card, CARDS), (light, LIGHTS), (pole, POLES)) for a in l]; write('opera', [j.result() for j in jobs], 'scene_opera.py')
@@ -124,13 +127,13 @@ def ground():
     pal = np.array([C(c) for c in ('180e2c', '261638', '3a2142', '56304a', '7c4a58', 'a87468', 'd0a07c')]); v0 = clamp(.24 + .15 * t + .10 * (grain - .5) + .08 * (fine - .5) + .16 * (big - .5) + .44 * pool); img = pal[np.clip((v0 * 7).astype(int), 0, 6)]
     seam = ((np.minimum(fb, 1 - fb) * s / d < .55) | (np.minimum(fj, 1 - fj) * 46 / d < .5)) & (d < 9); img[seam] = img[seam] * .5 + C('100820') * .25
     nail = (np.abs(fj - .06) * 46 / d < .6) & (np.abs(np.abs(fb - .5) - .25) * s / d < .6) & (d < 3); img[nail] = C('8c6c6c')
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
     # where the stage ends: a gold rim, and behind it the dark of the house
     rim = (Y > 226) & (Y < 231); img[rim] = C('946044') * .9; img[(Y >= 231) & (Y < 233)] = C('24122c')
     shade = np.interp(Y, [226, 300, 326, 350, 480], [.92, 1, .66, .32, .12])[..., None]; img = clamp(img * (shade + (1 - shade) * C('1c1030') * .5) + (1 - shade) * C('100820') * .5)
     side = np.abs(X - 360) / 360; img *= (1 - .34 * clamp((side - .35) / .6))[..., None]
     img = over(img, np.broadcast_to(C('40244c'), img.shape), np.interp(Y, [226, 262], [.42, 0]))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     save('opera_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 3), quant=4, colours=200)
 

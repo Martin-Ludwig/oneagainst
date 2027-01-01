@@ -13,7 +13,7 @@ SHEET = np.asarray(_I.open(f'{HERE}/../assets/tin.png').convert('RGBA')); _go = 
 def part(name): x, y, w, h = RECT[name]; return SHEET[y:y + h, x:x + w]
 def wi(an='idle', i=0, **kw): return foe(wim, an, i, **kw)
 def col_(an='idle', i=0, **kw): return foe(colonel, an, i, **kw)
-def XY(): yy, xx = grid(); return xx // 2 * 2 + 1, yy // 2 * 2 + 1
+def XY(): yy, xx = grid(); return xx, yy
 
 
 def paste(s, im, x, y, k=1, tint=None, step_=1):

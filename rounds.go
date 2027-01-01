@@ -120,11 +120,12 @@ func (h *hud) round(s *core.Skill, stage int, x, y, size float32, tint rl.Color)
 		return
 	}
 	c, z := cells[min(stage, len(cells)-1)], size/skillCell
-	const strip = 2
+	sheet, c, k := h.skillSheet(c, size)
+	strip := 1 / k
 	for row := float32(0); row < skillCell; row += strip {
 		dy := (row + strip/2) - skillCell/2
-		half := round(float32(math.Sqrt(float64(skillCell*skillCell/4 - dy*dy))))
-		rl.DrawTexturePro(h.skills, rl.Rectangle{X: c.x + skillCell/2 - half, Y: c.y + row, Width: 2 * half, Height: strip},
+		half := round(float32(math.Sqrt(float64(skillCell*skillCell/4-dy*dy)))*k) / k
+		rl.DrawTexturePro(sheet, rl.Rectangle{X: c.x + (skillCell/2-half)*k, Y: c.y + row*k, Width: 2 * half * k, Height: strip * k},
 			rl.Rectangle{X: x - half*z, Y: y + (row-skillCell/2)*z, Width: 2 * half * z, Height: strip * z}, rl.Vector2{}, 0, tint)
 	}
 }
@@ -150,7 +151,7 @@ func (d drift) splashed(t rl.Texture2D, f frame, x, y, alpha float32) {
 			if row == -s.r+float32(i%2) {
 				c = d.light
 			}
-			rl.DrawTexturePro(t, rl.Rectangle{X: f.X + left, Y: f.Y + top, Width: 2 * half, Height: 1},
+			rl.DrawTexturePro(t, f.piece(left, top, 2*half, 1),
 				rl.Rectangle{X: x + (f.Left+left)*pixel, Y: y + (f.Top+top)*pixel, Width: 2 * half * pixel, Height: pixel}, rl.Vector2{}, 0, with(c, alpha))
 		}
 	}

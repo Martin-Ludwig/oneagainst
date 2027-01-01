@@ -1,4 +1,5 @@
 """What the fourth course needs on the way and on the screen: the broad golden part of the ring, a small bowl for the little Hopper, a door with a handle on the inside, and spoons."""
+import raster
 from coursebits import *
 from coursebits import B_, CR, E_, K, L_, P_
 
@@ -6,7 +7,7 @@ from coursebits import B_, CR, E_, K, L_, P_
 def ring(p):
     """The clock with its calm spot, 72x72. The golden part is as broad as a third of the ring, with a bright edge on both sides. cold: pressed far too early."""
     import numpy as np
-    n = 72; Y, X = np.mgrid[0:n * 4, 0:n * 4] / 4. - 35.9; r = np.hypot(X, Y); a = np.degrees(np.arctan2(X, -Y)) % 360; f = np.zeros((n * 4, n * 4, 4), np.uint8); c = lambda h: (*bytes.fromhex(h), 255); w = lambda lo, hi: (a >= lo) & (a <= hi)
+    F = raster.FINE; n = 72 * F; Y, X = np.mgrid[0:n * 4, 0:n * 4] / 4. / F - 35.9; r = np.hypot(X, Y); a = np.degrees(np.arctan2(X, -Y)) % 360; f = np.zeros((n * 4, n * 4, 4), np.uint8); c = lambda h: (*bytes.fromhex(h), 255); w = lambda lo, hi: (a >= lo) & (a <= hi)
     f[(r < 34.6) & (r > 21)] = c(K); f[(r < 32.6) & (r > 23)] = c('7ca4cc' if p['cold'] else '4c5878'); g = w(220, 352); f[(r < 35.6) & (r > 19.6) & w(215, 357)] = c(K); f[(r < 33.8) & (r > 21.6) & g] = c('e8b030'); f[(r < 32.6) & (r > 27) & g] = c('fce078'); f[(r < 33.8) & (r > 21.6) & (w(220, 225) | w(347, 352))] = c('fffbe0')
     for q in range(0, 220, 40): f[(np.abs((a - q + 180) % 360 - 180) < 2) & (r < 32.6) & (r > 29)] = c('b8c8e0')
     if p['cold']: f[(r < 32.6) & (r > 23) & w(0, 214) & (np.abs(((a / 18) % 1) - .5) * 2 > (r - 22) / 11)] = c('ecf8ff')

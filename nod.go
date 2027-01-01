@@ -291,9 +291,8 @@ func (h *hud) twoOfThem(view *scene, e *core.Enemy) {
 		box(barsX-2, y-2, barsW+4, 12, ink)
 		box(barsX, y, barsW, 8, hollow)
 		box(barsX, y, 2*round(barsW/2*min(row.share, 1)), 8, row.c)
-		src := twinHeads[i]
-		src.X, src.Y = src.X+first.X, src.Y+first.Y
-		rl.DrawTexturePro(fig.base, src, rl.Rectangle{X: barsX - 36, Y: y - 9, Width: src.Width, Height: src.Height}, rl.Vector2{}, 0, rl.White)
+		of := twinHeads[i]
+		rl.DrawTexturePro(fig.base, first.piece(of.X, of.Y, of.Width, of.Height), rl.Rectangle{X: barsX - 36, Y: y - 9, Width: of.Width, Height: of.Height}, rl.Vector2{}, 0, rl.White)
 	}
 	if s.Since < 500*time.Millisecond && s.HP == 0 && s.Clock > 0 && s.Whole > 0 { // the sleeve broke
 		q := 1 - float32(s.Since)/float32(500*time.Millisecond)

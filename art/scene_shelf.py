@@ -10,6 +10,7 @@ shelf_top    the Undertow: light from above                  shelf_top_low
 Only the middle layer of the _low places is painted. <place>_pull_ground is the sand with stripes on it."""
 import sys
 import numpy as np
+import raster
 import scene_low as low
 from clock import drum
 from husk import HUSK, husk
@@ -181,6 +182,7 @@ def light(img):
     k = np.round(.6 * np.exp(-(q / 14) ** 2) * 9) / 9 * ~glass * (q < w / 2 - 1) * (yy > 0); out = k + al * (1 - k); a[..., :3] = (C('ffc468') * k[..., None] + col * (al * (1 - k))[..., None]) / np.maximum(out, 1e-6)[..., None]; a[..., 3] = out; return (clamp(a) * 255).astype(np.uint8)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid(place):
     write = low.write; low.write = lambda n, L, script: write(n, [(*t[:4], light(t[4]), *t[5:]) if t[0] == LAMP else t for t in L], script)
     try: low.mid(place); low.mid(place + '_low')

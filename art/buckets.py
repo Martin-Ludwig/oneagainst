@@ -4,7 +4,7 @@ import os
 import numpy as np
 from PIL import Image
 from clock import drum
-from raster import Canvas
+from raster import Canvas, fine
 from tide import SEA
 
 W, H = 20, 20
@@ -17,4 +17,4 @@ def bucket(full):
 
 
 if __name__ == '__main__':
-    Image.fromarray(np.concatenate([bucket(False), bucket(True)], 1)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'buckets.png'), optimize=True)
+    with fine(2): Image.fromarray(np.concatenate([bucket(False), bucket(True)], 1)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'buckets.png'), optimize=True)

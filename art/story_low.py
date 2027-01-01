@@ -8,7 +8,7 @@ from clock import R, disc, drum
 from raster import Canvas, bezier, crag, hexc, rot, slab
 from scene import noise, ramp
 from stage import *
-from story import big, dark, place, riva
+from story import big, dark, place, riva, wide
 from tide import leaf
 
 MATS = scene_low.SEA | townsfolk.MATS | {'hide': (R('2c4c40', '4c7c54', '80a868', 'b4cc88', 'e0e8b0'), .05), 'hide2': (R('1c342c', '2c4c40', '4c7c54', '6c9860', '80a868'), 0), 'plate7': (R('4c3430', '7c5440', 'a87c54', 'd0a870', 'f0d498'), .1), 'plate8': (R('6c4838', '9c7048', 'c89860', 'e8c484', 'fce8b0'), .1), 'moss': (R('1c4034', '2c5c3c', '4c8444', '80ac50', 'b4d068'), .05),
@@ -30,11 +30,11 @@ def tau(pose='rest', i=1, draw=hero.draw_low): p = hero.stills()['sit'] if pose 
 def soften(s, blur): a = np.stack([gf(s.a[..., i], blur) for i in range(3)], -1); s.a = (np.round(a * 26) / 26).astype(np.float32); return s
 
 
-def grid(): yy, xx = np.mgrid[0:480, 0:640].astype(float); return yy // 2 * 2, xx // 2 * 2
+def grid(): yy, xx = np.mgrid[0:480, 0:640].astype(float); return yy, xx
 
 
 def sky(dy=0, rays=.5, name='bath'):
-    s = Stage(); s.a[:] = 0; far = np.asarray(Image.open(f'{ASSETS}/{name}_far.png').convert('RGBA')).astype(np.float32) / 255; far = np.concatenate([far[60:20:-1], far[20:]]); s.paint(np.kron(far, np.ones((2, 2, 1), np.float32)), -40, -70 + dy); s.layer(name + '_rays', -10, 340, add=True, alpha=rays); return s
+    s = Stage(); s.a[:] = 0; far = np.asarray(Image.open(f'{ASSETS}/{name}_far.png').convert('RGBA')).astype(np.float32) / 255; far = np.concatenate([far[60:20:-1], far[20:]]); s.paint(wide(far), -40, -70 + dy); s.layer(name + '_rays', -10, 340, add=True, alpha=rays); return s
 
 
 def grass(s, y0, near=1.):
@@ -354,7 +354,7 @@ def seaside(s, y=290):
 
 def jetty():
     """Two who look at a sea as large as a swimming bath."""
-    s = sky(10); s.a[:] *= np.array([.9, .86, 1.], np.float32); seaside(s, 300); s.glow(130, 170, 420, 300, 'ffc890', .25); big(s, tau('sit', draw=hero.draw_salt), 392, 320, 3, True); big(s, keeper(None, sit=True), 250, 320, 3, True); s.glow(320, 130, 300, 200, 'ffe8b0', .1); dark(s, 356, 398, .14); return s
+    s = sky(10); s.a[:] *= np.array([.9, .86, 1.], np.float32); seaside(s, 300); s.glow(130, 170, 420, 300, 'ffc890', .25); big(s, tau('sit', draw=hero.draw_salt), 392, 341, 3, True); big(s, keeper(None, sit=True), 250, 320, 3, True); s.glow(320, 130, 300, 200, 'ffe8b0', .1); dark(s, 356, 398, .14); return s
 
 
 def lamp():

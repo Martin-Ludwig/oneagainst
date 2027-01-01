@@ -17,7 +17,7 @@ func (h *hud) chart(g *core.Game, c *core.Chart, view *scene) {
 	p, now := &g.Profile, float32(view.now.Seconds())
 	t, painted := h.still("chart")
 	if painted {
-		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: chartSky}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, rl.White)
+		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: chartSky * pixel}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, rl.White)
 	} else {
 		box(0, 0, screenWidth, mapHeight, ink)
 	}

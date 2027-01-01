@@ -29,7 +29,7 @@ func (h *hud) caster(c *core.Caster, view *scene) {
 		if c.From == nil {
 			src.Y = mouldH
 		}
-		rl.DrawTexturePro(h.mould, src, rl.Rectangle{X: left, Y: mouldY, Width: 2 * mouldW, Height: 2 * mouldH}, rl.Vector2{}, 0, rl.White)
+		drawCell(h.mould, src, rl.Rectangle{X: left, Y: mouldY, Width: 2 * mouldW, Height: 2 * mouldH}, rl.Vector2{}, 0, rl.White)
 	}
 	for i, s := range [...]*core.Skill{c.From, c.Into} {
 		x, name, color := left+hollowX, c.Buttons[i].Label, locked

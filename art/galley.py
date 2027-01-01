@@ -6,7 +6,7 @@ part of the story was told (galley.go), in every still that shows the room."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))
-import acts
+import acts, build, raster
 from clock import drum
 from raster import Canvas, hexc, rot
 from scene import noise, ramp
@@ -31,7 +31,7 @@ DIM = np.array([.80, .76, .86], np.float32)                                     
 def put(s, c, x, y): img, ox, oy = done(c); s.sprite(img, ox, oy, x, y, TAP, tint=DIM)
 
 
-def disc(s, xx, yy, x, y, r, col): s.a[np.hypot(xx + 2 - x, yy + 2 - y) < r] = hx(col)
+def disc(s, xx, yy, x, y, r, col): s.a[np.hypot(xx + .5 - x, yy + .5 - y) < r] = hx(col)
 
 
 def pipe(s, x0, y0, x1, y1, col='7c7890'):
@@ -64,11 +64,11 @@ def wall(s, xx, yy):
 
 
 def window(s, xx, yy, back):
-    x, y = WINDOW; back = np.kron(back[0:480:2, 0:640:2], np.ones((2, 2, 1))); back = np.roll(back, (x - 320, y - 158), (1, 0))
+    x, y = WINDOW; back = np.roll(back, (x - 320, y - 158), (1, 0))
     disc(s, xx, yy, x + 4, y + 6, GLASS + 22, '2c2844')
     for r, col in ((GLASS + 20, '5c5470'), (GLASS + 16, 'a89cac'), (GLASS + 8, '7c7490'), (GLASS + 4, '342c4c')): disc(s, xx, yy, x, y, r, col)
     for a in np.radians(np.arange(8) * 45 + 22): u, v = int(x + (GLASS + 12) * np.cos(a)) // 4 * 4, int(y + (GLASS + 12) * np.sin(a)) // 4 * 4; s.a[v:v + 4, u:u + 4] = hx('e8d8c8')
-    m = np.hypot(xx + 2 - x, yy + 2 - y) < GLASS; s.a[m] = back[m]; s.a[m & (np.abs(xx + yy - x - y + 58) < 10)] *= 1.2
+    m = np.hypot(xx + .5 - x, yy + .5 - y) < GLASS; s.a[m] = back[m]; s.a[m & (np.abs(xx + yy - x - y + 58) < 10)] *= 1.2
 
 
 def stove(s, xx, yy, lit):
@@ -80,7 +80,7 @@ def stove(s, xx, yy, lit):
     s.a[y + 8:y + 104, x - 52:x + 52] = hx('3c3c54'); s.a[y + 8:y + 104, x - 52:x - 48] = hx('6c6c88'); s.a[y + 8:y + 104, x + 48:x + 52] = hx('24243a'); s.a[y + 100:y + 112, x - 48:x - 36] = hx('24243a'); s.a[y + 100:y + 112, x + 36:x + 48] = hx('24243a')
     s.a[y + 8:y + 12, x - 52:x + 52] *= .6; s.a[y + 16:y + 20, x - 44:x + 44] = hx('d07468')
     for u, col in ((x + 28, 'e8bc50'), (x + 40, 'e8bc50')): s.a[y + 24:y + 28, u:u + 4] = hx(col)
-    door = (np.abs(xx + 2 - x + 8) < 26) & (yy >= y + 26) & (yy < y + 72); s.a[door] = hx('b07c44'); hole = (np.abs(xx + 2 - x + 8) < 22) & (yy >= y + 32) & (yy < y + 68)
+    door = (np.abs(xx + .5 - x + 8) < 26) & (yy >= y + 26) & (yy < y + 72); s.a[door] = hx('b07c44'); hole = (np.abs(xx + .5 - x + 8) < 22) & (yy >= y + 32) & (yy < y + 68)
     s.a[hole] = (ramp((yy - y - 32) / 36, [(0, 'a83c28'), (.5, 'f08838'), (1, 'ffe080')]) if lit else ramp((yy - y - 32) / 36, [(0, '140e1c'), (1, '3c2028')]))[hole]
     for u in (x - 20, x - 8, x + 4): s.a[y + 32:y + 68, u:u + 4] = hx('2c2438')
     s.a[y:y + 8, x - 60:x + 60] = hx('dcd4dc'); s.a[y:y + 4, x - 60:x + 60] = hx('fffaf4'); s.a[y + 4:y + 8, x - 60:x + 60] = hx('a49cb4')
@@ -130,8 +130,10 @@ def curtains(s):
     x, y = WINDOW
     for k in (-1, 1):
         for j in range(5):
-            u = x + k * (52 + j * 8) - (4 if k < 0 else 4); low = 232 + 4 * (j % 2)
-            for v in range(76, low, 4): pull = int(max(0, 1 - abs(v - 176) / 60) * (4 - j) * 5) // 4 * 4; w = u + k * pull; s.a[v:v + 4, w:w + 8] = hx('a0546a') * (.72 + .3 * (j % 2)) if v < low - 8 else hx('34a49c')
+            u = x + k * (52 + j * 8) - 4
+            for i in range(8):                                                           # one fold, round at the hem
+                low = 232 + 4 * (j % 2) + int(3 * np.sin((i + .5) / 8 * np.pi))
+                for v in range(76, low): w = u + i + k * int(max(0, 1 - abs(v - 176) / 60) ** 1.4 * (4 - j) * 5); s.a[v, w] = hx('a0546a') * (.72 + .3 * (j % 2)) * (1.1 if i < 2 else 1) if v < low - 8 else hx('34a49c')
         w = x + k * 78 - 14; s.a[172:180, w:w + 28] = hx('e8bc50')
     s.a[68:76, x - 96:x + 96] = hx('c89868'); s.a[72:76, x - 96:x + 96] = hx('74484c')
     for u in (x - 104, x + 96): s.a[64:80, u:u + 8] = hx('e8bc50')
@@ -145,7 +147,7 @@ def pipes(s, bands=((40, 'b07c44'), (204, 'a86464'), (300, '94808c'), (520, 'b07
 def kitchen(back=None, lamp=.28, hers=True, lit=True):
     """The room with back in the window, or the evening. hers: Riva lives on board. lit: the fire is burning."""
     if back is None: from story_dusk import sky; back = sky(.8, 0).a
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 4 * 4, xx // 4 * 4; wall(s, xx, yy); window(s, xx, yy, back)
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); wall(s, xx, yy); window(s, xx, yy, back)
     pipes(s)
     stove(s, xx, yy, lit); cups(s); pans(s); herbs(s); hooks(s, hers)
     if hers: curtains(s)
@@ -206,10 +208,11 @@ CELL = 24
 
 def things():
     """One row, a cell for each. They hang from the middle of the top of their cell."""
-    out = np.zeros((CELL, CELL * len(THINGS), 4), np.uint8)
+    F = TAP; C = CELL * F; out = np.zeros((C, C * len(THINGS), 4), np.uint8)
     for i, f in enumerate(THINGS):
-        img = f(); img = done(img)[0] if isinstance(img, Canvas) else img; ys, xs = np.nonzero(img[..., 3]); img = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
-        img[..., :3] = (img[..., :3] * DIM).astype(np.uint8); h, w = img.shape[:2]; x = i * CELL + (CELL - w) // 2; out[:h, x:x + w] = img
+        with raster.fine(F): img = f(); img = build.sharp(done(img)[0] if isinstance(img, Canvas) else img, F)
+        ys, xs = np.nonzero(img[..., 3]); img = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        img[..., :3] = (img[..., :3] * DIM).astype(np.uint8); h, w = img.shape[:2]; x = i * C + (C - w) // 2; out[:h, x:x + w] = img[:C]
     Image.fromarray(out).save(f'{ASSETS}/galley.png', optimize=True); return out
 
 
@@ -217,5 +220,5 @@ if __name__ == '__main__':
     out = things()
     if len(sys.argv) > 1:                                                                # galley.py picture.png [alone]
         s = kitchen(hers='alone' not in sys.argv)
-        for i, at in enumerate((PEG, PIN, NOTE, MEDAL)): s.sprite(out[:, i * CELL:(i + 1) * CELL], CELL // 2, 0, *at, TAP)
+        for i, at in enumerate((PEG, PIN, NOTE, MEDAL)): s.sprite(raster.painted(out[:, i * CELL * TAP:(i + 1) * CELL * TAP].copy(), TAP), CELL // 2, 0, *at, TAP)
         s.save(sys.argv[1], 2)

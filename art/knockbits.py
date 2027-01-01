@@ -1,4 +1,5 @@
 """What one meets in the corridor at night: the little Hopper in a slipper, a drawing on the wall, a sign for the windows, the jar with one night in it."""
+import raster
 import numpy as np
 from lampbits import art
 from boardbits import hopper_at
@@ -6,7 +7,7 @@ from boardbits import hopper_at
 
 def slipperride(p):
     """He rides in a slipper as if it were a boat. Nobody sees his feet."""
-    W, H = 150, 140; a = hopper_at(W, H, 66, 118, p['i'], 86); a[80:, 90:] = 0; y = p['up']; P = lambda *q: [v + (y if i % 2 else 0) for i, v in enumerate(q)]
+    W, H = 150, 140; a = hopper_at(W, H, 66, 118, p['i'], 86); a[80 * raster.FINE:, 90 * raster.FINE:] = 0; y = p['up']; P = lambda *q: [v + (y if i % 2 else 0) for i, v in enumerate(q)]
     b = art(W, H, [('polygon', P(16, 104, 24, 88, 44, 80, 66, 84, 74, 92, 120, 92, 128, 84, 134, 92, 132, 116, 122, 124, 24, 124, 14, 118), '1c2434'), ('polygon', P(19, 105, 26, 91, 44, 83, 64, 87, 72, 95, 121, 95, 128, 89, 131, 94, 129, 112, 19, 112), '5c84b4'), ('polygon', P(26, 91, 44, 83, 64, 87, 58, 92, 42, 89, 28, 96), 'a4c8e4'), ('polygon', P(17, 113, 130, 113, 121, 121, 25, 121), 'e8d4b0'), ('ellipse', P(32, 92, 48, 106), 'fff4d8'), ('rectangle', P(72, 95, 122, 98), 'a4c8e4')]); m = b[..., 3] > 0; a[m] = b[m]; return a, None, None
 
 

@@ -11,6 +11,7 @@ REST = BASE | dict(handN=(-7, 21, 25), handF=(17, 20, -15), aimN=99., lean=2, fu
 
 def draw(p):
     f = Figure(p, SIZE, 1.36); c, at = f.c, f.at; t = p['phase'] * 6.283; u = p['full']; sl = 1.6 * p['sway'] + .8 * np.sin(t); r = np.random.default_rng(3)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     for s in (-1, 1): f.leg(s, (0, 9, 6.6 * s), 4.5, 4.5, [2, 1.8], 'timber', 'timber', (4.6, 2.2, 3.2))
     far, _, _ = f.arm(-1, (4, 24, -14), 9, 9, [1.9, 1.7], 'timber'); c.blob(far, 2.9, 'timber')
     c.hull(at((0, 21, 0)), drum(14, 14, 20, 15), 'tin', R=f.T); [c.hull(at((0, y, 0)), drum(.9, q, 20), 'tin', R=f.T) for y, q in ((8.4, 14.8), (30, 15.5))]; c.hull(at((0, 35, 0)), drum(1.2, 16, 20), 'tin', R=f.T); c.hull(at((0, 36, 0)), drum(.5, 14, 20), 'almost', R=f.T)

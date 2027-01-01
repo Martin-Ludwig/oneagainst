@@ -23,6 +23,7 @@ def pose(**kw): return make(BASE, **kw)
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=32, pitch=8, mirror=True); q = p['squash']
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     o = np.array(p['pos'], float) + (0, 8, 0); B = rot('z', -p['lean']); T = B @ rot('y', p['twist']); at = lambda v: o + T @ (np.array(v, float) * (1, q, 1))
     for foot, s in ((p['footF'], -1), (p['footN'], 1)):
         foot = np.array(foot, float); c.tube([at((0, 3, 7 * s)), foot + (0, 3, 0)], [4.4, 3.6], 'boot'); c.blob(foot + (3, 2.8, 0), (7, 3.2, 4.6), 'boot')

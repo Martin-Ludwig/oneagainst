@@ -7,6 +7,7 @@ hats     lanes full of hat shops, narrow and crooked, where a laugh looks for ha
 The other roads: serious_drift is a serious crowd in front of whoever fights, hats_drift are hats on lines above them. hats_cloud is what giggles in the sky."""
 import os, sys
 import numpy as np
+import xbr
 from PIL import Image
 import scene_low as low
 from clock import drum
@@ -292,7 +293,7 @@ def crowd():
     for i, x in enumerate((-172, -146, -121, -98, 96, 119, 145, 171)):
         k = 1 if x > 0 else -1; s = 2.5 + .3 * (i * 7 % 3); T = rot('y', 180 + 32 * k); o = np.array([x, -10 - 9 * ((i * 5) % 3) + (0 if abs(x) > 130 else -9), 0.]); coat = ('suit', 'plume', 'slate', 'bake')[i % 4]; c.hull(o + (0, 0, 0), drum(34, 15, 16, 9.4), coat); c.blob(o + (0, 32, 0), (11.4, 6, 8), coat, new=False); c.blob(o + (0, 45, 0), (8, 8.6, 8), 'face'); c.blob(o + (0, 47, 2), (8.6, 7, 7.4), ('bake', 'steam', 'black', 'butter')[i % 4]); hat(c, o + (0, 50.4, 0), (1, 0, 2, 1, 3, 0, 1, 5)[i], HATS[(i * 3) % 7], 2.5, R=T, band='cream')
         if i in (1, 6): paper(c, o + (13 * k, 24, 9), rot('y', 20 * k), 2.4)
-    img = c.finish(low.SEA, front=1)[0].astype(float) / 255; img = np.kron(img, np.ones((2, 2, 1))); y = np.linspace(0, 1, img.shape[0])[:, None]; img[..., :3] *= (.80 - .22 * y)[..., None] * (C('d8d0f0') / 1.); a = img[..., 3]; save('serious_drift', clamp(img[..., :3]), a, scale=2, quant=5, colours=64)
+    img = c.finish(low.SEA, front=1)[0].astype(float) / 255; img = xbr.double(img); y = np.linspace(0, 1, img.shape[0])[:, None]; img[..., :3] *= (.80 - .22 * y)[..., None] * (C('d8d0f0') / 1.); a = img[..., 3]; save('serious_drift', clamp(img[..., :3]), a, scale=2, quant=5, colours=64)
 
 
 def lines():

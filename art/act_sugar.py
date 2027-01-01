@@ -30,9 +30,9 @@ W, H, OX, OY = 128, 130, 64, 12
 def draw_baker(pose):
     import baker
     (im, x, y), twin = baker.baker(pose, table=True), baker.baker(pose, table=True, twin=True)[0]
-    out = [np.zeros((H, W, 4), np.uint8) for _ in range(2)]
-    ys, xs = np.nonzero(im[..., 3]); left, top = round(OX - x), round(H - OY - y)
-    for to, a in zip(out, (im, twin)): to[ys + top, xs + left] = a[ys, xs]
+    import raster
+    out = [raster.empty(H, W) for _ in range(2)]
+    for to, a in zip(out, (im, twin)): raster.paste(to, np.dstack([a[..., :3], im[..., 3]]), round(OX - x), round(H - OY - y))
     return *out, dict(hilt=[-18., -34.], tip=[-30., -34.], off=[8., -34.])                    # his hands over the table
 
 

@@ -33,7 +33,7 @@ def boot(s, x, y, k, c, d=1, trim=None):
 
 def turned(fig, deg, keep=1.):
     """A figure that leans so far that its head is where the table is."""
-    im, ox, oy = fig; ys, xs = np.nonzero(im[..., 3]); im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; im = im[:int(im.shape[0] * keep)]; r = np.array(Image.fromarray(im).rotate(deg, Image.NEAREST, expand=True)); return r, r.shape[1] // 2, r.shape[0]
+    im, ox, oy = fig; F = getattr(im, 'F', 1); ys, xs = np.nonzero(im[..., 3]); im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; im = im[:int(im.shape[0] * keep)]; r = np.array(Image.fromarray(im).rotate(deg, Image.NEAREST, expand=True)); import raster; return raster.painted(r, F), r.shape[1] // (2 * F), r.shape[0] // F
 
 
 def shoes_those_are_mine():

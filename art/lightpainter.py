@@ -2,6 +2,7 @@
 
 wet, 0 to 1: how much of the paint on it still shines. It dries from the top down, so the edge of the shine is a clock.
 stroke, 0 to 1: it paints itself, from the head to the feet."""
+import raster
 from bay import BAY
 from snow import *
 
@@ -41,12 +42,12 @@ def body(p, mats):
 def draw(p):
     dry = body(p, MATS)
     if p['wet'] <= 0 and p['stroke'] < 0: return dry
-    wet = body(p, COATED); im = dry[0].copy(); ys, xs = np.nonzero(im[..., 3]); top, low = H - OY - 112, H - OY - 26; x = np.arange(W)
-    line_ = (low - (low - top) * p['wet'] if p['stroke'] < 0 else top + (low - top) * p['stroke']) + 2.4 * np.sin(x / 3.3) + 1.6 * np.sin(x / 1.7 + 1); Y = np.arange(H)[:, None]; m = (Y > line_) if p['stroke'] < 0 else (Y < line_); im[m] = wet[0][m]
+    wet = body(p, COATED); im = dry[0].copy(); ys, xs = np.nonzero(im[..., 3]); top, low = H - OY - 112, H - OY - 26; F = raster.FINE; x = np.arange(W * F) / F
+    line_ = (low - (low - top) * p['wet'] if p['stroke'] < 0 else top + (low - top) * p['stroke']) + 2.4 * np.sin(x / 3.3) + 1.6 * np.sin(x / 1.7 + 1); Y = np.arange(H * F)[:, None] / F; m = (Y > line_) if p['stroke'] < 0 else (Y < line_); im[m] = wet[0][m]
     if p['stroke'] < 0:                                                                                 # the shine: glints in the coat, and drops under it
         r = np.random.default_rng(int(p['phase'] * 6)); same = (wet[0] != dry[0]).any(-1) & m; e = same & ~np.roll(same, 1, 0); im[e] = (*hexc('f4ffe8'), 255); py, px = np.nonzero(same)
-        for i in r.integers(0, max(len(py), 1), int(16 * p['wet'])) if len(py) else (): im[max(py[i] - 1, 0):py[i] + 1, px[i]] = (*hexc('ffffff'), 255)
-        for i in range(int(7 * p['wet'])): q = np.sort(px)[int(len(px) * (i + .5) / 7)] if len(px) else 0; b = (py[px == q].max() + 3 + int((p['phase'] * 6 + i * 2) % 6) * 2) if len(px) else 0; b < H - 3 and im.__setitem__((slice(b, b + 3), slice(q, q + 2)), (*hexc('a08c9c'), 255))
+        for i in r.integers(0, max(len(py), 1), int(16 * p['wet'])) if len(py) else (): im[max(py[i] - F, 0):py[i] + F, px[i]:px[i] + F] = (*hexc('ffffff'), 255)
+        for i in range(int(7 * p['wet'])): q = np.sort(px)[int(len(px) * (i + .5) / 7)] if len(px) else 0; b = (py[px == q].max() + 3 * F + int((p['phase'] * 6 + i * 2) % 6) * 2 * F) if len(px) else 0; b < (H - 3) * F and im.__setitem__((slice(b, b + 3 * F), slice(q, q + 2 * F)), (*hexc('a08c9c'), 255))
     return im, wet[1] if p['wet'] > .5 else dry[1], dry[2]
 
 

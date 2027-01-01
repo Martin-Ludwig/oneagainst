@@ -140,7 +140,7 @@ def slide():
     f32(s); T = [(148, 252, 14), (520, 246, -20), (588, 350, 24), (90, 380, -16)]
     for i, (x, y, a) in enumerate(T): big(s, made(40, 40, lambda c: parcel(c, wrap=('kraft', 'mint', 'cream', 'kraft2')[i], T=rot('z', a), leaf_=False), 20 * (-1) ** i, 14, 12), x, y, 2 if i < 2 else 3)
     sled = lambda c: c.hull((0, 2, 0), slab(38, 2, 11, 1), 'cream', R=rot('z', -7))
-    big(s, made(100, 34, sled, 14, 14, 12), 296, 388, 4); big(s, riva('sit', 0, lean=-10, handR=(12, 42, 8), handL=(6, 44, -8)), 232, 372, 4); big(s, tau('sit', lean=8, nod=-8, handR=(20, 22, 9)), 344, 386, 4); big(s, of(paperplane, 'idle', 2), 510, 214, 2)
+    big(s, made(100, 34, sled, 14, 14, 12), 296, 388, 4); big(s, riva('sit', 0, lean=-10, pelvis=(-3, 6.5, 0), footR=(13, 2.5, 5), footL=(12, 2.5, -5), handR=(12, 42, 8), handL=(6, 44, -8)), 232, 372, 4); big(s, tau('sit', lean=8, pelvis=(-3, 6.5, 0), footR=(13, 2.5, 5), footL=(12, 2.5, -5), nod=-8, handR=(20, 22, 9)), 344, 386, 4); big(s, of(paperplane, 'idle', 2), 510, 214, 2)
     r = np.random.default_rng(4)
     for i in range(16): x, y = r.uniform(20, 620), r.uniform(60, 330); w = int(4 + y / 40); rect(s, x - w, y - w * .6, x + w, y + w * .6, 'f4ecdc'); rect(s, x - w * .5, y - 2, x + w * .5, y, 'b09c9c')
     f32(s); s.vignette(); return s
@@ -226,7 +226,7 @@ def note_(s, x0, y0, x1, y1, lines, size, gap, first, ink='6c4c3c'):
     for q in (1, 2): y = y0 + (y1 - y0) * q / 3; g = m & (np.abs(yy - y) < 1.5); s.a[g] *= .86; g = m & (np.abs(yy - y - 3) < 1.5); s.a[g] = np.clip(s.a[g] * 1.05, 0, 1)
     g = m & (np.abs(xx - (x0 + x1) / 2) < 1.5); s.a[g] *= .90; r = np.random.default_rng(5)
     for _ in range(5): X, Y, R = r.uniform(x0, x1), r.uniform(y0, y1), r.uniform(6, 14); g = m & (np.hypot(xx - X, yy - Y) < R); s.a[g] *= np.array([.985, .96, .92])
-    for i in range(len(lines) + 1): y = first + gap * i + 4; g = m & (yy == y // 2 * 2) & (xx > x0 + 24) & (xx < x1 - 24) & (xx % 6 < 4); s.a[g] = s.a[g] * .82                                    # lines drawn with a pencil and a ruler
+    for i in range(len(lines) + 1): y = first + gap * i + 4; g = m & (yy // 2 == y // 2) & (xx > x0 + 24) & (xx < x1 - 24) & (xx % 6 < 4); s.a[g] = s.a[g] * .82                                    # lines drawn with a pencil and a ruler
     f32(s)
     for i, t in enumerate(lines):
         a, px, base = hand(t, size); a = np.clip((a - .30) * 2.6, 0, 1); a = np.kron(np.round(a * 3) / 3, np.ones((2, 2), np.float32)); X, Y = (x0 + 34) // 2 * 2 - 2 * px, (first + gap * i) // 2 * 2 - 2 * base; h, w = a.shape; w = min(w, 640 - X); s.a[Y:Y + h, X:X + w] = s.a[Y:Y + h, X:X + w] * (1 - a[:, :w, None]) + hx(ink) * a[:, :w, None]

@@ -10,6 +10,7 @@ REST = BASE | dict(handN=(24, 66, 20), handF=(27, 74, -18), aimN=80., lean=0)
 
 def draw(p):
     f = Figure(p, SIZE, 1.); c, at = f.c, f.at; o = f.o; rock = rot('z', -p['lean'] * .45); q = lambda v: o * (1, 0, 1) + rock @ np.array(v, float) * (1, .5 + .5 * f.q, 1)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     # the bow of the ship, which stands in the ice like a wide skirt
     for i in range(9):
         t = i / 8; y = 3 + 30 * t; L, B = 27 + 11 * t, 15 + 7 * t

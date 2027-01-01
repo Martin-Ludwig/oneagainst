@@ -15,6 +15,13 @@ takeoff          Tau looks where they fly
 table_cloakroom  the two look at what hangs on the hangers
 table_no_end     the two look into the long hall
 hats_the_list    Tau and Riva read the list on the wall
+spoon_that_was_us  the two sit on the edge of the jetty
+sewing           Riva sits on the red cloth
+crate            Tau sits on the crate
+alone_salt_in_the_middle  both sit behind the table
+bottle_until_evening  Tau sits on a stool
+post_slide       both sit on the sledge
+escapes          both crouch
 
 # figures from before this check, looked at in the game: a weapon passes an eye for a moment, or the eye lies deep
 doorbox          both eyes are free, only their edge lies behind the lid and the letters
@@ -94,3 +101,16 @@ course_where_they_all_wait   Riva looks at the three glass bells beside her
 pinch_without_getting_up     He looks at the water in front of his feet
 pinch_the_white_tower        Both look at the tower
 thebiglump               In the big move his eyes are screwed shut, nothing lies in front of them
+bellows                  two lamps are its eyes, the outer one sits on the rim
+bellows_big              two lamps are its eyes, the outer one sits on the rim
+magpie                   an eye at the edge of a bird's head, there is a beak in front of it
+snowhare                 the far eye sits where the snout begins
+oldstag                  the far eye sits at the edge of the long snout
+lifeguard                the far eye sits under the brim
+tunerbat                 hangs upside down, the ear begins beside the eye
+postsnail                eyes on stalks
+sprig                    its whip sways past its cheek once
+surveyor_short           looks around its folding rule
+gnome                    the pick passes by once
+weathercock              the beak hides a corner of the far eye when it turns
+whisk                    its face is behind the wires

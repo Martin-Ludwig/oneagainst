@@ -29,7 +29,7 @@ def dawn(second=True):
 
 def patch(s, x, y, w, h):
     """Four small holes and a bare place in the snow: here something stood for a very long time."""
-    yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; m = np.maximum(np.abs(X - x - (Y - y) * .3) / w, np.abs(Y - y) / h) < 1; s.a[m] = ramp(clip(.4 + (Y - y) / h * .3), [(0, '30407c'), (1, '6478b8')])[m]; [s.a.__setitem__(np.hypot((X - x - a * w * .74 - b * h * .22) / 7, (Y - y - b * h * .6) / 3.4) < 1, hx('182450')) for a in (-1, 1) for b in (-1, 1)]; return f32(s)
+    yy, xx = grid(); X, Y = xx, yy; m = np.maximum(np.abs(X - x - (Y - y) * .3) / w, np.abs(Y - y) / h) < 1; s.a[m] = ramp(clip(.4 + (Y - y) / h * .3), [(0, '30407c'), (1, '6478b8')])[m]; [s.a.__setitem__(np.hypot((X - x - a * w * .74 - b * h * .22) / 7, (Y - y - b * h * .6) / 3.4) < 1, hx('182450')) for a in (-1, 1) for b in (-1, 1)]; return f32(s)
 
 
 def lamps_harbour():
@@ -77,7 +77,7 @@ def he_laughs():
 
 def shed(s, x0=330, dark=1.):
     """The back wall of the shed: boards, snow on the roof, a window through which light falls."""
-    yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; n = noise(480, 640, 30, 3, 5) - .5; m = (X > x0) & (Y > 86) & (Y < 334); c = np.floor((X - x0) / 34); s.a[m] = (ramp(clip(.5 + .22 * np.sin(c * 7) + .3 * n), [(0, '2c2448'), (1, '6c5474')]) * dark)[m]; s.a[m & ((X - x0) % 34 < 3)] *= .6; s.a[(X > x0 - 6) & (X < x0 + 8) & (Y > 86) & (Y < 334)] = hx('241c3c') * dark
+    yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 30, 3, 5) - .5; m = (X > x0) & (Y > 86) & (Y < 334); c = np.floor((X - x0) / 34); s.a[m] = (ramp(clip(.5 + .22 * np.sin(c * 7) + .3 * n), [(0, '2c2448'), (1, '6c5474')]) * dark)[m]; s.a[m & ((X - x0) % 34 < 3)] *= .6; s.a[(X > x0 - 6) & (X < x0 + 8) & (Y > 86) & (Y < 334)] = hx('241c3c') * dark
     top = 96 - 10 * np.sin((X - x0) / 90) - 8 * n; m = (X > x0 - 34) & (Y > top - 40) & (Y < top); s.a[m] = ramp(clip(1 - (Y - top + 40) / 46), [(0, '7484bc'), (1, 'd8e4fc')])[m] * dark; [s.a.__setitem__((np.abs(X - x) < 4 * (1 - (Y - top) / l)) & (Y >= top - 2) & (Y < top + l), hx('b8d4f4') * dark) for x, l in ((x0 - 18, 26), (x0 + 30, 18), (x0 + 150, 24), (x0 + 224, 16))]; return f32(s)
 
 
@@ -93,7 +93,7 @@ def morning():
 
 def third_cup():
     """Beside the two cups there is a third one."""
-    s = dawn(); s.a = blurred(s.a); f32(s); s.glow(330, 180, 500, 320, 'ffe4b8', .25); f32(s); yy, xx = grid(); X, Y = xx // 4 * 4 + 2., yy // 4 * 4 + 2.; d = np.hypot((X - 320) / 290, (Y - 270) / 66); n = noise(480, 640, 40, 3, 7) - .5; m = (np.hypot((X - 320) / 290, (Y - 288) / 66) < 1); s.a[m] = hx('5c3428'); m = d < 1; s.a[m] = ramp(clip(.62 + .5 * n + .10 * np.sin(Y / 5 + 5 * n) - .2 * (Y - 270) / 66), [(0, '6c3c2c'), (.5, 'b07850'), (1, 'f0c890')])[m]; f32(s)
+    s = dawn(); s.a = blurred(s.a); f32(s); s.glow(330, 180, 500, 320, 'ffe4b8', .25); f32(s); yy, xx = grid(); X, Y = xx + .5, yy + .5; d = np.hypot((X - 320) / 290, (Y - 270) / 66); n = noise(480, 640, 40, 3, 7) - .5; m = (np.hypot((X - 320) / 290, (Y - 288) / 66) < 1); s.a[m] = hx('5c3428'); m = d < 1; s.a[m] = ramp(clip(.62 + .5 * n + .10 * np.sin(Y / 5 + 5 * n) - .2 * (Y - 270) / 66), [(0, '6c3c2c'), (.5, 'b07850'), (1, 'f0c890')])[m]; f32(s)
     cu = lambda m_, tea=True: made(34, 26, lambda c: oldtusk.cup_(c, lambda x, y, z=0.: np.array([x, y, z], float), np.eye(3), -1, 1, 0, 1.5, m_, tea), 0, 26, 6)
     [big(s, cu(m_, t), x, y, 5, tint=MORN) for m_, t, x, y in (('creamw', True, 196, 268), ('knit', True, 330, 262), ('mustard', True, 462, 294))]; f32(s); [pen_steam(s, 196 + d, 186) for d in (-10, 12)]; return done(f32(s))
 
@@ -106,7 +106,7 @@ def blurred(a, r=6):
 
 def all_night():
     """Behind the shed the snow is trodden flat by two feet as large as doormats. Somebody has stood there all night."""
-    s = dawn(); shed(s, 372, 1.1); big(s, riva('rest', 1), 66, 334, 3, tint=MORN); big(s, tau('rest', 1, nod=6), 162, 336, 3, tint=MORN); f32(s); yy, xx = grid(); X, Y = xx // 2 * 2, yy // 2 * 2; n = noise(480, 640, 12, 2, 3) - .5
+    s = dawn(); shed(s, 372, 1.1); big(s, riva('rest', 1), 66, 334, 3, tint=MORN); big(s, tau('rest', 1, nod=6), 162, 336, 3, tint=MORN); f32(s); yy, xx = grid(); X, Y = xx, yy; n = noise(480, 640, 12, 2, 3) - .5
     m = np.hypot((X - 402) / (136 + 26 * n), (Y - 314) / (25 + 8 * n)) < 1; s.a[m] = hx('8ca0d4') + .2 * n[m][:, None]
     for x in (352, 446):
         m = np.hypot((X - x) / 34, (Y - 316) / 13) < 1; s.a[m] = hx('4c60a4'); m = np.hypot((X - x) / 30, (Y - 318) / 10) < 1; s.a[m] = hx('6880bc'); [s.a.__setitem__(np.hypot((X - x - d) / 7.4, (Y - 299 - abs(d) * .12) / 4.4) < 1, hx('4c60a4')) for d in (-24, -8, 8, 24)]

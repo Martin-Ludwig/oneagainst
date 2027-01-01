@@ -18,7 +18,7 @@ def draw(p):
     c.tube([h((0, 8, 0)), h((-1, 14, 0))], [2, 1.5], 'fresh')
     for s in (-1, 1):                                        # its first two leaves are its pride
         d = 4 * p['sway']; a, m, b = h((-1, 13, 0)), h((-1 - d * .5, 21, 9 * s)), h((-3 - d, 17 - 3 * abs(p['sway']), 19 * s)); c.tube(bezier([a, m, b], 9), [1.4, 5, 5.4, .8], 'leaf', step=.8)
-    hand, _, _ = f.arm(1, (1, 18, 8), 9, 9, [2, 1.5], 'fresh'); D = rot('z', p['aimN']); g = lambda v: hand + D @ np.array(v, float)
+    hand, _, _ = f.arm(1, (1, 18, 8), 9, 9, [2, 1.5], 'fresh'); D = rot('x', 24) @ rot('z', p['aimN']); g = lambda v: hand + D @ np.array(v, float)
     whip = bezier([g((0, 0, 0)), g((12, 1, 0)), g((18, 10 + 6 * p['sway'], 2)), g((28, 4 - 8 * p['sway'], 4))], 11); c.tube(whip, [1.8, 1.4, .8], 'leaf')
     for i in (4, 7): leaf(c, whip[i], whip[i] + (1, 5, 1), 2.2, 'fresh')
     if p['glow'] > 0: c.blob(h((-1, 22, 0)), 3.4 * p['glow'], 'spark')

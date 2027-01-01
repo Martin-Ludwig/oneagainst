@@ -74,6 +74,8 @@ type hud struct {
 	stillThere                                          rl.Texture2D            // the last slide of the story
 	mould                                               rl.Texture2D            // the mould of mould.go
 	boats                                               [2]rl.Texture2D         // see parts.go
+	fineGear                                            rl.Texture2D            // the equipment, large
+	fineSkills                                          rl.Texture2D            // the skills in the size of the buttons of a fight
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
 	feet                                                canvas                  // where everything on the map stands, see mapfront.go
@@ -101,7 +103,7 @@ type hud struct {
 
 func newHUD() *hud {
 	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), signs: loadTexture("map_signs", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
-		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint), tin: loadTexture("tin", rl.FilterPoint)}
+		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterBilinear), tin: loadTexture("tin", rl.FilterPoint)}
 }
 
 // pulse swings between 0 and 1, so many times a second.

@@ -67,7 +67,7 @@ def write(s, line, x, y, size, ink='2c4c8c', seed=1, k=None, tilt=0.):
         w, S = GLYPHS[ch]; dy, a, q = r.uniform(-.09, .09), np.radians(r.uniform(-4, 4)), r.uniform(.95, 1.06)
         for st in S: T.append([(x + size * q * (u * np.cos(a) + v * .02), y - size * (q * v + dy) + size * u * np.sin(a) + tilt * (x + size * u - 320)) for u, v in st])
         x += size * (w + .34)
-    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1, xx // 2 * 2 + 1; m = np.zeros((480, 640), bool)
+    yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy, xx; m = np.zeros((480, 640), bool)
     for st in T:
         for (x0, y0), (x1, y1) in zip(st, st[1:]):
             a, b, c, d = int(max(min(x0, x1) - 8, 0)), int(min(max(x0, x1) + 8, 640)), int(max(min(y0, y1) - 8, 0)), int(min(max(y0, y1) + 8, 480)); X, Y = xx[c:d, a:b], yy[c:d, a:b]; L = max((x1 - x0) ** 2 + (y1 - y0) ** 2, 1e-6); t = clip(((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / L); m[c:d, a:b] |= np.hypot(X - x0 - t * (x1 - x0), Y - y0 - t * (y1 - y0)) < k / 2 + .4
@@ -384,7 +384,7 @@ def reverse():
 def melt(a, seed, k):
     """Paper in the rain: the colours run down, and where they are gone there is only paper."""
     run = np.clip((noise(3, 640, 50, 2, seed)[1] + .10 * noise(3, 640, 9, 1, seed + 1)[1] - .34) * 260 * k, 0, None).astype(int) // 2 * 2; b = a.copy()
-    for x in range(640): q = int(run[x // 4 * 4]); q and b.__setitem__((slice(q, None), x), a[:480 - q, x]); q and b.__setitem__((slice(0, q), x), a[0, x])
+    for x in range(640): q = int(run[x]); q and b.__setitem__((slice(q, None), x), a[:480 - q, x]); q and b.__setitem__((slice(0, q), x), a[0, x])
     yy, xx = grid(); t = clip((noise(480, 640, 90, 4, seed + 7) + .30 * (1 - yy / 480) - .86 + .46 * k) * 9)[..., None]; P = hx('f8f2e2') * (.95 + .08 * noise(480, 640, 4, 2, 3))[..., None]; b = b * (1 - t) + P * t; e = np.exp(-((t - .5) / .24) ** 2); return b * (1 - .30 * e) + hx('9c84b0') * .30 * e
 
 

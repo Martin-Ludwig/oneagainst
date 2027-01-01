@@ -37,9 +37,9 @@ def f(c):
     with at(22, 8.4, 0, .98): cup(c, P, ramp('a8502a e0924a ffd08a'))
     c.flat(line([(12, 15), (18, 18.4), (27, 18.4), (33, 14.6)], 1.7), 'ff8ad8', .4)
     for x in (17, 26): c.flat(line([(x, 6.6), (x + 2, 4), (x - .4, 1.6), (x + 1, 0)], [1.6, 1.8, 1]), 'ffffff', .4)
-    a = c.a[23::-1].copy(); k = np.array([.55, .78, 1.0])
-    for i in range(24): c.a[24 + i] = np.roll(a[i], int(round(math.sin(i * 1.1) * (.4 + i * .05))), 0) * k + np.array([14, 26, 50])
-    c.a[24] = hx('fff3b0'); c.a[23, 2:46] = c.a[23, 2:46] * .5 + 90
+    h = 24 * F; a = c.a[h - 1::-1].copy(); k = np.array([.55, .78, 1.0])
+    for i in range(h): c.a[h + i] = np.roll(a[i], int(round(math.sin(i / F * 1.1) * (.4 + i / F * .05) * F)), 0) * k + np.array([14, 26, 50])
+    c.a[h:h + F] = hx('fff3b0'); c.a[h - F:h, 2 * F:46 * F] = c.a[h - F:h, 2 * F:46 * F] * .5 + 90
 
 
 @icon('illusion_double')
@@ -96,9 +96,10 @@ def f(c):
         with at(28, 58, 0, 1.92): hero(c, .5, G)
     c.halo(ell(29, 20, 14), '8fe8ff', 8, .5)
     ghosted(c, big, .82)
-    for y in range(1, 47, 4): # the picture flickers in lines
+    for y in [q * F + i for q in range(1, 47, 4) for i in range(F)]: # the picture flickers in lines
         r = c.fig[y] ; c.a[y, r] = c.a[y, r] * .72 + 60
-    for y, d in ((14, 2), (15, 2), (30, -2), (31, -2)): c.a[y] = np.roll(c.a[y], d, 0)
+    for y, d in ((14, 2), (15, 2), (30, -2), (31, -2)):
+        for i in range(F): c.a[y * F + i] = np.roll(c.a[y * F + i], d * F, 0)
     c.dim(ell(11, 46, 9, 2), .5); c.fig[:] = False
     with at(11, 46, 0, .62): hero(c, .5)
     c.motes(7, 'ffffff 8fe8ff', 3, (3, 3, 45, 24), behind=False, big=0)

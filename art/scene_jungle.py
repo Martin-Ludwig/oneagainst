@@ -6,6 +6,8 @@ forest, and what grows large and close stands at the edges.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 from scipy.spatial import cKDTree
 import depth
@@ -91,8 +93,8 @@ def finish(c, x, k, ox, oy, sways=False):
 def rough(c, seed, much=1.3):
     """Roughens the round shapes, so that they read as leaves."""
     H, W_ = c.m.shape; m = c.m == c.names.index('leaf')
-    for i in range(3): c.n[..., i][m] += much * (noise(H, W_, 9, 2, seed * 7 + i) - .5)[m]
-    c.n /= np.linalg.norm(c.n, axis=-1, keepdims=True) + 1e-9; edge = gf((c.m >= 0) * 1., 5); c.m[m & (edge < .40 + .42 * noise(H, W_, 9, 2, seed + 90))] = -1
+    for i in range(3): c.n[..., i][m] += much * (noise(H, W_, int(9 * c.S / 4), 2, seed * 7 + i) - .5)[m]
+    c.n /= np.linalg.norm(c.n, axis=-1, keepdims=True) + 1e-9; edge = gf((c.m >= 0) * 1., 5 * c.S / 4); c.m[m & (edge < .40 + .42 * noise(H, W_, int(9 * c.S / 4), 2, seed + 90))] = -1
 
 
 def blade(c, foot, a, L, wide, side=0., droop=.6, mat='blade'):
@@ -161,6 +163,7 @@ def stone(a):
     c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((giant, GIANTS), (bush, BUSHES), (plant, PLANTS), (vine, VINES), (log, [(330, .40)]), (stone, [(556, .68, 5, 20, 13), (108, .70, 6, 18, 11)]), (palm, [(286, .24, 1, 120, -22), (376, .25, 2, 130, 18), (170, .34, 3, 150, 24), (482, .33, 4, 160, -26)])) for a in l]
@@ -204,11 +207,11 @@ def ground():
         for j in np.linspace(-1, 1, 7):
             X, Y = x + np.cos(a) * j * L, y + np.sin(a) * j * L * .30 + abs(j) * .4
             if 0 <= int(X) < w and 0 <= int(Y) < h - 1: img[int(Y), int(X)] = clamp(c * (1.15 if j > 0 else .8)); img[int(Y) + 1, int(X)] *= .6
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
     shade = np.interp(Y, [226, 262, 300, 326, 350, 480], [.72, .74, 1, .62, .30, .11])[..., None]; side = (1 - .42 * clamp((abs(X - 372) - 150) / 190))[..., None]
     img = clamp(img * side * np.array([1.06, 1, .86]) * (shade + (1 - shade) * C('0c2424') * .5) + (1 - shade) * C('08181a') * .4)
     img = over(img, np.broadcast_to(C('e0c070'), img.shape), np.interp(Y, [226, 254], [.42, 0]) * np.exp(-((X - 366) / 70) ** 2))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, q) for q in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))
     save('jungle_ground', clamp(out), clamp((Y - 226) / 3), quant=4, colours=96)

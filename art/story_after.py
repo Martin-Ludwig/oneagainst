@@ -134,9 +134,9 @@ def forearm():
 
 def lit_by(im, ox, oy, x, y, k, spark, near, dim):
     """The same picture in the light of one spark: what is far from it goes over into the dark, and only the edge that is turned to it shines."""
-    im = im.astype(np.float32) / 255; h, w = im.shape[:2]; Y, X = np.mgrid[0:h, 0:w]; dx, dy = spark[0] - x - (X - ox) * k, spark[1] - y - (Y - oy) * k; d = np.hypot(dx, dy); f = dim + (1 - dim) * np.exp(-(d / near) ** 2); on = im[..., 3] > 0
+    F = getattr(im, 'F', 1); im = np.asarray(im).astype(np.float32) / 255; h, w = im.shape[:2]; Y, X = np.mgrid[0:h, 0:w] / F; dx, dy = spark[0] - x - (X - ox) * k, spark[1] - y - (Y - oy) * k; d = np.hypot(dx, dy); f = dim + (1 - dim) * np.exp(-(d / near) ** 2); on = im[..., 3] > 0
     gone = lambda sx, sy: ~np.roll(np.pad(on, 2), (sy, sx), (0, 1))[2:-2, 2:-2]; rim = on & (gone(-1, 0) & (dx > 0) | gone(0, 1) & (dy < 0)); out = im.copy(); out[..., :3] *= f[..., None] * np.array([.86, .86, 1.04]); g = (np.exp(-d / (near * 1.5)) * .9 + .05)[rim][:, None]; out[rim, :3] = out[rim, :3] * (1 - g) + hx('ffce88') * g
-    return (np.clip(out, 0, 1) * 255).astype(np.uint8), ox, oy
+    import raster; return raster.painted((np.clip(out, 0, 1) * 255).astype(np.uint8), F), ox, oy
 
 
 def shoulder(c, M):

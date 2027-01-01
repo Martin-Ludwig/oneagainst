@@ -4,6 +4,7 @@ The trees with the houses stand on the left, a lamp in every window, because nob
 comes down from the graveyard, and its fog comes along. ambush_wall is what the helpers stand behind."""
 import sys
 import numpy as np
+import raster
 from PIL import Image
 import map as chart
 import scene_low as low
@@ -107,6 +108,7 @@ low.RAYS |= {'ambush': ('ffc880', 10, -4, 4, 9)}
 low.FRONTS |= {'ambush': lambda s, r, a, b: [s.heap(x, 206, rx, ry, [(0, a), (.6, b), (1, '5c8c70')], int(x)) for x, rx, ry in ((2, 92, 44), (716, 96, 52), (108, 46, 16), (622, 54, 20))]}
 
 
+@raster.fine(2)
 def wall():
     """Planks, a table and a cart on its side: built in one night. The people look over it."""
     w, h = 172, 60; c = Canvas(w, h, w / 2, 3, yaw=-8, pitch=8); r = np.random.default_rng(3)
@@ -117,7 +119,7 @@ def wall():
     for x in (-64, -26, 12, 52): c.dot((x, 11 + x * .028, 6), 2, 2, hexc('241c34')); c.dot((x, 25 - x * .02, 6), 2, 2, hexc('241c34'))
     P = [((np.cos(a), np.sin(a), 0), 15) for a in np.arange(14) * .4488]; c.hull((56, 15, 7), P + [((0, 0, 1), 1.6), ((0, 0, -1), 1.6)], 'bark'); c.hull((56, 15, 7.6), [(n, 11.6) for n, _ in P] + [((0, 0, 1), 1.4), ((0, 0, -1), 1.6)], 'leather'); [c.tube([(56, 15, 9), (56 + 13 * np.cos(a), 15 + 13 * np.sin(a), 9)], [1.3], 'wall') for a in np.arange(8) * .7854]; c.blob((56, 15, 10), 3, 'iron')
     c.hull((-50, 13, 7), slab(17, 11, 1.4), 'roof'); c.hull((-50, 13, 8), slab(13, 7.6, 1), 'linen')                                    # the sign of an inn
-    img = c.finish(MATS, front=1)[0]; im = Image.fromarray(img); path = f'{chart.ART}/../assets/ambush_wall.png'; im.quantize(120, dither=Image.Dither.NONE).save(path, optimize=True)
+    img = c.finish(MATS, front=1)[0]; im = Image.fromarray(np.asarray(img)); path = f'{chart.ART}/../assets/ambush_wall.png'; im.quantize(120, dither=Image.Dither.NONE).save(path, optimize=True)
 
 
 if __name__ == '__main__':

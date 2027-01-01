@@ -24,7 +24,7 @@ func TestTheGalleyHasAPlaceForEverySouvenir(t *testing.T) {
 	if err != nil {
 		t.Fatal("the souvenirs have no picture: ", err)
 	}
-	if n := sheet.Width / souvenirCell; n != len(core.Souvenirs) {
+	if n := sheet.Width / (souvenirCell * souvenirFine); n != len(core.Souvenirs) {
 		t.Errorf("%d pictures for %d souvenirs", n, len(core.Souvenirs))
 	}
 }

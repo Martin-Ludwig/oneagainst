@@ -34,8 +34,16 @@ func (h *hud) part(src rl.Rectangle, x, y, z float32, tint rl.Color) {
 	rl.DrawTexturePro(h.gear, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height/2), Width: w, Height: height}, rl.Vector2{}, 0, tint)
 }
 
-// piece draws the equipment of a slot.
+// piece draws the equipment of a slot, from the sheet with the large ones as soon as it is there.
 func (h *hud) piece(slot int, x, y, z float32) {
+	if h.fineGear.ID == 0 && have("gear_fine") {
+		h.fineGear = loadTexture("gear_fine", rl.FilterBilinear)
+	}
+	if h.fineGear.ID != 0 {
+		src := rl.Rectangle{X: float32(slot * pieceApart * 2), Width: pieceW * 2, Height: pieceH * 2}
+		rl.DrawTexturePro(h.fineGear, src, rl.Rectangle{X: round(x - pieceW*z/2), Y: round(y - pieceH*z/2), Width: pieceW * z, Height: pieceH * z}, rl.Vector2{}, 0, rl.White)
+		return
+	}
 	h.part(rl.Rectangle{X: float32(slot * pieceApart), Width: pieceW, Height: pieceH}, x, y, z, rl.White)
 }
 

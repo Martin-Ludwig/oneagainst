@@ -57,9 +57,10 @@ class Rig:
         n = max(int(np.linalg.norm(s.c.view(b) - s.c.view(a)) * 1.5), 1); s.marks += [(lerp(a, b, i / n), color) for i in range(n + 1)]
 
     def draw_lines(s):
+        F, S = s.c.F, s.c.S
         for p, color in s.marks:
-            x, y = s.c.project(p); X, Y = int(np.floor(x)), int(np.floor(y)); k = 4
-            if 0 <= X < W and 0 <= Y < H and s.c.z[Y * k + 2, X * k + 2] < s.c.view(p)[2] + .8: s.c.dots.append((X, Y, 1, 1, color))
+            x, y = s.c.project(p); X, Y = int(np.floor(x * F - (F - 1) / 2)), int(np.floor(y * F - (F - 1) / 2)); u, v = (int(x * S), int(y * S)) if F > 1 else (X * S + S // 2, Y * S + S // 2)
+            if 0 <= X < W * F and 0 <= Y < H * F and 0 <= v < H * S and 0 <= u < W * S and s.c.z[v, u] < s.c.view(p)[2] + .8: s.c.dots.append((X, Y, F, F, color))
 
     def legs(s, mat, boot, cuff=None, high=.28, shin=None):
         c, p, b = s.c, s.p, s.b
@@ -155,9 +156,24 @@ class Rig:
             elif brow and fierce: c.dot(e, 3, 1, brow, dy=-2)
 
 
+stools = False                                                                       # see story.STOOLS
+STOOL = {'stool': (R('4c2c28', '7c4c34', 'ac7448', 'd8a468', 'f4cc8c'), .15, .1)}
+
+
+def sits(p):
+    """Whether somebody sits as if on a chair."""
+    return 8 < p['pelvis'][1] < 17 and max(p[f][1] for f in ('footR', 'footL')) < 4
+
+
+def stool(c, x, y):
+    """Something to sit on, with its top at y."""
+    for a in (.5, 2.1, 3.7, 5.3): c.tube([(x + 5 * np.cos(a), y - 1.6, 5 * np.sin(a)), (x + 7.4 * np.cos(a), 0, 7.4 * np.sin(a))], [1.3, 1.1], 'stool')
+    c.hull((x, y - 1.4, 0), [((np.cos(a), 0, np.sin(a)), 8) for a in np.arange(14) * .4488] + [((0, 1, 0), 1.4), ((0, -1, 0), 1.4)], 'stool')
+
+
 def render(p, build, mats, dress):
     """dress draws somebody on the rig and sets where light gathers: hilt, tip and off."""
-    b = BUILD | build; c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP * b['size'] * p.get('small', 1.); c.stretched = True; s = Rig(c, p, b); dress(s); s.draw_lines()
-    img, twin = c.finish(MATS | mats, front=1, crisp=True)
+    b = BUILD | build; c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP * b['size'] * p.get('small', 1.); c.stretched = True; s = Rig(c, p, b); dress(s); stools and sits(p) and stool(c, p['pelvis'][0], p['pelvis'][1] - 3); s.draw_lines()
+    img, twin = c.finish(MATS | STOOL | mats, front=1, crisp=True)
     at = lambda v: (lambda q: [round(float(q[0] - OX), 1), round(float(q[1] - (H - OY)), 1)])(c.project(v))
     return img, twin, dict(hilt=at(s.hilt), tip=at(s.tip), off=at(s.off))

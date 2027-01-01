@@ -1,4 +1,5 @@
 """What the first course needs on the way and on the screen: the stove with five strokes, Miss Thyme's list, a glass bell, a sign with a missing word, an empty cushion, and all that Emil can cook with the five tastes."""
+import raster
 import numpy as np
 from lampbits import art
 from boardbits import hopper_at
@@ -39,7 +40,7 @@ def row(p):
 
 def glass(W, H, x, foot, w, h, back):
     """A glass bell over a picture: a bright line, a shine and a knob."""
-    X, Y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5); m = lambda g: (np.abs(X - x) < w + g) & (Y < foot + g) & (((X - x) / (w + g)) ** 2 + np.minimum(0, (Y - foot + h - w) / (w + g)) ** 2 < 1)
+    Y, X = raster.units(H, W); X, Y = X + .5, Y + .5; m = lambda g: (np.abs(X - x) < w + g) & (Y < foot + g) & (((X - x) / (w + g)) ** 2 + np.minimum(0, (Y - foot + h - w) / (w + g)) ** 2 < 1)
     a = back; i = m(0); s = a[..., 3] > 0; a[i & s, :3] = np.uint8(a[i & s, :3] * .86 + np.array([216, 244, 252]) * .14); a[i & ~s] = (196, 228, 240, 90); e = m(2) & ~i; a[e] = (240, 252, 255, 255); e = m(3.4) & ~m(2); a[e] = (28, 36, 52, 255); q = (np.abs(X - x + w * .72) < 2) & (Y > foot - h * .72) & (Y < foot - h * .22); a[q] = (255, 255, 255, 255)
     k = art(W, H, [E_(x, foot - h - 5, 5.4, 5.4, K), E_(x, foot - h - 5, 3.6, 3.6, 'fccc58')]); a[k[..., 3] > 0] = k[k[..., 3] > 0]; return a
 
@@ -49,7 +50,7 @@ def pillow(x, y, k=1., c='8c74c4', d='bca4e4'): return [P_(K, *[v for q in ((-32
 
 def under(p):
     """The little Hopper sits under a glass bell on a cushion, 140x176. The cushion hides his feet."""
-    W, H = 140, 176; a = hopper_at(W, H, 70, 158, p['i'], 146); b = art(W, H, [E_(70, 162, 62, 11, K), E_(70, 161, 59, 9, 'a87850'), *pillow(70, 151, 1.5)]); m = b[..., 3] > 0; m[:136] = False; full = a.copy(); q = b[..., 3] > 0; back = b.copy(); g = (a[..., 3] > 0); back[g] = a[g]; X, Y = np.meshgrid(np.arange(W), np.arange(H)); f = q & (Y > 141); back[f] = b[f]
+    W, H = 140, 176; a = hopper_at(W, H, 70, 158, p['i'], 146); b = art(W, H, [E_(70, 162, 62, 11, K), E_(70, 161, 59, 9, 'a87850'), *pillow(70, 151, 1.5)]); m = b[..., 3] > 0; m[:136 * raster.FINE] = False; full = a.copy(); q = b[..., 3] > 0; back = b.copy(); g = (a[..., 3] > 0); back[g] = a[g]; Y, X = raster.units(H, W); f = q & (Y > 141); back[f] = b[f]
     return glass(W, H, 70, 163, 57, 146, back), None, None
 
 

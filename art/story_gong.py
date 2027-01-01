@@ -34,7 +34,7 @@ def gong_counting_heads():
 
 def gong_moonlit_mats():
     """Behind a door that nobody opens any more there is moonlight on rolled up mats. On the left somebody stands and says nothing."""
-    s = ringroom(); yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; big(s, riva('rest', 1), 330, 330, 3, tint=MOONY); big(s, tau('rest', 1, nod=-4), 440, 332, 3, True, tint=MOONY); f32(s)
+    s = ringroom(); yy, xx = grid(); X, Y = xx, yy; big(s, riva('rest', 1), 330, 330, 3, tint=MOONY); big(s, tau('rest', 1, nod=-4), 440, 332, 3, True, tint=MOONY); f32(s)
     for x0, x1, hinge in ((-1, 58, 58), (582, 641, 582)): m = (X > x0) & (X < x1); s.a[m] = hx('2c2034'); s.a[(X > x0 + (0 if x0 < 0 else 8)) & (X < x1 - (8 if x0 < 0 else 0))] = hx('5c4048')
     m = Y < 16; s.a[m] = hx('5c4048'); s.a[(Y > 12) & (Y < 18)] = hx('2c2034'); return done(f32(s))
 
@@ -50,7 +50,7 @@ def gong_hand_on_the_frame():
 
 
 def round_one(s, x, y, w=170):
-    yy, xx = grid(); X, Y = xx // 2 * 2 + 1, yy // 2 * 2 + 1; el = lambda dy, a, b: np.hypot((X - x) / a, (Y - y - dy) / b) < 1; m = (np.abs(X - x) < 14) & (Y > y) & (Y < 340); s.a[m] = hx('6c4438'); s.a[el(6, w + 3, 26)] = hx('3c2430'); s.a[el(5, w, 23)] = hx('8c5c44'); s.a[el(0, w, 23)] = hx('d8a470'); s.a[el(-3, w - 14, 17)] = hx('e8bc88'); return f32(s)
+    yy, xx = grid(); X, Y = xx, yy; el = lambda dy, a, b: np.hypot((X - x) / a, (Y - y - dy) / b) < 1; m = (np.abs(X - x) < 14) & (Y > y) & (Y < 340); s.a[m] = hx('6c4438'); s.a[el(6, w + 3, 26)] = hx('3c2430'); s.a[el(5, w, 23)] = hx('8c5c44'); s.a[el(0, w, 23)] = hx('d8a470'); s.a[el(-3, w - 14, 17)] = hx('e8bc88'); return f32(s)
 
 
 def gong_first_chair():

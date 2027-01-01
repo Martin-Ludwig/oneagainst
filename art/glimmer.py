@@ -15,6 +15,7 @@ def cut(r, y, n=8):
 
 def draw(p):
     f = Figure(p, SIZE, 1.22); c, at = f.c, f.at; t = p['phase'] * 6.283; F = f.T @ rot('y', -24 + p['turn']); o = at((0, 32, 0)); h = lambda *v: o + F @ np.array(v, float)
+    c.sunk = True                                            # its eyes lie deep in the head and are painted over it
     for s in (-1, 1):                                                                              # wings that are far too small
         a = p['flap'] + 22 * np.sin(2 * t + s); K = F @ rot('x', s * (52 + a)) @ rot('z', 34); [c.blob(h(-11, 9, 9 * s) + K @ np.array([0, 7 * k, 0]), (3.4 * k, 7.6 * k, .7), 'wing', R=K @ rot('z', d)) for k, d in ((1, 0), (.7, 34))]
     f_, _, _ = f.arm(-1, (4, 30, -12), 8, 8, [1.4, 1.2], 'bug'); far = f_; c.blob(far, 2.4, 'cream')

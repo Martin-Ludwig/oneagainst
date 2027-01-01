@@ -1,4 +1,5 @@
 """Small things of the acts behind the scenery: the clock over the ring, notches, the back door on the map, and who sits behind the sun."""
+import raster
 import numpy as np
 from lampbits import art
 
@@ -27,7 +28,7 @@ def back(p):
 def sunseat(p):
     """The little Hopper sits behind the painted sun and holds its rope. One of the feet is behind the sun."""
     import bighopper as B
-    im = B.draw(B.frames()['idle'][p['i']])[0]; h = im.shape[0] - B.OY; W, H = 150, 150; a = np.zeros((H, W, 4), np.uint8); x0, y0 = 64 - B.OX, 118 - h; ys, xs = np.nonzero(im[..., 3]); k = (ys + y0 >= 0) & (ys + y0 < H) & (xs + x0 >= 0) & (xs + x0 < W); a[ys[k] + y0, xs[k] + x0] = im[ys[k], xs[k]]
+    im = B.draw(B.frames()['idle'][p['i']])[0]; W, H = 150, 150; a = raster.empty(H, W); raster.paste(a, im, 64 - B.OX, 118 - B.H + B.OY)
     o = [('line', (118, 0, 118, 96), '1c1420'), ('rectangle', (117, 0, 119.4, 96), 'e0c088')]; f = lambda t, r: (75 + r * np.cos(t), 106 + r * np.sin(t))
     for t in np.arange(.2, 6.4, .5236): o += [('polygon', (*f(t - .16, 30), *f(t + .16, 30), *f(t + .06, 43), *f(t - .06, 43)), '1c1420'), ('polygon', (*f(t - .12, 30), *f(t + .12, 30), *f(t + .03, 41), *f(t - .03, 41)), 'f0c850')]
     o += [('ellipse', (42, 73, 108, 139), '1c1420'), ('ellipse', (44, 75, 106, 137), 'f0c850'), ('ellipse', (49, 80, 101, 132), 'b88850')] + [('polygon', (*f(t - .10, 31), *f(t + .10, 31), *f(t + 3.0416, 31), *f(t + 3.2416, 31)), c) for t in (.785, 2.356) for c in ('e0b478',)]
@@ -37,7 +38,7 @@ def sunseat(p):
 def hopper_at(W, H, x, y, i, keep=None):
     """The little Hopper on an empty picture, feet at (x, y). keep: rows that are seen."""
     import bighopper as B
-    im = B.draw(B.frames()['idle'][i])[0]; h = im.shape[0] - B.OY; a = np.zeros((H, W, 4), np.uint8); ys, xs = np.nonzero(im[..., 3]); Y, X = ys + y - h, xs + x - B.OX; k = (Y >= 0) & (Y < (keep or H)) & (X >= 0) & (X < W); a[Y[k], X[k]] = im[ys[k], xs[k]]; return a
+    im = B.draw(B.frames()['idle'][i])[0]; a = raster.empty(H, W); raster.paste(a, im, x - B.OX, y - B.H + B.OY, keep); return a
 
 
 def mouldseat(p):

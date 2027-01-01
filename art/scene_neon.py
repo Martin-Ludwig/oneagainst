@@ -7,6 +7,8 @@ the shops closed: the light is at the end of the street, above the heads and at 
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from depth import HORIZON, write
@@ -177,6 +179,7 @@ def bin_(a):
     c.cut(h - 3); img = c.finish(clock.METAL | {'crate': ([hexc(q) for q in ('1c1434', '34224c', '583a64', '8c5c80', 'd098a8')], .1)}, front=1, ember=(120, 30, 90))[0]; return (x, k, k, False, night(img, np.zeros(img.shape[:2]), k), w / 2, h - 4)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((house, [(s, i) for s in (-1, 1) for i in range(5)]), (sign, range(len(SIGNS))), (lamps, [(.52, 22, 16, 9), (.33, 86, 12, 8)]), (bin_, [(66, .84, 1), (582, .82, 0), (122, .62, 0), (536, .60, 1)])) for a in l]
@@ -221,11 +224,11 @@ def ground():
     rim = clamp(p - np.roll(p, 1, 0)) + .5 * clamp(p - np.roll(p, -1, 0)); img = clamp(img + rim[..., None] * C('9878d8') * .40)
     # a drain in the middle of the way
     D = 40 / (17 - yh); gx, gy = (xx - 186), (yy - 17); m = (abs(gx) < 15) & (abs(gy) < 2.6); img[(abs(gx) < 16.2) & (abs(gy) < 3.6)] = C('4c4078'); img[m] = C('0a0818'); img[m & (gx % 4 < 1.1)] = C('3c3264')
-    img = np.kron(img, np.ones((2, 2, 1))); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0
+    img = xbr.double(img); Y, X = np.mgrid[0:GH, 0:W].astype(float); Y += G0
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .66, .32, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('201438') * .5) + (1 - shade) * C('100c24') * .5)
     img = over(img, np.broadcast_to(C('d8589c'), img.shape), np.interp(Y, [226, 256], [.30, 0]) * np.exp(-((X - CX) / 90) ** 2))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft      # calm behind the fighters
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]; out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))
     save('neon_ground', clamp(out), clamp((Y - 226) / 3), quant=4, colours=256)

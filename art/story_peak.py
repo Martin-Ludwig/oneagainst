@@ -92,7 +92,7 @@ def flakes_(s, n=70, seed=2, box=(0, 0, 640, 330)):
 def night_far(light=True):
     """The mountain, blue and steep, and one light high up on it."""
     img = L.sky((0, '101848'), (.35, '20306c'), (.7, '40589c'), (1, '6c84bc')); L.stars(img, 60, 150, 5); P.mount(img, 640, 120, 230, '6c84c0', '34488c', 12, haze='5068a8'); P.mount(img, 90, 140, 220, '6c84c0', '34488c', 5, haze='5068a8'); P.mount(img, 372, 4, 270, 'a8bce8', '3c5098', 9, foot=300, haze='6078b4')
-    a = np.dstack([np.concatenate([img, np.repeat(img[-1:], 40, 0)])[:320], np.ones((320, 720))]); return np.kron(clip(a[::2, ::2]), np.ones((2, 2, 1))).astype(np.float32)
+    a = np.dstack([np.concatenate([img, np.repeat(img[-1:], 40, 0)])[:320], np.ones((320, 720))]); return clip(a).astype(np.float32)
 
 
 def outside(kind=0., glow=0., up=0, light='night'):
@@ -199,7 +199,7 @@ def buried_bell():
 
 def tie_the_knot():
     """In the cabin above the abyss: the end of his scarf and the end of her cape."""
-    s = f32(place('cable', rays=.35, show=lambda x, k: x < 60 or x > 660)); big(s, riva('rest', 1), 196, 336, 5); big(s, tau('rest', 1, tied=True), 452, 336, 5, True); f32(s); yy, xx = grid(); X, Y_ = xx // 2 * 2 + 1., yy // 2 * 2 + 1.
+    s = f32(place('cable', rays=.35, show=lambda x, k: x < 60 or x > 660)); big(s, riva('rest', 1), 196, 336, 5); big(s, tau('rest', 1, tied=True), 452, 336, 5, True); f32(s); yy, xx = grid(); X, Y_ = xx, yy
     def cloth(pts, pal, w0=9., w1=17., fringe=0):
         """A flat strip with folds along it. It is narrow at the neck and wide at its end."""
         q = np.array(bezier([(*p, 0) for p in pts], 61))[:, :2]; D = np.stack([np.hypot(X - a, Y_ - b) for a, b in q[::1]]); i = D.argmin(0); d = np.diff(q, axis=0, append=q[-1:] * 2 - q[-2:-1]); d /= np.linalg.norm(d, axis=1)[:, None]; u, v = X - q[i, 0], Y_ - q[i, 1]; off = u * -d[i, 1] + v * d[i, 0]; w = w0 + (w1 - w0) * (i / 60) ** .7; end = (i >= 60) & (u * d[60, 0] + v * d[60, 1] > 0)
@@ -233,7 +233,7 @@ def warm_stool():
     """A single stool, and her real hand on it. Somebody has just stood up."""
     s = hut_room(window=(470, 40, 600, 146), night=True, seed=2); s.a = s.a * np.array([.72, .68, .80], np.float32); f32(s); s.glow(310, 210, 440, 300, 'ff9c50', .44); f32(s)
     def stool(c): c.hull((0, 25, 0), drum(2.6, 23, 34), 'planks'); [c.tube([(15 * np.cos(a), 24, 13 * np.sin(a)), (20 * np.cos(a), 0, 18 * np.sin(a))], [2.6], 'planks2') for a in (.5, 2.6, 4.7)]; c.tube([(17 * np.cos(.5), 11, 15 * np.sin(.5)), (17 * np.cos(2.6), 11, 15 * np.sin(2.6))], [1.6], 'planks2')
-    big(s, made(66, 52, stool, 0, 24, 14), 330, 330, 6); f32(s); yy, xx = grid(); X, Y_ = xx // 4 * 4 + 2., yy // 4 * 4 + 2.
+    big(s, made(66, 52, stool, 0, 24, 14), 330, 330, 6); f32(s); yy, xx = grid(); X, Y_ = xx + .5, yy + .5
     def part(d, pal, t): s.a[d < 4] = hx('241424'); m = d < 0; s.a[m] = ramp(clip(t), pal)[m]
     SLEEVE, SKIN = [(0, '144850'), (.5, '2c8480'), (1, '84d0c0')], [(0, 'b4684c'), (.5, 'f0b88c'), (1, 'ffe4c0')]
     d = seg(X, Y_, (40, 30), (212, 130)); w = 40.; part(d - w, SLEEVE, .72 - (Y_ - 30 - (X - 40) * .58) / 90); d = seg(X, Y_, (196, 118), (222, 134)); part(d - 44, [(0, 'a8949c'), (.5, 'e8dcd0'), (1, 'ffffff')], .8 - (Y_ - 126) / 100 + .10 * np.sin(X / 7 + Y_ / 5))      # a cuff of fur
@@ -310,7 +310,7 @@ def scout(wind=0.):
 
 def rim_light(im, col, dx=1):
     """Only a dark outline against the sky, with one light edge."""
-    a, ox, oy = im; a = a.copy(); on = a[..., 3] > 0; a[on, :3] = (a[on, :3] * .34 + np.array([26, 30, 74]) * .5).astype(np.uint8); e = on & ~np.roll(on, -dx, 1); a[e, :3] = (hx(col) * 255).astype(np.uint8); return a, ox, oy
+    a, ox, oy = im; a = a.copy(); on = a[..., 3] > 0; a[on, :3] = (a[on, :3] * .34 + np.array([26, 30, 74]) * .5).astype(np.uint8); e = on & ~np.roll(on, -dx * getattr(a, 'F', 1), 1); a[e, :3] = (hx(col) * 255).astype(np.uint8); return a, ox, oy
 
 
 def on_the_ridge():
@@ -369,8 +369,8 @@ def lanterns_on():
     s = ridge(.80); yy, xx = grid(); heads = [(0, 60, 292), (1, 158, 306), (2, 250, 300), (3, 392, 304), (4, 486, 308), (5, 580, 296)]; L_ = friends()
     big(s, prop(P.skied, 1, yaw=0, pitch=14), 320, 322, 3, tint=NIGHT); f32(s); s.glow(326, 212, 210, 170, 'ffc060', .62); f32(s)
     for i, x, y in heads:
-        s.glow(x, y - 40, 170, 140, 'ffc060', .30); f32(s); im, ox, oy = L_[i][0]; h = {2: 34, 3: 48}.get(i, 40); im = im[:int(np.nonzero(im[..., 3].any(1))[0][0]) + h]; big(s, (im, ox, im.shape[0]), x, y, 2, L_[i][4], tint=DUSK)
-        d = np.hypot((xx - x) / 54, (yy - y - 12) / 22); d2 = np.hypot((xx - x - 5) / 26, (yy - y + im.shape[0] * 2 - 2) / 9); s.a[d < 1.06] = hx('4c60a8'); s.a[d < 1] = ramp(clip(1 - (yy - y + 8) / 34), [(0, '7c94d4'), (1, 'ecf4ff')])[d < 1]; f32(s)
+        s.glow(x, y - 40, 170, 140, 'ffc060', .30); f32(s); im, ox, oy = L_[i][0]; h = {2: 34, 3: 48}.get(i, 40); F = getattr(im, 'F', 1); im = im[:int(np.nonzero(im[..., 3].any(1))[0][0]) + h * F]; tall = im.shape[0] / F; big(s, (im, ox, tall), x, y, 2, L_[i][4], tint=DUSK)
+        d = np.hypot((xx - x) / 54, (yy - y - 12) / 22); d2 = np.hypot((xx - x - 5) / 26, (yy - y + tall * 2 - 2) / 9); s.a[d < 1.06] = hx('4c60a8'); s.a[d < 1] = ramp(clip(1 - (yy - y + 8) / 34), [(0, '7c94d4'), (1, 'ecf4ff')])[d < 1]; f32(s)
     for x, y in ((108, 318), (208, 326), (438, 326), (536, 318), (320, 334)): big(s, lantern_(), x, y, 2); s.glow(x, y - 20, 150, 120, 'ffc060', .46); f32(s)
     return done(flakes_(s, 50, 5))
 
@@ -421,7 +421,7 @@ def dark_lighthouse():
 def at_the_telescope():
     """Both of them at the telescope, and between them the knot."""
     s = ridge(1.); s.glow(320, 240, 420, 260, 'ffc070', .16); f32(s); big(s, prop(P.telescope), 330, 330, 3, tint=DUSK); f32(s); big(s, riva('rest', 1, nod=10), 512, 338, 4, True, tint=DUSK); big(s, tau('rest', 1, nod=12, tied=True), 124, 338, 4, tint=DUSK); f32(s)
-    yy, xx = grid(); X, Y_ = xx // 2 * 2 + 1., yy // 2 * 2 + 1.; q = np.array(bezier([(160, 236, 0), (240, 326, 0), (400, 326, 0), (484, 246, 0)], 41))[:, :2]; D = np.stack([np.hypot(X - a, Y_ - b) for a, b in q]); d, i = D.min(0), D.argmin(0); s.a[d < 11] = hx('1c1430'); m = d < 8; s.a[m] = ramp(clip(.58 - (Y_ - q[i, 1]) / 20 + .16 * (np.abs(Y_ - q[i, 1] + 2) < 1.6)), [(0, '6c1830'), (.5, 'c43440'), (1, 'f07858')])[m]
+    yy, xx = grid(); X, Y_ = xx, yy; q = np.array(bezier([(160, 236, 0), (240, 326, 0), (400, 326, 0), (484, 246, 0)], 41))[:, :2]; D = np.stack([np.hypot(X - a, Y_ - b) for a, b in q]); d, i = D.min(0), D.argmin(0); s.a[d < 11] = hx('1c1430'); m = d < 8; s.a[m] = ramp(clip(.58 - (Y_ - q[i, 1]) / 20 + .16 * (np.abs(Y_ - q[i, 1] + 2) < 1.6)), [(0, '6c1830'), (.5, 'c43440'), (1, 'f07858')])[m]
     for x, y, rx, ry in ((304, 300, 15, 11), (338, 300, 15, 11)): e = np.hypot((X - x) / rx, (Y_ - y) / ry); s.a[e < 1.3] = hx('1c1430'); s.a[(e < 1.1)] = hx('d84048'); s.a[(e < 1.1) & (Y_ < y - 3)] = hx('f07858'); s.a[e < .42] = hx('1c1430')
     e = np.hypot((X - 321) / 11, (Y_ - 302) / 12); s.a[e < 1.3] = hx('1c1430'); s.a[e < 1.] = hx('c43440'); s.a[(e < 1.) & (Y_ < 299)] = hx('f07858'); return done(flakes_(f32(s), 40, 4))
 
@@ -459,7 +459,7 @@ def ready_cup():
     def table(c): c.hull((0, 25, 0), drum(1.8, 27, 34), 'planks'); c.hull((0, 14, 0), drum(11, 3, 14), 'planks2'); c.hull((0, 2, 0), drum(2, 12, 20, 6), 'planks2')
     def cup(c): c.hull((0, 7, 0), drum(6, 6.4, 22, 8.4), 'creamw'); c.hull((0, 13.2, 0), drum(.4, 7.4, 20), 'planks2'); c.tube([(8, 11, 0), (13, 10, 0), (12.4, 4.6, 0), (7, 4, 0)], [1.5], 'creamw'); c.hull((0, .8, 0), drum(.9, 11, 24), 'teal')
     big(s, made(50, 64, chair, 26, 12, 8), 292, 334, 4); f32(s); big(s, made(70, 50, table, 0, 14, 8), 452, 336, 4); f32(s)
-    a, ox, oy = aunt('idle', 0); Y0 = 214; X, Q = xx // 2 * 2 + 1., yy // 2 * 2 + 1.
+    a, ox, oy = aunt('idle', 0); Y0 = 214; X, Q = xx, yy
     d = seg(X, Q, (660, 96), (556, 182)) - 40; s.a[d < 4] = hx('181428'); m = d < 0; s.a[m] = ramp(clip(.66 - (Q - 96 - (X - 660) * -.82) / 130), [(0, '0c3440'), (.5, '2c8c8c'), (1, '84d4c4')])[m]; d = seg(X, Q, (552, 184), (528, 200)) - 34; n = 3 * np.sin(8 * np.arctan2(Q - 192, X - 540)); s.a[d + n < 4] = hx('181428'); m = d + n < 0; s.a[m] = ramp(clip(.52 - (Q - 190) / 74), [(0, '8078a8'), (.5, 'dcdcec'), (1, 'ffffff')])[m]; f32(s)
     big(s, made(34, 26, cup, -14, 18, 6), 446, 234, 4); f32(s)
     for x, y in ((496, 188), (490, 204), (494, 220)): d = seg(X, Q, (x + 26, y - 2), (x, y)) - 9; s.a[d < 4] = hx('181428'); m = d < 0; s.a[m] = ramp(clip(.60 - (Q - y) / 22), [(0, '8078a8'), (.5, 'dcdcec'), (1, 'ffffff')])[m]; s.a[np.hypot(X - x + 6, Q - y) < 4] = hx('3c3040')

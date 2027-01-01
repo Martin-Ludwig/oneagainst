@@ -61,7 +61,7 @@ def spoon():
     import story_yard
     im = Image.fromarray(np.asarray(story_yard.bent_spoon()[0])).convert('RGBA'); im = im.crop(im.getbbox())
     k = min(20 / im.height, 24 / im.width); size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
-    a = np.asarray(im.resize(size, Image.BOX)).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
+    import raster; return raster.shrunk(im, size)
 
 
 def MAPS():
@@ -86,9 +86,9 @@ def TOWNS():
 def mould():
     """The mould of the screen in mould.go: with something in it, and empty. python3 art/act_yard.py paints assets/mould.png."""
     from PIL import Image
-    import story_yard
-    ims = [np.asarray(Image.fromarray(np.asarray(story_yard.form(2., full)[0])).convert('RGBA')) for full in (True, False)]
-    x0, y0, x1, y1 = Image.fromarray(ims[0]).getbbox(); Image.fromarray(np.concatenate([a[y0:y1, x0:x1] for a in ims], 0)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'mould.png'), optimize=True)
+    import raster, story_yard
+    with raster.fine(2): ims = [np.asarray(Image.fromarray(np.asarray(story_yard.form(2., full)[0])).convert('RGBA')) for full in (True, False)]
+    x0, y0, x1, y1 = Image.fromarray(ims[0]).getbbox(); x0, y0 = x0 // 2 * 2, y0 // 2 * 2; x1, y1 = -(-x1 // 2) * 2, -(-y1 // 2) * 2; Image.fromarray(np.concatenate([a[y0:y1, x0:x1] for a in ims], 0)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'mould.png'), optimize=True)
 
 
 if __name__ == '__main__': mould()

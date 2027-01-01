@@ -10,7 +10,7 @@ from clock import drum
 from raster import bezier, hexc, rot, slab
 from scene import noise, ramp
 from stage import *
-from story import big, place
+from story import big, place, wide
 from story_august import rect
 from story_evenfield import her, hum, made, tie
 from story_low import child, grid
@@ -86,7 +86,7 @@ def crooked(name, kind):
     keep = town.finish; got = {}; town.finish = lambda img, n, *a: got.setdefault('a', np.concatenate([np.repeat(img[:1], 20, 0), img]))
     try: getattr(town, 'far_' + kind)(name, lean=.055, mixed=True)
     finally: town.finish = keep
-    a = clip(got['a']); a = np.dstack([a, np.ones(a.shape[:2])]); return np.kron(a[::2, ::2], np.ones((2, 2, 1))).astype(np.float32)
+    a = clip(got['a']); a = np.dstack([a, np.ones(a.shape[:2])]); return a.astype(np.float32)
 
 
 def street(name='avenue', things=lambda x, k: False, after=False, **kw): return f32(place(name, rays=.35, show=things, far=crooked(name, name) if after else None, **kw))
@@ -136,7 +136,7 @@ def medals():
             x, y = 34 + 34 * i + 17 * (j % 2), 24 + 42 * j
             if np.hypot(x - 188, (y - 58) * 1.1) < 48: continue
             town.rosette(a, x, y, 1.05, ('b494e4', '74b8ac', 'e8b850', '88a8dc')[(i * 3 + j) % 4])
-    town.rosette(a, 188, 50, 3.1, '9470d0', 'fff8e0'); town.cup(a, 188, 60, .8); s.a[:] = np.kron(a[:240, :320], np.ones((2, 2, 1))); s.a *= .92; f32(s); yy, xx = grid(); m = yy > 296; s.a[m] = hx('8c98a8'); m = (yy > 290) & (yy < 298); s.a[m] = hx('b07c50'); f32(s); s.glow(376, 100, 260, 240, 'fff4c8', .4); f32(s)
+    town.rosette(a, 188, 50, 3.1, '9470d0', 'fff8e0'); town.cup(a, 188, 60, .8); s.a[:] = wide(a[:240, :320])[..., :3]; s.a *= .92; f32(s); yy, xx = grid(); m = yy > 296; s.a[m] = hx('8c98a8'); m = (yy > 290) & (yy < 298); s.a[m] = hx('b07c50'); f32(s); s.glow(376, 100, 260, 240, 'fff4c8', .4); f32(s)
     im, ox, oy = baker.baker('happy'); big(s, (im, ox, oy), 540, 330, 3, True); big(s, riva('rest', 1), 84, 332, 4); big(s, tau('rest', 1), 236, 334, 4); return done(f32(s))
 
 

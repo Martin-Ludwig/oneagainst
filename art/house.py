@@ -5,7 +5,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import scene_house as sh
+import build, raster, scene_house as sh
 
 SWING = 15.  # degrees that they hang out of line with the wall
 GLASS = ['kkkkkkkkkkkkkk    ', 'kwwwwwwwwwwwwk    ', 'kg..........gkkkk ', 'kg..........gk  kk', 'kg..........gk   k', 'kg..........gk   k', ' kg........gk   kk', ' kg........gkkkkk ', '  kg......gk      ', '   kggggggk       ', ' kkkkkkkkkkkkkk   ', ' kmmmmmmmmmmmmk   ', '  kkkkkkkkkkkk    ']
@@ -27,9 +27,10 @@ def cup(n):
     return a
 
 
+@raster.fine(2)
 def main():
-    sheet = np.zeros((240, 504, 4), np.uint8)
-    def lay(im, x, y): sheet[y:y + im.shape[0], x:x + im.shape[1]] = im
+    sheet = np.zeros((480, 1008, 4), np.uint8)
+    def lay(im, x, y): im = build.sharp(im); sheet[2 * y:2 * y + im.shape[0], 2 * x:2 * x + im.shape[1]] = im
     for i, swing in enumerate((-SWING, 0, SWING)):  # to the right, straight, to the left
         lay(as_bytes(sh.lamp(swing)[0]), 150 * i, 0); lay(as_bytes(sh.lamp(swing, bare=True)[0]), 150 * i, 74)
         lay(as_bytes(sh.frame('hills', swing, 12., 8.)[0]), 84 * i, 148); lay(as_bytes(sh.frame('tea', swing)[0]), 252 + 84 * i, 148)

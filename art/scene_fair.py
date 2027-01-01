@@ -6,6 +6,8 @@ edges: where they fight there is only dark glass.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import xbr
+import raster
 from scipy.ndimage import gaussian_filter as gf
 import clock, depth
 from depth import HORIZON, write
@@ -105,6 +107,7 @@ def shards(a):
     c.cut(h - 3); return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), w / 2, h - 4)
 
 
+@raster.fine(2)                                                                 # its pixels are those of the screen
 def mid():
     with ProcessPoolExecutor() as ex:
         jobs = [ex.submit(f, a) for f, l in ((mirror, MIRRORS), (stall, STALLS), (shards, SHARDS)) for a in l]; write('fair', [j.result() for j in jobs], 'scene_fair.py')
@@ -124,11 +127,11 @@ def ground():
     img = clamp(img + np.round(lam * 6) / 6)
     seam = (np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb)) * s / d < .62) & (d < 9); img[seam] = img[seam] * .45 + C('100c24') * .3
     lit = (np.minimum(fa, 1 - fb) * s / d < 1.6) & ~seam & (d < 4) & (fine > .5); img[lit] = clamp(img[lit] * 1.2 + .05)
-    img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0; side = X / W
+    img = xbr.double(img); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0; side = X / W
     img = clamp(img + (np.interp(Y, [226, 262, 310], [1, .6, 0]) * clamp(1 - side * 2.4))[..., None] * .12 * C('ff9850'))
     shade = np.interp(Y, [226, 300, 326, 350, 480], [.95, 1, .66, .32, .12])[..., None]; img = clamp(img * (shade + (1 - shade) * C('181430') * .5) + (1 - shade) * C('100c24') * .5)
     img = over(img, np.broadcast_to(C('5c3c70'), img.shape), np.interp(Y, [226, 262], [.5, 0]))
-    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + blur(img, 2.8) * soft
     focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     save('fair_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 3), quant=4, colours=200)
 
