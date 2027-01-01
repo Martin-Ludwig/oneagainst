@@ -154,7 +154,7 @@ var nowServing = Area{
 		"Inspector Stamp: So I will take that place.",
 		"Inspector Stamp: If I win, I pack this world tonight.",
 		"Tau: And if I win, you unpack it.",
-		"Riva: Win it, please.",
+		"Riva: Then please win.",
 	},
 	Challenges: []Challenge{
 		{bossKey, Goal{Text: "Beat " + inspector.Name, reached: (*Run).won}},

@@ -31,6 +31,10 @@ Für jede Saga (Martin, 31.12.2026), beim Planen festlegen, welcher Akt es ist:
 2. **Ein Akt geht schief:** Er endet schlechter, als er anfing, und das bleibt mindestens den nächsten Akt über so. Beim Spielen verliert man dadurch nichts.
 3. **Nicht jeder Akt bekommt ein Schlussbild:** `Last` weglassen, wo der Akt schon gut endet, etwa bei jedem dritten.
 
+## Wer die Geschichte prüft
+
+Erst der Schreiber selbst, dann die QA, dann der Game Designer. Die QA liest Aktkarte und Texte, bevor etwas geplant oder gezeichnet wird: zuerst die Geschichte (typisches Muster, naheliegender Plot, Lösung durch eine Tat, die etwas kostet), dann jede Zeile nach `docs/text-qa.md`, angefangen mit der Probe „Geradeheraus“. Der Schreiber bekommt höchstens fünf Punkte, Sätze bessert die QA selbst aus.
+
 ## Ablauf
 
 Mit einer neuen Saga braucht die Sternkarte eine neue Seite: Im ersten Akt einfach `Region` mit dem neuen Namen angeben, sie entsteht von selbst. Neue Bilder gehören nur in `art/act_<name>.py`, nie in gemeinsame Skripte.

@@ -460,7 +460,7 @@ var insideAct = Act{
 	World: insideWorld,
 	Gems: []Gem{
 		{Set: setByID("carpet"), Stone: "Charoite", Talk: "It swirls like a blanket in the wash.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe moves, like an eye looking away.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe looks the other way.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("porch"), Stone: "Snow Quartz", Talk: "It's as white as breath on a window.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{

@@ -344,7 +344,7 @@ var courseAct = Act{
 	World: courseWorld,
 	Gems: []Gem{
 		{Set: setByID("tasteless"), Stone: "Thulite", Talk: "It's as pink as jam.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-		{Set: setByID("larder"), Stone: "Taaffeite", Talk: "Nobody else noticed that it's different, but I did.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("larder"), Stone: "Taaffeite", Talk: "Nobody but me noticed it's different.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"tasteless": "Runner-Up Radish: It's only half a sandwich. So it didn't quite make it, either.",

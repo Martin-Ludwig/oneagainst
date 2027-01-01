@@ -243,7 +243,7 @@ var (
 		}, When: since("pins"), Soon: true},
 		{Key: "act45_both_are_true", World: "stove", Lines: []string{
 			"Tau: She was right about the kicking.",
-			"Riva: Yes, she was. But she also sells candles to people who are sitting in the dark.",
+			"Riva: I know. But she also sells candles to people who are sitting in the dark.",
 		}, When: since("ribbons"), Soon: true},
 	}
 	titleMornings = []lineOfDay{

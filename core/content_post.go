@@ -99,7 +99,7 @@ var postAreas = []Area{
 			"The String: But one of my ends wants it, and the other one wants it too.",
 			"The String: As long as they both pull, nobody finds out that it was for somebody else.",
 			"Riva: That's a lot of work for a bit of string.",
-			"The String: I'm not just a bit of string. Because of me, forty people sit in one room and talk to each other.",
+			"The String: I'm more than a bit of string. Because of me, forty people sit in one room and talk to each other.",
 			"Tau: We'll open it for everybody.",
 			"The String: And once I'm untied, I'm only a bit of string. So I won't let you do it without a fight.",
 		}, Challenges: []Challenge{

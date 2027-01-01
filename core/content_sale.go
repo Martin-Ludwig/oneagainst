@@ -330,7 +330,7 @@ var saleAct = Act{
 	Host:  saleTale,
 	Gems: []Gem{
 		{Set: setByID("longreceipt"), Stone: "Ulexite", Talk: "Lay it on a page, and the words climb up.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("counting"), Stone: "Rutile Quartz", Talk: "There's a gold thread inside. Who sewed it in there?", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("counting"), Stone: "Rutile Quartz", Talk: "There's gold thread in it. Who sewed it in?", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"longreceipt": "Emil: The Baron would say two coins. No, he'd say three, because of the note.",

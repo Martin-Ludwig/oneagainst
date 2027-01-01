@@ -69,7 +69,7 @@ var sinkAreas = []Area{
 			"Tau: I'm sorry. How do you feel?",
 			"The Sponge: Nobody has ever asked me that.",
 			"Riva: And now you're going to tell him, aren't you?",
-			"The Sponge: I have soaked everything up for years. Now it all has to come out, and you must fight it.",
+			"The Sponge: I have soaked everything up for years. Now it all has to come out, and you are standing in the way.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Sponge")},
 			{"current", counted(currentKey, 25, "Ride the current 25 times")},
