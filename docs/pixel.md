@@ -35,7 +35,7 @@ sonst wäre ein Kampf in sich uneinheitlich.
 
 | Teil | Korn | Regel |
 |---|---|---|
-| Karte der Green World mit Figuren, Zeichen und Fundstücken | 1 | erfüllt |
+| Karten der ersten drei Welten mit Figuren, Zeichen und Fundstücken | 1 | erfüllt |
 | Übrige Karten | 1 (xBR) | Übergang |
 | Freie Karte mit Figuren | 1 | erfüllt |
 | Boden im Kampf | 1 | erfüllt |

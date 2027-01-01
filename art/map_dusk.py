@@ -136,7 +136,7 @@ def paint(open_way=False):
     s.a[(np.abs(np.sin((yy + 5 * np.sin(xx / 11) + 20 * n) / 4.4)) < .16) & (kind == 4) & ~sea] *= .84                  # dunes
     s.a[(np.abs(fine - .5) < .014) & (kind == 5) & ~sea] = rgb('6c98c8') / 255                                       # cracks in the ice
     s.a[(land < .19) & ~sea] = rgb('e8b8a0') / 255
-    cliff = sea & np.roll(~sea, 3, 0); s.a[cliff] = rgb('5c3c64') / 255; foam = sea & ~cliff & (np.roll(~sea, 5, 0) | np.roll(~sea, 2, 1) | np.roll(~sea, -2, 1)) & (xx > 1) & (xx < W - 2) & (yy > 5) & (yy < LAND - 2); s.a[foam] = rgb('ffdcc8') / 255
+    paint.water = sea; cliff = sea & np.roll(~sea, 3, 0); s.a[cliff] = rgb('5c3c64') / 255; foam = sea & ~cliff & (np.roll(~sea, 5, 0) | np.roll(~sea, 2, 1) | np.roll(~sea, -2, 1)) & (xx > 1) & (xx < W - 2) & (yy > 5) & (yy < LAND - 2); s.a[foam] = rgb('ffdcc8') / 255
     sand, town = ('ffe4b8', 'd4b8f0') if open_way else ('8c7090', '584c88')
     for r, c in ((4.8, '34244c'), (3.3, sand)):
         m = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0) < r; col = np.broadcast_to(rgb(c) / 255, s.a.shape).copy(); col[kind == 1] = rgb('241c40' if r > 4 else town) / 255; s.a[m] = col[m]

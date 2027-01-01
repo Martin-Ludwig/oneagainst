@@ -13,7 +13,7 @@ import (
 // heroes walk behind a tree or a house: what stands nearer is drawn once more over them.
 
 // tiltedMaps are the maps that have one.
-var tiltedMaps = []string{"map_green", "map_green_1"}
+var tiltedMaps = []string{"map_green", "map_green_1", "map_dusk", "map_dusk_1", "map_low", "map_low_1", "map_low_2"}
 
 func feetOf(name string) string { return name + "_feet" }
 

@@ -2,6 +2,8 @@ package main
 
 import (
 	"image/color"
+	"slices"
+	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -28,7 +30,10 @@ func TestNothingHidesTheHeroesAtAPlace(t *testing.T) {
 		if feet.w != screenWidth || feet.h != mapHeight {
 			t.Fatalf("%s: %d x %d", name, feet.w, feet.h)
 		}
-		for _, s := range core.Worlds[0].Spots {
+		for _, s := range worldOfMap(name).Spots {
+			if s.Stop != nil && s.From != "" {
+				continue
+			}
 			hidden := 0
 			for _, r := range feet.inFront(int(s.At.X)-44, int(s.At.Y)-32, 62, 44, int(s.At.Y)+12) {
 				hidden += r.w
@@ -38,4 +43,10 @@ func TestNothingHidesTheHeroesAtAPlace(t *testing.T) {
 			}
 		}
 	}
+}
+
+// worldOfMap is the world that a map such as map_low_1 belongs to.
+func worldOfMap(name string) *core.World {
+	id, _, _ := strings.Cut(strings.TrimPrefix(name, "map_"), "_")
+	return &core.Worlds[slices.IndexFunc(core.Worlds, func(w core.World) bool { return w.ID == id })]
 }
