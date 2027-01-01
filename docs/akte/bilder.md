@@ -23,3 +23,7 @@ Die Bilder sind schon gezeichnet. Du bringst sie ins Spiel, du malst nichts um. 
 `CGO_ENABLED=0 go test .` und `GOOS=js GOARCH=wasm go vet .` sind sauber. Die Tests sagen genau, welches Bild fehlt. Nie `go test ./core` ganz, es rechnet lange.
 
 Antworte in höchstens zehn Zeilen: was angeschlossen ist, welches Bild fehlt, was in den Notizen unklar war. Fehlt eine Zeichnung, male keine eigene, sondern sag es.
+
+## Augen
+
+Menschen bekommen ihre Augen mit `Rig.face` (es ruft `Canvas.eye` in `art/raster.py`). Das Auge wird in den fertigen Kopf gemalt: Es nimmt das Licht der Haut um es herum, unten ist es rund, oben liegt der Schatten des Lids, und was vom Haar verdeckt ist, bleibt Haar. Nie Weiß und Braue als `dot` auf ein Gesicht setzen, das sieht aufgeklebt aus.

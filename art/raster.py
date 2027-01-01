@@ -232,13 +232,13 @@ class Canvas:
         light = .74 + .26 * min(1, (np.mean(near) if near else top) / max(top - 1, 1)); dark = ramp[0]
         def put(X, Y, c, hair=False):
             if not on(X, Y): return
-            if MM[Y, X] != face and hair: c = np.array(mats[names[MM[Y, X]]][0][0], float)
+            if MM[Y, X] != face and hair: c = np.array(mats[names[MM[Y, X]]][0][0], float) * .62
             img[Y, X] = (*np.clip(c, 0, 255).astype(int), 255)
         ink = dark * .45 + np.array([14, 8, 20]) * .55; iris = np.array(iris, float)
         if shut:
             for X in range(x, x + w): put(X, y + tall // 2 + 1, ink, True)
             return
-        white = np.array([250, 246, 244.]) * light; shade = white * .78 + dark * .2
+        white = np.array([250, 246, 244.]) * light; shade = white * .87 + dark * .1
         for X in range(x, x + w):
             for Y in range(y, y + tall):
                 edge = X == x and w > 2
