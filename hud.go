@@ -79,6 +79,7 @@ type hud struct {
 	feet                                                canvas                  // where everything on the map stands, see mapfront.go
 	fine                                                bool                    // signs in the pixels of the map
 	pair                                                rl.Texture2D            // the heroes on a map
+	signs                                               rl.Texture2D            // on a map, see art/signs.py
 	fineSheet                                           rl.Texture2D            // the signs, smoothed
 	feetFor                                             string                  // the map it belongs to
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
@@ -99,7 +100,7 @@ type hud struct {
 }
 
 func newHUD() *hud {
-	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
+	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), signs: loadTexture("map_signs", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
 		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint), tin: loadTexture("tin", rl.FilterPoint)}
 }
 

@@ -136,10 +136,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 
 // ready is a small star around x, y: a reward waits.
 func (h *hud) ready(x, y float32) {
-	r := 12 + round(2*pulse(0.8))
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+2, ink)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r, amber)
-	h.stampMark("star", x+1, y+1, 1, ink)
+	h.mapSign("ready", x, y-round(2*pulse(0.8)))
 }
 
 // good draws what the trader sells around x, y.

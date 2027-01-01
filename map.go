@@ -336,24 +336,26 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	switch state := p.Spot(s); {
 	case s.Stop != nil:
 		if i != m.Focus && state != core.SpotFound { // the hero halts here, a step larger than the others
-			r := 7 + round(pulse(0.6))
-			diamond(x, y, r+4, ink)
-			diamond(x, y, r, ivory)
+			name := "stop"
+			if pulse(0.6) > 0.5 {
+				name = "stop_large"
+			}
+			h.mapSign(name, x, y)
 		}
 		h.find(m.World, p, s, state == core.SpotFound)
 	case state == core.SpotShut:
 		if i == m.Focus { // the hero stays where they are
 			h.corners(core.Rect{X: s.At.X - 34, Y: s.At.Y - 40, W: 68, H: 60})
 		}
-		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
+		h.mapSign("lock", x, y-10)
 	case s.Quiet():
-		pinTip(signX, signY+15)
-		h.quietSign(s, signX, signY, 17)
+		h.mapSign("pin", signX, signY+25)
+		h.quietSign(s, signX, signY, "")
 		if p.Rewards(m.World, s) {
 			h.ready(signX+18, signY-14)
 		}
 	default:
-		h.fightSign(signX, signY, 22, state == core.SpotFound)
+		h.fightSign(signX, signY, "", state == core.SpotFound)
 		if p.Rewards(m.World, s) {
 			h.ready(signX-20, signY-16)
 		} else if a := s.Area(); a != nil && p.CrumbWaits(a) {
@@ -377,7 +379,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		}
 	}
 	if s == m.Next {
-		pointer(signX, signY-30+round(4*pulse(0.8)))
+		h.arrow(signX, signY-30+round(4*pulse(0.8)))
 	}
 }
 
@@ -402,51 +404,29 @@ func (h *hud) spotName(p *core.Profile, m *core.Map) {
 }
 
 // wanted is a round sign with an exclamation mark: somebody has asked for help there.
-func (h *hud) wanted(x, y float32) {
-	at := rl.Vector2{X: x, Y: y}
-	rl.DrawCircleV(at, 14, ink)
-	rl.DrawCircleV(at, 11, gold)
-	box(x-2, y-7, 4, 8, ink)
-	box(x-2, y+3, 4, 4, ink)
-}
+func (h *hud) wanted(x, y float32) { h.mapSign("wanted", x, y) }
 
-// fightSign is a square with crossed swords around x, y.
-func (h *hud) fightSign(x, y, r float32, beaten bool) {
-	box(x-r-2, y-r-2, 2*r+4, 2*r+4, ink)
-	box(x-r, y-r, 2*r, 2*r, amber)
-	z := float32(2)
-	if r < 20 {
-		z = 1
-	}
-	h.stampMark("swords", x, y, z, ink)
+// fightSign is a square with crossed swords around x, y. The size is "", "_guide" or "_bar".
+func (h *hud) fightSign(x, y float32, size string, beaten bool) {
+	h.mapSign("fight"+size, x, y)
 	if beaten {
-		h.mark("check", x+r-2, y-r+14, 2, solid, gold)
+		h.mapSign("check", x+mapSigns["fight"+size].Width/2-6, y-mapSigns["fight"+size].Height/2+4)
 	}
 }
 
-// quietSign is a round sign around x, y with what the place is.
-func (h *hud) quietSign(s *core.Spot, x, y, r float32) {
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+4, ink)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+2, rl.White)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r, calm)
+// quietSign is a round sign around x, y with what the place is. The size is "" or "_bar".
+func (h *hud) quietSign(s *core.Spot, x, y float32, size string) {
 	name := "ship"
 	if s.Town() {
 		name = "house"
 	}
-	h.stampMark(name, x, y, 1, rl.White)
+	h.mapSign(name+size, x, y)
 }
 
-// pinTip points from a round sign down to its place.
-func pinTip(x, y float32) {
-	for _, pass := range [...]struct {
-		grow float32
-		c    rl.Color
-	}{{2, ink}, {0, rl.White}} {
-		for k := range 6 {
-			half := float32(12-2*k) + pass.grow
-			box(x-half, y+float32(k)*2, 2*half, 2+pass.grow, pass.c)
-		}
-	}
+// mapSign draws a sign of art/signs.py around x, y.
+func (h *hud) mapSign(name string, x, y float32) {
+	src := mapSigns[name]
+	rl.DrawTextureRec(h.signs, src, rl.Vector2{X: round(x - src.Width/2), Y: round(y - src.Height/2)}, rl.White)
 }
 
 // stampMark draws a mark with its middle at x, y and without an edge.
@@ -502,20 +482,8 @@ func twinkle(x, y float32) {
 	box(x-3, y-3, 6, 6, rl.White)
 }
 
-// pointer is an arrow that shows down to x, y.
-func pointer(x, y float32) {
-	for _, pass := range [...]struct {
-		grow float32
-		c    rl.Color
-	}{{3, ink}, {0, amber}} {
-		g := pass.grow
-		box(x-5-g, y-30-g, 10+2*g, 14+2*g, pass.c)
-		for k := range 7 {
-			half := float32(14 - 2*k)
-			box(x-half-g, y-16+float32(k)*2-g, 2*half+2*g, 2+2*g, pass.c)
-		}
-	}
-}
+// arrow shows down to x, y.
+func (h *hud) arrow(x, y float32) { h.mapSign("pointer", x, y-16) }
 
 // barWide is the room for words in the bar, beside its three buttons.
 const barWide = 280
@@ -535,10 +503,10 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	title := float32(18)
 	switch { // the same sign as on the map
 	case s.Quiet():
-		h.quietSign(s, 34, 411, 12)
+		h.quietSign(s, 34, 411, "_bar")
 		title = 58
 	case a != nil:
-		h.fightSign(32, 412, 12, false)
+		h.fightSign(32, 412, "_bar", false)
 		title = 54
 	}
 	h.fitted(p.Title(s), title, 402, 3, barWide+18-title, ivory)
