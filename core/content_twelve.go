@@ -21,7 +21,7 @@ const (
 
 	textHandAgain        = "Riva: The hand's jumping again."
 	textMindTheThird     = "Riva: That's borrowed time. Mind the third one."
-	textTwelveToGo       = "Nearly: Twelve to go. I'm counting for you, it's good practice."
+	textTwelveToGo       = "Nearly: Twelve to go. I'll count for you, because it's good practice for me."
 	textOneNotNervous    = "Nearly: One. I'm not nervous."
 	textLookedAtMe       = "Eleven Fifty-Nine: You looked at me just then. I felt it."
 	textSomebodyBehindMe = "Eleven Fifty-Nine: Is there somebody behind me? No? Good."
@@ -63,7 +63,7 @@ var (
 
 var twelveAreas = []Area{
 	{Set: setByID("lastminute"), Trick: newCountdown, Also: []func() Trick{newKnot, newJump}, Hails: []string{"Snooze: I'm nearly up. Give me five more minutes."}, After: "notmet", Rank: 67,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Wedding", "The Rain"}, Line: "Nearly: Left is somebody's wedding. On the right it only rains."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Wedding", "The Rain"}, Line: "Nearly: The left way goes to somebody's wedding. On the right it's just raining."},
 		Supplies: 9, Stages: 10, Gold: 86, Guests: []EnemyKind{lateThought, lateEgg, latePolisher}, Words: []string{
 			"Eleven Fifty-Nine: I am the last minute of Thursday. Please do not push, I am not going anywhere.",
 			"Nearly: You only have to end. Then it's midnight, and that's where I come in.",
@@ -150,11 +150,11 @@ var twelveTale = Tale{
 	{"wake_the_others", "Snooze", "Could you wake the others? They've been in bed since Thursday.", beatFoes(20, "lastminute"), Reward{Gold: 1280, Supplies: 6},
 		[]string{"Snooze: I'd do it myself, but I'm still lying down. Twenty of them, and I'll put one foot on the floor."},
 		[]string{"Snooze: They're all up. I'll join them in five minutes, and this time I mean it."}},
-	{"nobody_is_listening", "Egg Timer", "I was finished many Thursdays ago. Could you tell somebody?", winFights(15, "lastminute"), Reward{Gold: 1280, Supplies: 6},
+	{"nobody_is_listening", "Egg Timer", "I finished timing many Thursdays ago. Could you tell somebody?", winFights(15, "lastminute"), Reward{Gold: 1280, Supplies: 6},
 		[]string{"Egg Timer: There's so much noise in this tower. When you win, it's quiet for a moment, and I could ring."},
 		[]string{"Egg Timer: Somebody heard me. The egg was hard, but she ate it anyway."}},
 	{"they_were_humming", "Leftover Minute", "Would you win a few fights near me? I might recognise a face.", winFights(15, "timepile"), Reward{Gold: 1300, Supplies: 6},
-		[]string{"Leftover Minute: I only know that I was in a kitchen. Whoever it was, they were humming."},
+		[]string{"Leftover Minute: I only remember that I was in a kitchen, and somebody was humming."},
 		[]string{"Leftover Minute: She came up the stairs humming, and I knew straight away. I'm going home with Foundry Mother."}},
 }
 
@@ -193,7 +193,7 @@ var twelveVisits = []Scene{
 	{Key: "twelve", After: "rushhour", Slides: []Slide{
 		{Key: "twelve_a_nice_one", Lines: []string{
 			"Eleven Fifty-Nine: That was a nice one, was it not?",
-			"Tau: That was the longest one we ever had.",
+			"Tau: Yes, and the longest one we've ever had.",
 		}},
 		{Key: "twelve_the_hands_touch", Stands: 3 * time.Second},
 		{Key: "twelve_the_little_door_opens", Button: "Call"},
@@ -210,7 +210,7 @@ var twelveVisits = []Scene{
 		{Key: "twelve_going_to_bed", Lines: []string{"Miller: Eleven fifty-eight. Eleven fifty-nine. Twelve. And now I'm going to bed."}},
 	}},
 	{Key: "friday", After: "rushhour", Slides: []Slide{
-		{Key: "twelve_by_itself", Lines: []string{"Emil: It came off by itself."}},
+		{Key: "twelve_by_itself", Lines: []string{"Emil: The page came off by itself."}},
 		{Key: "twelve_may_i", Lines: []string{
 			"Riva: I'd like to do something with your bowl. May I?",
 		}},
@@ -222,7 +222,7 @@ var twelveVisits = []Scene{
 		}},
 		{Key: "twelve_miss_them_a_bit", Lines: []string{
 			"Tau: All those Thursdays, just the two of us. I'll miss them a bit.",
-			"Riva: There's one next week. I can wait for it again.",
+			"Riva: There's another one next week, and I can wait for it again.",
 		}},
 		{Key: "twelve_one_minute_twice", Asks: minuteTwiceKey, Choices: []string{"The landing", "The first breakfast", "The feast"}, Lines: []string{"Emil: If you could have one minute twice, which one would you take?"}},
 		{Key: "twelve_more_salt", Lines: []string{
@@ -243,7 +243,7 @@ var (
 		{Key: "twelve_raining_on_the_third_floor", Lines: []string{
 			"The Timekeeper: There is breakfast on my stairs, and on the third floor it is raining.",
 			"Riva: Last time we went in one after the other.",
-			"Tau: This time we don't.",
+			"Tau: This time we'll go in together.",
 		}},
 		{Key: "twelve_stopped_it_once", Lines: []string{
 			"The Timekeeper: I stopped this clock once, with your engine. I am not proud of it. Today I did not touch it.",
@@ -259,7 +259,7 @@ var (
 	twelveMindTheCake = Scene{Key: "mind_the_cake", Slides: []Slide{
 		{Key: "twelve_mind_the_cake", Lines: []string{
 			"Rush Hour: Hello! Sorry! Hello! Mind the cake!",
-			"Nearly: I have to get to that little door. Then I can call it.",
+			"Nearly: I have to get to that little door. Then I can call twelve.",
 		}},
 	}}
 	twelveEnding = Scene{Key: "both_came_at_once", Slides: []Slide{

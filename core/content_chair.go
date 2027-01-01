@@ -39,15 +39,15 @@ const (
 
 	TextShowEverything = "Show everything"
 
-	textWatchHands    = "Riva: Watch their hands. You don't need the words."
+	textWatchHands    = "Riva: Just watch their hands. We don't need to hear them."
 	textARabbit       = "The Eraser: There was a rabbit here. It was a small one."
-	textSignHere      = "The Reflection: Sign here, please. Don't look at my face."
-	textOnlyHums      = "Now it only hums."
+	textSignHere      = "The Reflection: Sign here, please. And don't look at my face."
+	textOnlyHums      = "Now the horn only hums."
 	textLoudEverybody = "Emil: Loud, everybody! He asked for it!"
-	textThatOneShut   = "Colonel Latch: That one is shut now."
-	textWholeSlope    = "Lookout: Now! The whole slope's coming down!"
-	textNeonAlley     = "Tau: That's Neon Alley."
-	textMyChimney     = "Smith: And that's my chimney."
+	textThatOneShut   = "Colonel Latch: I have locked that one now."
+	textWholeSlope    = "Lookout: Look out! All the snow on the slope is coming down!"
+	textNeonAlley     = "Tau: That's a door to Neon Alley."
+	textMyChimney     = "Smith: And I can see my chimney through that one."
 )
 
 // What the ship says about the dents, with the real number of tins.
@@ -94,15 +94,15 @@ var (
 
 var chairAreas = []Area{
 	{Set: setByID("whitepage"), Hush: NoNames, Also: []func() Trick{newKnot, newTracks}, Opening: chairOwnTrack, After: "ringroom", Rank: 43,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"White", "Deeper White"}, Line: "Lamplighter: It's all white. That way's just a bit deeper."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"White", "Deeper White"}, Line: "Lamplighter: It's white everywhere. The snow's just a bit deeper that way."},
 		Supplies: 9, Stages: 10, Gold: 51, Guests: []EnemyKind{whiteLamplighter, whiteHare}, Words: []string{
 			"The Eraser: There was a track here a moment ago. I've made it nice and flat.",
 			"Riva: That was the one we were following.",
-			"The Eraser: People follow tracks, and then they get lost. If there aren't any, nobody goes anywhere.",
+			"The Eraser: People follow tracks and get lost. If there aren't any tracks, nobody goes anywhere.",
 			"Tau: But our friend's out there, and now we don't know the way.",
-			"The Eraser: Then stay here, that's the safest. I'll go over yours as well.",
+			"The Eraser: Then stay here, that's the safest. I'll wipe out your tracks as well.",
 			"Riva: Please don't. We need them to get back.",
-			"The Eraser: I've got to. I do every stretch twice.",
+			"The Eraser: No, I have to wipe them out. I do every bit of the path twice.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Eraser")},
 			{"tracks", counted(tracksKey, 40, "Leave 40 tracks")},
@@ -113,13 +113,13 @@ var chairAreas = []Area{
 	{Set: setByID("windows"), Hush: NoNumbers, Also: []func() Trick{newKnot, newCosts}, Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Wall", "In the Light"}, Line: "Riva: Along the wall it's dark. In the light they see us."},
 		Supplies: 9, Stages: 10, Gold: 52, Guests: []EnemyKind{windowsPhantom, windowsOwl}, Words: []string{
-			"The Reflection: Good evening, sir, madam. Parcel for you? Or is it the green hat today?",
+			"The Reflection: Good evening, sir, madam. A parcel for you? Or are you here for the green hat today?",
 			"Tau: Wim? Is that you?",
-			"The Reflection: I'm what he shows people at the window. There's a hat for each visit, so nobody has to ask.",
-			"Riva: I had 399 of those. We'd like to see him without one.",
-			"The Reflection: Nobody's ever wanted that. If they saw him, they might say that he can go.",
-			"Tau: We won't say that.",
-			"The Reflection: Everybody says that. I'm keeping the hats on.",
+			"The Reflection: People see me at the window instead of him. I have a hat for each visit, so nobody has to ask.",
+			"Riva: I had 399 of those visits. We want to see him without a hat.",
+			"The Reflection: Nobody has ever wanted that. If they saw him, they might tell him to leave.",
+			"Tau: We won't tell him that.",
+			"The Reflection: Everybody says that. So the hats stay on.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Reflection")},
 			{"big", counted(bigHitKey, 40, "Land 40 moves that cost energy")},
@@ -177,10 +177,10 @@ var chairNights = map[string][]Night{
 // chairTale holds nothing up.
 var chairTale = Tale{
 	{"make_a_path", "Footprint", "Could you make some more of us? I'm the only one here.", countUp(tracksKey, 20, "whitepage", "Leave 20 tracks", "tracks"), Reward{Gold: 740, Supplies: 6},
-		[]string{"Footprint: Hit right after they do, and you leave a deep one. Twenty of us would be a path."},
+		[]string{"Footprint: Hit right after they do, and you leave a deep footprint. Twenty of us would make a path."},
 		[]string{"Footprint: We're a path now. People ask us for directions."}},
 	{"wave_for_me", "Phantom", "Could you wave to my guests for me? I'm too nervous.", beatFoes(20, "windows"), Reward{Gold: 760, Supplies: 6},
-		[]string{"Phantom: The curtains keep closing in front of them. If you hold those off, they can see me wave."},
+		[]string{"Phantom: The curtains keep closing, so my guests can't see me. Please stop the curtains, and I can wave."},
 		[]string{"Phantom: They waved back. All of them. I had to sit down for a moment."}},
 }
 
@@ -204,21 +204,21 @@ var chairSpots = []Spot{
 
 var chairFinds = []Part{
 	{Key: "one_long_track", Area: "whitepage", Name: "One long track", Clue: "It goes up to a window, and it stops there.",
-		Lines: []string{"The Eraser: That's a good path you've made. I think I'll leave it."}},
-	{Key: "his_notebook", Area: "windows", Name: "Notebook", Clue: "I know what everybody likes to eat.",
+		Lines: []string{"The Eraser: You've made a good path there. I think I won't wipe it out."}},
+	{Key: "his_notebook", Area: "windows", Name: "Notebook", Clue: "He wrote down what everybody likes to eat.",
 		Lines: []string{"The Reflection: He writes everything down in there, and he has never shown it to anybody."}},
 }
 
 var chairVisits = []Scene{
 	{Key: "every_window", After: "whitepage", Slides: []Slide{
-		{Key: "chair_every_window", Lines: []string{"Tau: It goes to the next window, and to the next. He's looked in at every one of them."}},
+		{Key: "chair_every_window", Lines: []string{"Tau: His footprints go from one window to the next. He's looked in at every one of them."}},
 	}},
 	{Key: "no_trumpet", After: "windows", Slides: []Slide{
 		{Key: "chair_foggy_window", Stands: 3 * time.Second},
-		{Key: "chair_last_page", Lines: []string{"Nobody has asked me what I like. I am not cross about it."}},
+		{Key: "chair_last_page", Lines: []string{"Nobody has asked me what I like to eat. I am not cross about it."}},
 		{Key: "chair_no_trumpet", Lines: []string{
 			"Riva: No trumpet this time.",
-			"Tau: No trumpet. And I'm taking the sandwich.",
+			"Tau: No, no trumpet. And I'm taking the sandwich with me.",
 		}},
 	}},
 }
@@ -233,18 +233,18 @@ var (
 		{Key: "chair_all_the_tins", Stands: 3 * time.Second},
 		{Key: "chair_cut_in_the_middle", Lines: []string{
 			"Tau: Somebody's had a bite here. But this side's been cut, right down the middle.",
-			"Tau: He packed for two. Every day.",
+			"Tau: He packed lunch for two. Every day.",
 		}},
 		{Key: "chair_dents", Lines: []string{"Ship: I have 214 small dents beside my hatch. I took them for hail."}},
 		{Key: "chair_corner", Button: "Hold it there"},
 		{Key: "chair_it_fits", Lines: []string{
-			"Riva: The corner fits. It fits every single one of them.",
-			"Tau: He knocked.",
+			"Riva: The cut corner fits into the dents in the ship. It fits every single one of them.",
+			"Tau: So he was knocking with his lunch tin.",
 		}},
 		{Key: "chair_silence", Stands: 3 * time.Second},
 		{Key: "chair_so_quietly", Lines: []string{
-			"Riva: And he knocked so quietly that he could say he hadn't.",
-			"Tau: Let's go and find him. And this time we don't call.",
+			"Riva: And he knocked so quietly that he could always say he hadn't.",
+			"Tau: Let's go and find him. And this time we don't call out for him.",
 		}},
 	}}
 	chairOwnTrack = Scene{Key: "own_track", Slides: []Slide{
@@ -257,11 +257,11 @@ var (
 		{Key: "chair_our_kitchen", Lines: []string{
 			"Riva: That's our kitchen. I can see my spoon.",
 			"Tau: It looks so warm from here.",
-			"Riva: You can't hear anything, though. You'd think that nobody in there was missing you.",
+			"Riva: We can't hear them out here, though. It looks as if nobody in there misses us.",
 		}},
 	}}
 	chairSayNothing = Scene{Key: "say_nothing", Slides: []Slide{
-		{Key: "chair_untied", Lines: []string{"Riva: So that nothing rustles."}},
+		{Key: "chair_untied", Lines: []string{"Riva: I've undone the knot, so nothing rustles."}},
 		{Key: "chair_the_bench", Button: "Call him", Stands: 2 * time.Second, Leave: benchQuiet, Back: "chair_steps_back"},
 		{Key: "chair_shares_his_bread", Stands: 10 * time.Second},
 		{Key: "chair_hatch_shut", Lines: []string{
@@ -275,20 +275,20 @@ var (
 		}},
 		{Key: "chair_never_gave_it_back", Lines: []string{
 			"Riva: It isn't only her. Highbough is locked, and Neon Alley is. Nobody can get home.",
-			"Colonel Latch: Nobody can get lost, either. An open door is a mistake, and I do not make mistakes.",
+			"Colonel Latch: Nobody can get lost, either. Leaving a door open is a mistake, and I do not make mistakes.",
 			"Tau: Then we'll have to open it ourselves.",
 			"Colonel Latch: You may try. I have the key, and I have never given one back.",
 		}},
 		{Key: "chair_he_looks_round", Button: "Now"},
 	}}
 	chairEnding = Scene{Key: "the_other_half", Slides: []Slide{
-		{Key: "chair_down_the_hill", Lines: []string{"Colonel Latch: You will all be cold. I was right, and I shall write that down."}},
+		{Key: "chair_down_the_hill", Lines: []string{"Colonel Latch: You will all be cold with the door open. I was right, and I shall write that down."}},
 		{Key: "chair_small_t", Stands: 3 * time.Second},
 		{Key: "chair_other_half", Lines: []string{"Wim: You can sit here, if you like. It's quite nice outside."}},
 		{Key: "chair_four_on_a_bench", Lines: []string{
 			"Aunt Winter: One winter there was a footprint at my door. Somebody had stood there, and then gone away.",
-			"Aunt Winter: I was only setting the table. I never found out who it was.",
-			"Riva: Maybe they only wanted to look at the light for a bit.",
+			"Aunt Winter: I was busy setting the table, so I never found out who it was.",
+			"Riva: Maybe they only wanted to look in at your warm light for a while.",
 		}},
 		{Key: "chair_one_shoe", Stands: 3 * time.Second},
 		{Key: "chair_cocoa", Lines: []string{
@@ -300,35 +300,35 @@ var (
 		{Key: "chair_not_hungry", Lines: []string{
 			"Tau: I never finished your sandwiches. I didn't know that they were for us.",
 			"Wim: I thought you didn't like cheese.",
-			"Tau: I thought you weren't hungry.",
+			"Tau: And I thought you weren't hungry.",
 		}},
 		{Key: "chair_he_laughs", Stands: 2 * time.Second},
 		{Key: "chair_bad_at_staying", Lines: []string{
 			"Tau: Would you like to come in?",
-			"Wim: I'm good at arriving, and I'm bad at staying. When a door closes behind me, I want to be out again.",
-			"Wim: But I like to hear you all in there. That's why I always took so long on the step.",
-			"Emil: I only ever use the edge of my chair. It helps to know that you could get up.",
+			"Wim: I like coming, but I can't stay. As soon as a door shuts behind me, I want to go out again.",
+			"Wim: But I like hearing you all in there. That's why I always stayed on the doorstep so long.",
+			"Emil: I only sit on the edge of my chair. It's nice to know that I can get up whenever I like.",
 		}},
 		{Key: "chair_little_roof", Lines: []string{
-			"Tau: This one's yours. There's soup, whether you come in or not.",
+			"Tau: This seat's yours. There's soup for you, whether you come inside or not.",
 			"Wim: And nobody minds if I'm gone in the morning?",
-			"Riva: Take your bowl with you, then. And bring it back.",
+			"Riva: Then take your bowl with you. And bring it back.",
 		}},
 		{Key: "chair_he_counts", Lines: []string{
 			"Aunt Winter: I cannot sleep, dear. There may be somebody outside.",
-			"Wim: There is. It's me. I'm up anyway, so I can count them for you.",
+			"Wim: There is somebody. It's me. I'm awake anyway, so I can keep watch for you.",
 		}},
 		{Key: "chair_knock", Stands: 3 * time.Second},
 		{Key: "chair_woolly_hat", Stands: 3 * time.Second},
 		{Key: "chair_two_hands", Stands: 3 * time.Second},
 		{Key: "chair_logbook", Lines: []string{
-			"One chair, outside.",
-			"It was warm.",
+			"One chair, put outside.",
+			"It was warm out there.",
 		}},
 	}}
 	chairAfter = Scene{Key: "after_gold_edge", Slides: []Slide{
 		{Key: "chair_invoice", Lines: []string{
-			"On the invoice: For one childhood. To be paid on arrival.",
+			"On the invoice: For one childhood. Please pay when it arrives.",
 			"Baron Magpie: I cannot pay this, my friends. Not even with a discount.",
 		}},
 	}}
@@ -338,8 +338,8 @@ var (
 	chairEvenings = []lineOfDay{
 		{Key: "act33_hear_the_soup", World: "quietside", Lines: []string{
 			"Riva: It's so quiet that I can hear the soup.",
-			"Tau: What does it say?",
-			"Riva: That it's ready.",
+			"Tau: What's it saying?",
+			"Riva: That it's ready to eat.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["whitepage"] > 0 && !p.beaten("saynothing") }},
 		{Key: "act33_in_a_circle", World: "quietside", Lines: []string{
 			"Riva: We walked in a circle today.",
@@ -385,9 +385,9 @@ var chairAct = Act{
 	Evenings: chairEvenings,
 	Mornings: chairMornings,
 	Gossip: []Hearsay{
-		{"windows", []string{"Smith: That scout's got three hats, and not one of them's warm. I'd have lined them for him."}},
+		{"windows", []string{"Smith: That scout's got three hats, and not one of them's warm. I'd have put a warm lining in them."}},
 		{"saynothing", []string{"Lookout: I can see everything again. I can even see a man on your roof."}},
-		{"saynothing", []string{"Smith: The anvil's back in its place. The baby waved to it all the way down the hill."}},
+		{"saynothing", []string{"Smith: The anvil's back where it belongs. The baby waved to it all the way down the hill."}},
 	},
 	Last: addition{Scene: chairAfter, In: chairEnding.Key, Lead: "This was the next morning, at breakfast."},
 	Guide: []lesser{

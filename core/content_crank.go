@@ -33,7 +33,7 @@ const (
 	bitKey   = "past_the_bit"
 	bandSeen = "band_seen"
 
-	textThatWasMine      = "Tau: Ow. That was mine."
+	textThatWasMine      = "Tau: Ow. I stretched that one myself."
 	textTheySnapBack     = "Riva: They snap back at whoever was hit last. Hit him quickly, and he gets it instead."
 	textItsThinNow       = "Speck: It's thin now! Hit it!"
 	textStillForty       = "The Knot of Bands: We are still forty. One of us is new and very nervous."
@@ -75,12 +75,12 @@ var crankAreas = []Area{
 	{Set: setByID("bands"), Also: []func() Trick{newKnot, newBands}, Hails: []string{"Battery: I'm either full or empty. Shall we find out?"},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left, Maybe", "Right, Maybe"}, Line: "Battery: I'd go left. But I might be empty, so ask again."},
 		Supplies: 9, Stages: 10, Gold: 71, Guests: []EnemyKind{bandsTape, bandsWindup}, Words: []string{
-			"Speck: The way to the back goes right through them.",
+			"Speck: The only way to the back is through them.",
 			"The Knot of Bands: We hold together, whatever happens. There are forty of us.",
 			"Tau: And what are you holding?",
 			"The Knot of Bands: We used to know. It was something important, and we were told not to let go.",
 			"Riva: I told you that. It was a bag of flour. I used it up years ago.",
-			"The Knot of Bands: That cannot be true. We would have noticed. Nobody gets past.",
+			"The Knot of Bands: That cannot be true, we would have noticed. We are not letting go, and nobody gets past.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Knot of Bands")},
 			{"snap", counted(snapKey, 12, "Have 12 bands hit the foe")},
@@ -92,11 +92,11 @@ var crankAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Step One", "Step Eight"}, Line: "Old Manual: Turn left. For all other languages, turn right."},
 		Supplies: 9, Stages: 10, Gold: 72, Guests: []EnemyKind{keysBattery, keysCuckoo, keysMaster}, Words: []string{
 			"Riva: We're looking for a small brass crank.",
-			"Spare Key: Just in case you are thieves, I have to say no. Nothing has ever left this drawer.",
-			"Tau: But everything in here is waiting to be needed. And now somebody needs it.",
-			"Spare Key: I fit the door of a house that was pulled down. If things can leave, what am I for?",
+			"Spare Key: I have to say no, in case you're thieves. Nothing has ever left this drawer.",
+			"Tau: But everything in here is waiting to be needed. And now somebody needs the crank.",
+			"Spare Key: My house was pulled down, door and all. If things get to leave when they're needed, what am I for?",
 			"Riva: I couldn't throw you away either.",
-			"Spare Key: Then you will understand that I have to stand here.",
+			"Spare Key: Then you'll understand. I can't let anything out, so you'll have to get past me.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Spare Key")},
 			{"bit", counted(bitKey, 10, "Hit Spare Key 10 times past his bit")},
@@ -114,9 +114,9 @@ var crankFinale = Area{
 	After: "keys", Stages: 1, Gold: 30, Duel: true, Also: []func() Trick{newKnot, newBands}, Opening: crankTooHeavy,
 	Words: []string{
 		"Riva: Who's in there?",
-		"Countess Crumb: Twelve people who could not pay for their light. They can work it off at my court.",
+		"Countess Crumb: Twelve people who could not pay for their light. Now they will work it off at my court.",
 		"Tau: Let them out.",
-		"Countess Crumb: Give me the crank, and I shall think about it. Otherwise we are leaving.",
+		"Countess Crumb: Give me the crank, and I shall think about letting them go. Otherwise we drive off.",
 		"Riva: Then we'll stop your coach.",
 	},
 	Challenges: []Challenge{
@@ -160,10 +160,10 @@ var crankTale = Tale{
 		[]string{"Battery: When one of them snaps, it tickles, and then I know that I'm not empty."},
 		[]string{"Battery: Fifteen! Or none. I get plus and minus mixed up."}},
 	{"one_line_left", "Dried Pen", "Would you give me something to write about? I've got one line left.", winFights(15, "bands"), Reward{Gold: 1060, Supplies: 6},
-		[]string{"Dried Pen: I've been saving it for something good. Win a few fights, and maybe one of them's worth it."},
+		[]string{"Dried Pen: I've been saving that line for something good. Win a few fights, and maybe one will be worth it."},
 		[]string{"Dried Pen: I used it. It says: \"They came in, and it was fun.\" Now I can lie down."}},
-	{"related_to_me", "Master Key", "Could you ask them if they're related to me?", beatFoes(20, "keys"), Reward{Gold: 1080, Supplies: 6},
-		[]string{"Master Key: Somebody in this drawer must be family. They only tell the truth after a fight."},
+	{"related_to_me", "Master Key", "Could you ask the other keys if they're related to me?", beatFoes(20, "keys"), Reward{Gold: 1080, Supplies: 6},
+		[]string{"Master Key: Somebody in this drawer must be family. Keys only tell the truth after a fight."},
 		[]string{"Master Key: I've got a cousin! He doesn't fit anything either. We're having lunch on Friday."}},
 }
 
@@ -199,7 +199,7 @@ var crankAchievements = []Achievement{
 var crankFinds = []Part{
 	{Key: "last_page", Area: "bands", Name: "Last page of a manual", Clue: "Step nine says: Call somebody who knows about it.",
 		Lines: []string{
-			"The Knot of Bands: There was no flour. So what do we hold now?",
+			"The Knot of Bands: There is no flour. So what are we to hold now?",
 			"Riva: Could you hold the drawer? It always slides shut, and people get stuck in here.",
 			"The Knot of Bands: That is important. We shall not let go.",
 		}},
@@ -219,7 +219,7 @@ var crankVisits = []Scene{
 		{Key: "crank_in_her_hand", Stands: 3 * time.Second},
 		{Key: "crank_i_know_now", Lines: []string{
 			"Riva: I know now where it's from. It squeaked every morning at six.",
-			"Riva: I was living behind the wall, and nobody was supposed to know. I was afraid that it'd give me away.",
+			"Riva: I was living behind the wall, and nobody was supposed to know. I was afraid the squeak would tell on me.",
 			"Riva: So I unscrewed it and put it in here. After that it was nice and quiet, and I forgot about it.",
 		}},
 		{Key: "crank_that_was_you", Lines: []string{
@@ -229,7 +229,7 @@ var crankVisits = []Scene{
 		{Key: "crank_he_says_nothing", Stands: 3 * time.Second},
 		{Key: "crank_a_screw_missing", Lines: []string{
 			"Riva: There's a screw missing.",
-			"Speck: The Countess wears one on her finger. So she's known it all along.",
+			"Speck: The Countess wears that screw on her finger. So she's known all along.",
 		}},
 		{Key: "crank_lift", Button: "Lift"},
 	}},
@@ -245,21 +245,21 @@ var (
 		{Key: "crank_what_for", Lines: []string{
 			"Riva: I put all of this in here myself.",
 			"Tau: What for?",
-			"Riva: In case somebody needs it one day. I couldn't tell any of them that it was over.",
+			"Riva: In case somebody needs it one day. I couldn't tell any of them that nobody was going to.",
 		}},
 	}}
 	crankTooHeavy = Scene{Key: "too_heavy_for_me", Slides: []Slide{
 		{Key: "crank_too_heavy_for_me", Lines: []string{
 			"Countess Crumb: How kind of you to carry it. It was always too heavy for me.",
 			"Speck: You knew where it was, and you let us sit in the dark!",
-			"Countess Crumb: I knew where it was, and I sold candles. One gets used to a certain way of life.",
+			"Countess Crumb: I knew where it was, and I sold candles. One gets used to living well.",
 		}},
 	}}
 	crankEnding = Scene{Key: "twelve_people_out", Slides: []Slide{
-		{Key: "crank_i_have_the_key", Lines: []string{"Countess Crumb: You have the coach, and I have the key."}},
+		{Key: "crank_i_have_the_key", Lines: []string{"Countess Crumb: You have caught my coach, but I have the key to its lid."}},
 		{Key: "crank_over_the_gap", Lines: []string{
 			"Countess Crumb: If I drop it, nobody will ever open that lid. I would like the crank now.",
-			"Riva: Take it. The sun can wait, and they can't.",
+			"Riva: Take it. The sun can wait, but those people can't.",
 		}},
 		{Key: "crank_a_bit_sticky", Lines: []string{"Baker: We're a bit sticky, but we're fine."}},
 		{Key: "crank_hat_back_on", Lines: []string{
@@ -274,10 +274,10 @@ var (
 			"Fenna: Then the stove has to come out. All of it, and right now.",
 		}},
 		{Key: "crank_nobody_hears", Lines: []string{
-			"Riva: They were supposed to know before Sunday. We were going to tell them.",
+			"Riva: We were going to tell them before Sunday. They weren't meant to find out like this.",
 			"Tau: Now they do know. And they won't wait until Sunday.",
 		}},
-		{Key: "crank_logbook", Lines: []string{"Twelve people out. One crank gone, and one door."}},
+		{Key: "crank_logbook", Lines: []string{"Twelve people got out. We lost the crank, and the small door is locked."}},
 	}}
 	crankAfter = Scene{Key: "after_nobody_will_look", Slides: []Slide{
 		{Key: "crank_nobody_will_look", Lines: []string{"Countess Crumb: Up here nobody will look. Nobody has ever dared to climb the sun."}},
@@ -314,11 +314,11 @@ var (
 			"Riva: Yes. It made the crank jump on by one tooth. After I took it, a kick was only a kick.",
 			"Tau: And I kicked it a hundred times.",
 			"Riva: Do you still want to sit next to me?",
-			"Tau: Move over a bit. The soup's on that side.",
+			"Tau: Yes. Just move over a bit, the soup's on that side.",
 		}, When: since("coach"), Soon: true},
 	}
 	crankMornings = []lineOfDay{
-		{Key: "morning_put_this_aside", World: "oldsun", Lines: []string{"Spare Key: I put this aside for somebody. Just in case, I think that it was for you."}},
+		{Key: "morning_put_this_aside", World: "oldsun", Lines: []string{"Spare Key: I put this aside for somebody, just in case. I think that somebody is you."}},
 	}
 )
 

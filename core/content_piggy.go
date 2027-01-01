@@ -13,7 +13,7 @@ const (
 
 	coinsKey = "clink_empty"
 
-	textDontGuess = "Clink: I'm full of something, but don't guess. All right, guess."
+	textDontGuess = "Clink: I'm full of something, but don't try to guess what. All right, you can guess."
 )
 
 // The skills of the bosses are plain, their rules make the difference.
@@ -34,11 +34,11 @@ var piggyAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{nurseryHopper, nurseryCuckoo}, Words: []string{
 			"Clink: Stop right there. This is a bank, and in twenty years I haven't been robbed once.",
 			"Baron Magpie: That is Clink, my piggy bank. I should like to have my savings, please.",
-			"Clink: Refused. You put them in, and you never said that you'd want them back.",
+			"Clink: No. You put the money in, and you never said that you'd want it back.",
 			"Baron Magpie: But it is my money.",
-			"Clink: It was. Now it's my tummy, and I like it full.",
-			"Riva: Is there more in there than coins?",
-			"Clink: That's a bank secret. You'd have to shake it out of me.",
+			"Clink: It was yours. Now it's in my tummy, and I like having a full tummy.",
+			"Riva: Is there anything in there besides coins?",
+			"Clink: That's a bank secret. You'd have to shake me to get it out.",
 			"Tau: Did it just tell us how to rob it?",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Clink")},
@@ -67,8 +67,8 @@ var piggyNights = map[string][]Night{
 // piggyTale holds nothing up.
 var piggyTale = Tale{
 	{"toys_off_the_bed", "Emil", "Could you clear the toys off my bed? They're having a parade.", beatFoes(12, "nursery"), Reward{Gold: 800, Supplies: 6},
-		[]string{"Emil: I tried asking them nicely. A soldier told me that my knees are out of line."},
-		[]string{"Emil: It's quiet now. I've got the edge of the bed, and that's the part I like."}},
+		[]string{"Emil: I asked them nicely to stop. A soldier told me that my knees weren't in line."},
+		[]string{"Emil: It's quiet now. I've got the edge of the bed to sit on, and that's the part I like."}},
 }
 
 var piggySpots = []Spot{
@@ -83,21 +83,21 @@ var piggySpots = []Spot{
 
 var piggyFinds = []Part{
 	{Key: "golden_thread", Area: "nursery", Name: "Golden thread", Clue: "It rolled out last, from under all the coins.",
-		Lines: []string{"Clink: That was under all the money. It isn't a coin, so I charge nine coins for storing it."}},
+		Lines: []string{"Clink: That was under all the money. It isn't a coin, so you owe me nine coins for looking after it."}},
 }
 
 var piggyVisits = []Scene{
 	{Key: "fifteen_in_a_room", After: "nursery", Slides: []Slide{
 		{Key: "piggy_same_thread", Lines: []string{
-			"Riva: It's the same thread. That button was sewn on in this room.",
-			"Baron Magpie: By whom? That is the most expensive thread in town, and it is only a wooden button.",
+			"Riva: It's the same gold thread. So that button was sewn on in this room.",
+			"Baron Magpie: Who sewed it on? That is the most expensive thread in town, and the button is only wooden.",
 			"Riva: It's crooked, too. Somebody was in a hurry, or it was dark.",
 			"Baron Magpie: I went to bed with a hole in my waistcoat, and I woke up with a button. Nobody ever charged me.",
 		}},
 		{Key: "piggy_one_thing", Lines: []string{
 			"Fenna: This pile has to go outside, or we can't shut the door. We can keep one thing from it.",
 			"Baron Magpie: None of it is worth anything.",
-			"Fenna: Then it doesn't matter what it costs. Which one do you like?",
+			"Fenna: Then it doesn't matter that it's worth nothing. Which one do you like?",
 		}},
 		{Key: "piggy_the_pile", Asks: keptKey, Choices: []string{"The mitten", "The bent spoon", "The silent bell"}},
 		{Key: "piggy_good_night", Lines: []string{"Emil: Good night, ship."}},
@@ -118,20 +118,20 @@ var (
 		{Key: "piggy_in_the_gutter", Lines: []string{
 			"Riva: You said that you knew a place where nobody looks.",
 			"Baron Magpie: I do. I would rather sleep on this branch.",
-			"Emil: The table wouldn't.",
+			"Emil: The table wouldn't like sleeping on a branch.",
 		}},
-		{Key: "piggy_small_door", Button: "Knock", Lines: []string{"Baron Magpie: Please do not look at it too closely. It is only small."}},
+		{Key: "piggy_small_door", Button: "Knock", Lines: []string{"Baron Magpie: This is the door. Please do not look at it too closely. It is only a small one."}},
 		{Key: "piggy_best_room", Lines: []string{
 			"Fenna: This was yours? It's the best room I've ever been in.",
 			"Tau: Why does the horse say eleven coins?",
-			"Baron Magpie: So that I knew what I was using up. I only rode it on Sundays.",
+			"Baron Magpie: I wrote the price on it, so I knew what I was wearing out. I only rode it on Sundays.",
 		}},
 	}}
 	piggyHalt = Scene{Key: "halt", Slides: []Slide{
 		{Key: "piggy_halt", Lines: []string{
-			"Tin Soldier: Halt. I'm guarding this room until he comes back.",
+			"Tin Soldier: Halt. I'm guarding this room until the boy who lives here comes back.",
 			"Baron Magpie: I am back.",
-			"Tin Soldier: He was smaller. Anybody can say that.",
+			"Tin Soldier: He was smaller than you. Anybody can say that they're him.",
 		}},
 	}}
 	piggyAfter = Scene{Key: "after_their_lamp", Slides: []Slide{
@@ -141,15 +141,15 @@ var (
 
 var (
 	piggyEvenings = []lineOfDay{
-		{Key: "act35_nobody_lost", World: "nestborough", Lines: []string{"Emil: I slept on Fenna, and Fenna slept on the anchor. So nobody could get lost."}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["nursery"] > 0 && !p.beaten("nursery") }},
+		{Key: "act35_nobody_lost", World: "nestborough", Lines: []string{"Emil: I slept on Fenna, and Fenna slept on the anchor. That way nobody could get lost in the night."}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["nursery"] > 0 && !p.beaten("nursery") }},
 		{Key: "act35_edge_of_the_bed", World: "nestborough", Lines: []string{
-			"Emil: I've got the edge of the bed.",
+			"Emil: I've got the edge of the bed to sleep on.",
 			"Fenna: And I've got the edge of Emil.",
 		}, When: since("nursery"), Soon: true},
-		{Key: "act35_breathe_in", World: "nestborough", Lines: []string{"Madame Hush: Would everybody breathe in, please? I should like to turn over."}, When: since("nursery")},
+		{Key: "act35_breathe_in", World: "nestborough", Lines: []string{"Madame Hush: Would everybody breathe in, please? It is so tight in here, and I should like to turn over."}, When: since("nursery")},
 	}
 	piggyMornings = []lineOfDay{
-		{Key: "morning_only_breakfast", World: "nestborough", Lines: []string{"Jack-in-the-Box: Surprise! It's only breakfast."}, When: since("nursery")},
+		{Key: "morning_only_breakfast", World: "nestborough", Lines: []string{"Jack-in-the-Box: Surprise! It's only me with breakfast."}, When: since("nursery")},
 	}
 )
 
@@ -179,7 +179,7 @@ var piggyAct = Act{
 	Evenings: piggyEvenings,
 	Mornings: piggyMornings,
 	Gossip: []Hearsay{
-		{"nursery", []string{"Trader: I sell piggy banks. Not one of them has ever complained to me, and now I wonder."}},
+		{"nursery", []string{"Trader: I sell piggy banks. None of them has ever complained to me, and now that worries me."}},
 	},
 	Last: addition{Scene: piggyAfter, In: piggyVisits[0].Key, Lead: "This was that night, in the highest nest."},
 }

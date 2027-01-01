@@ -27,7 +27,7 @@ const (
 	smallKey     = "won_uncorrected"
 	glassesKey   = "glasses_off"
 
-	textCorrected   = "Actually: That was too much. I have corrected it."
+	textCorrected   = "Actually: That hit was too strong. I have corrected it."
 	textManySmall   = "Riva: So in here, a lot of small hits are better than one big one."
 	textInterject   = "Dictionary: Ouch. That is an interjection, and I meant it."
 	textMyGlasses   = "Pointer: Where are my glasses? Please do not point."
@@ -74,9 +74,9 @@ var lastAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 42, Guests: []EnemyKind{deckChair, deckTape}, Words: []string{
 			"Dictionary: Halt. That is a verb. It means that you stop now.",
 			"Tau: Good afternoon. We'd only like to talk to this ship.",
-			"Dictionary: People who talk make mistakes. On this deck I check every word first.",
+			"Dictionary: People make mistakes when they talk. On this deck I check every word first.",
 			"Riva: Is that why the cabins are empty?",
-			"Dictionary: The guests left before I was finished with them. One said \"irregardless\" and ran.",
+			"Dictionary: The guests left before I had finished correcting them. One said \"irregardless\" and ran.",
 			"Tau: What happens if we get a word wrong?",
 			"Dictionary: You stay until it is right. You have made two mistakes already, so I cannot let you through.",
 		}, Challenges: []Challenge{
@@ -91,7 +91,7 @@ var lastAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 42, Guests: []EnemyKind{lectureNote, lectureBird, lectureRaised}, Words: []string{
 			"Pointer: You there, with the arm. First question: what is behind me?",
 			"Riva: A blackboard.",
-			"Pointer: Wrong. A lesson. Second question: who is always right?",
+			"Pointer: Wrong. It is a lesson. Second question: who is always right?",
 			"Tau: Nobody is, I think.",
 			"Pointer: Wrong again. The ship is. I have been pointing at her for twenty years.",
 			"Pointer: Third question: where is everybody?",
@@ -121,10 +121,10 @@ var lastWord = Area{
 		"Riva: And after that nobody talks to you any more.",
 		"Actually: That is correct.",
 		"Tau: We've got an empty chair at our table. You could sit there and be right.",
-		"Actually: I had two hundred and four guests, and I was right every time. That is what I am for.",
+		"Actually: I had two hundred and four guests, and I was right every time. Being right is what I am for.",
 		"Actually: If I am wrong just once, what would anybody need me for?",
 		"Riva: We'd still want you there. Come on, we'll prove it.",
-		"Actually: Nobody has ever won an argument with me.",
+		"Actually: Then you will have to beat me in an argument, and nobody has ever done that.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Actually")},
@@ -167,7 +167,7 @@ var lastTale = Tale{
 		[]string{"Deck Chair: I've stood here for eleven years, just in case somebody wants to sit down."},
 		[]string{"Deck Chair: Somebody sat on me today. It was an accident, but I enjoyed it."}},
 	{"read_me", "Footnote", "Would you read me out loud, all the way down?", landCostly(40, "lecture"), Reward{Gold: 620, Supplies: 6},
-		[]string{"Footnote: Everybody stops at the little star. I'm what the star is for."},
+		[]string{"Footnote: Everybody stops at the little star. I'm the part it sends you to."},
 		[]string{"Footnote: You had to bend down to read me, and you did."}},
 }
 
@@ -181,7 +181,7 @@ var lastSpots = []Spot{
 	{Key: "chess", Name: "Chess", At: Point{200, 140}, Stop: &Stop{
 		Before: "deck", At: Point{204, 148}, Touch: Point{236, 172}, Gold: 150,
 		Hint:  "A game of chess, half played",
-		Text:  "White has won. It was explained to Black.",
+		Text:  "White has won, and somebody explained that to Black.",
 		Later: "Somebody has set up the pieces again.", When: wentTo("deck"),
 	}},
 	{Key: "deck", From: "roundtable", At: Point{132, 128}, Way: []Point{{168, 262}, {200, 140}}},
@@ -213,7 +213,7 @@ var lastFinds = []Part{
 	{Key: "bent_pointer", Area: "lecture", Name: "Bent pointer", Clue: "It points at itself now, and it seems relieved.",
 		Lines: []string{
 			"Pointer: You have passed. I did not expect that, and I wrote the test.",
-			"Pointer: She is at the very front. She always is.",
+			"Pointer: She is right at the front of the ship, where she always is.",
 		}},
 }
 
@@ -230,7 +230,7 @@ var (
 	lastArrival = Scene{Key: "third_ship", Slides: []Slide{
 		{Key: "last_pointed_ship", Lines: []string{
 			"Ship: Is that one of us?",
-			"Actually: I am the third, counted from the left. My name is Actually.",
+			"Actually: Yes, I am the third one, counted from the left. My name is Actually.",
 		}},
 		{Key: "last_into_the_wind", Lines: []string{
 			"Tau: What a beautiful ship you are.",
@@ -241,7 +241,7 @@ var (
 			"Actually: Two hundred and four, to be exact.",
 			"Tau: Why did they all leave?",
 			"Actually: Every one of them was wrong about something, and I told them so.",
-			"Actually: One was wrong about the way to the exit. It took him two days.",
+			"Actually: One was wrong about the way to the exit. It took him two days to get out.",
 		}},
 		{Key: "last_bowl", Lines: []string{
 			"Emil: Come over to our ship. We're having soup.",
@@ -271,18 +271,18 @@ var (
 		}},
 		{Key: "last_steaming_pot", Lines: []string{"Actually: I have nothing to add."}},
 		{Key: "last_two_at_the_pot", Lines: []string{
-			"Riva: So my soup was too salty. All this time.",
+			"Riva: So my soup was too salty the whole time.",
 			"Tau: A little.",
 			"Riva: You knew, and you still asked for seconds?",
 			"Tau: I was afraid you'd stop cooking.",
 			"Riva: I was waiting for you to say something. I thought you couldn't taste it any more.",
 			"Tau: I could taste it.",
 			"Riva: Every evening?",
-			"Tau: Every evening. I like the evenings.",
+			"Tau: Every evening. I like our evenings.",
 		}},
 		{Key: "last_soup_queue", Lines: []string{
 			"Inspector Stamp: I always took you for decoration.",
-			"Footnote: Most people do. They never read down here.",
+			"Footnote: Most people do. Nobody ever reads this far down.",
 		}},
 		{Key: "last_logbook", Lines: []string{"Two hundred and four cabins.", "One is taken."}},
 		{Key: "last_cabin_117", Stands: 2 * time.Second},

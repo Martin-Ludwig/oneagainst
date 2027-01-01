@@ -35,13 +35,13 @@ var (
 
 var broomAreas = []Area{
 	{Set: setByID("floor"), Also: []func() Trick{newKnot}, Hails: []string{"Splinter: I've been lying flat all my life. Today I'm standing up."}, After: "coach", Rank: 58,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Board", "Across the Board"}, Line: "Splinter: Along the board it's fast. Across it, there's me."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Board", "Across the Board"}, Line: "Splinter: Along the board it's fast. If you go across it, you'll meet me."},
 		Supplies: 9, Stages: 10, Gold: 73, Guests: []EnemyKind{floorBristle, floorBunny, floorPebbler}, Words: []string{
 			"Speck: Here it comes again. There are still thirty people in Match Street!",
 			"Tau: Fenna! Stop! There's a town here!",
-			"Riva: She can't hear you. To her you're a crumb.",
+			"Riva: She can't hear you. To her you're as small as a crumb.",
 			"Tau: Then we'll have to stop the broom.",
-			"Riva: Aim at the bristles, not at her. She mustn't know that she was in a fight.",
+			"Riva: Aim at the bristles, not at her. She mustn't find out that she's in a fight.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Broom")},
 			{"bristle", counted(bristleKey, 2, "Bend 2 bristles")},
@@ -69,7 +69,7 @@ var broomNights = map[string][]Night{
 // broomTale holds nothing up.
 var broomTale = Tale{
 	{"keep_a_gap_free", "Old Small", "Would you keep one of the gaps free? Some of us can't run so fast.", beatFoes(20, "floor"), Reward{Gold: 1080, Supplies: 6},
-		[]string{"Old Small: Everybody's pushing in at the front. I've got nine grandmothers standing at the back."},
+		[]string{"Old Small: Everybody's pushing in at the front, and I've got nine grandmothers stuck at the back."},
 		[]string{"Old Small: They're all in. We counted the noses twice, and one of them was a button."}},
 }
 
@@ -84,7 +84,7 @@ var broomSpots = []Spot{
 }
 
 var broomFinds = []Part{
-	{Key: "bent_bristle", Area: "floor", Name: "Bent bristle", Clue: "It would make a very long needle.",
+	{Key: "bent_bristle", Area: "floor", Name: "Bent bristle", Clue: "You could make a very long needle out of it.",
 		Lines: []string{
 			"Speck: It's down! And she thinks that it was the wind.",
 			"Riva: Good. Let her think that.",
@@ -100,7 +100,7 @@ var (
 		{Key: "broom_a_huge_ear", Stands: 3 * time.Second},
 		{Key: "broom_wall_of_bristles", Lines: []string{
 			"Fenna: I'll sweep the floor first, so that nobody treads on them. Then we'll lift the stove out.",
-			"Riva: She's doing it so that she doesn't step on us.",
+			"Riva: She's sweeping first so that she doesn't step on us.",
 			"Speck: That's very kind of her. That was the baker's house.",
 		}},
 		{Key: "broom_into_the_gaps", Lines: []string{"Speck: Everybody into the gaps between the boards!"}},
@@ -111,17 +111,17 @@ var (
 		{Key: "broom_a_tear", Stands: 3 * time.Second},
 		{Key: "broom_only_seen_their_boots", Lines: []string{
 			"Speck: Your giant's crying.",
-			"Tau: She thinks that something's happened to us.",
+			"Tau: She thinks that we've been hurt.",
 			"Speck: I didn't know that they do that. We've only ever seen their boots.",
 		}},
 		{Key: "broom_little_at_sunrise", Lines: []string{"Fenna: Little's coming at sunrise on Sunday. He can lift the stove out in one go."}},
 		{Key: "broom_no_roof_no_street", Lines: []string{
-			"Old Small: If they take the stove away, there's no wall, no roof and no street.",
+			"Old Small: If they move the stove, we lose our walls, our roof and our street.",
 			"Tau: I'm sorry. They really think that it helps us.",
-			"Old Small: I believe you, lad. The roof will be gone all the same.",
+			"Old Small: I believe you, lad. But we'll still lose the roof.",
 		}},
 		{Key: "broom_little_finger", Stands: 3 * time.Second},
-		{Key: "broom_logbook", Lines: []string{"Nobody was hurt. The street has to be found again."}},
+		{Key: "broom_logbook", Lines: []string{"Nobody was hurt. Now we have to find the street again."}},
 	}}
 	broomAfter = Scene{Key: "after_practising_with_eggs", Slides: []Slide{
 		{Key: "broom_practising_with_eggs", Lines: []string{"Little: I've been practising with eggs."}},

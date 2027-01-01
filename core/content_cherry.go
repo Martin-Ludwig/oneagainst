@@ -39,10 +39,10 @@ const (
 	textSecondLeft        = "1 second left"
 	textTauAway           = "Tau is not at the ring"
 	textRivaAway          = "Riva is not at the ring"
-	textFirstTime         = "Emil: Nobody's ever had a fight here before. The first time you do something counts double."
+	textFirstTime         = "Emil: Nobody has had a fight here before, so the first time you do something counts double."
 	textFreeMovesHurt     = "The First Rule: Free moves hurt more. I say so."
-	textCostlyMovesHurt   = "The First Rule: Costly moves hurt more. That one is mine, too."
-	textNotDryYet         = "The First Rule: That was not dry yet."
+	textCostlyMovesHurt   = "The First Rule: Costly moves hurt more. I made that rule, too."
+	textNotDryYet         = "The First Rule: My ink was not dry yet."
 	textAlwaysOnThatSide  = "The Crowd: We were always on that side."
 	textSomeWater         = "The Crowd: Has anybody got some water? And a cushion?"
 	textWhatDoesThisOneDo = "Auntie Once: Oh, what does this one do?"
@@ -104,7 +104,7 @@ var cherryAreas = []Area{
 			"The First Rule: I do. I was written down this morning. They were quarrelling, and it had to end somehow.",
 			"Riva: If your ink's still wet, somebody can cross you out.",
 			"The First Rule: That is why I am in a hurry. Once I am dry, everybody will believe me.",
-			"Tau: They will. For four hundred cases.",
+			"Tau: They will. They'll believe you for four hundred cases.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The First Rule")},
 			{"wet", counted(wetKey, 2, "Smudge 2 lines of the First Rule")},
@@ -140,7 +140,7 @@ var cherryFinale = Area{
 		"Tau: Yes. We've got a second chair for them. If they get it, nobody ever has to fight about anything.",
 		"Auntie Once: That is a kind thought. Have you asked the little one?",
 		"Tau: There's no time. It's about to start.",
-		"Auntie Once: It is his morning, and you want to take it away from him. I am sorry, dear, I cannot let you.",
+		"Auntie Once: This morning belongs to him, and you want to take it away. I am sorry, dear, I cannot let you.",
 		"Riva: She's got a point, Tau.",
 		"Tau: I know. But look how small he is.",
 	},
@@ -182,10 +182,10 @@ var cherryNights = map[string][]Night{
 // cherryTale holds nothing up.
 var cherryTale = Tale{
 	{"how_many_want_cake", "Rolling Pin", "Could you find out how many of them want cake? I only made one.", countUp(starKey, 20, "villagebefore", "Use 20 skills for the first time in a fight", "skills"), Reward{Gold: 1260, Supplies: 6},
-		[]string{"Rolling Pin: People get hungry when they see something new. Show them twenty things, and I'll count."},
+		[]string{"Rolling Pin: People get hungry when they see something new. Show them twenty new things, and I'll count."},
 		[]string{"Rolling Pin: All of them want some. I'd worked that out already, but nobody asked me."}},
 	{"one_big_knot", "Bunting", "Would you untangle me? The party's at noon, and I'm one big knot.", winFights(15, "villagebefore"), Reward{Gold: 1260, Supplies: 6},
-		[]string{"Bunting: I've got caught on everybody's hats. Whenever one of them falls over, I get a metre back."},
+		[]string{"Bunting: I've got caught on everybody's hats. Whenever one of them falls down, a metre of me comes free."},
 		[]string{"Bunting: Now I'm hanging straight, and it feels terribly formal."}},
 	{"is_he_smiling", "Emil", "Could you see whether that young man over there is smiling?", beatFoes(20, "firstrow"), Reward{Gold: 1280, Supplies: 6},
 		[]string{"Emil: There are so many hats in front of him. If there were twenty fewer, you could see his face."},
@@ -203,7 +203,7 @@ var cherrySpots = []Spot{
 	{Key: "hat_keeps_a_seat", Name: "Hat", From: "villagebefore", At: Point{504, 172}, Hidden: true, Stop: &Stop{
 		Before: "firstrow", At: Point{504, 156}, Touch: Point{512, 164}, Supplies: 5,
 		Hint:  "A hat on the last bench",
-		Text:  "It is keeping a seat for somebody tall.",
+		Text:  "It is saving a seat for somebody tall.",
 		Later: "The hat has moved over a little.", When: since("firstrow"),
 	}},
 	{Key: "firstrow", From: "villagebefore", At: Point{436, 204}, Way: []Point{{504, 172}}},
@@ -228,7 +228,7 @@ var cherryVisits = []Scene{
 			"Riva: He does.",
 		}},
 		{Key: "cherry_they_look_at_their_fists", Stands: 2 * time.Second},
-		{Key: "cherry_you_both_did", Lines: []string{"Auntie Once: That is odd. To me it looked as if you both did."}},
+		{Key: "cherry_you_both_did", Lines: []string{"Auntie Once: That is odd. To me it looked as if you both started it."}},
 		{Key: "cherry_take_turns", Lines: []string{
 			"Tau: We do this before every fight.",
 			"Riva: And then we go in and take turns.",
@@ -239,7 +239,7 @@ var cherryVisits = []Scene{
 	{Key: "up_here", After: "notmet", Slides: []Slide{
 		{Key: "cherry_up_here", Lines: []string{
 			"Nearly: Shall I fill it for you now?",
-			"Emil: No, thank you. That one I keep up here.",
+			"Emil: No, thank you. I keep that one in my head.",
 		}},
 		{Key: "cherry_rest_of_the_cake", Stands: 2 * time.Second},
 		{Key: "cherry_logbook", Lines: []string{"Case 1, seen from the back. One seat was free."}},
@@ -257,16 +257,16 @@ var (
 			"Emil: I was sitting on it, and somebody else thought it was his. I was very small, even for a dormouse.",
 		}},
 		{Key: "cherry_a_second_chair", Lines: []string{
-			"Tau: Then we take them a second chair. Nobody has to fight, and there's never a case 1.",
+			"Tau: Then we take them a second chair. Nobody has to fight, and case 1 never happens.",
 			"Emil: And no case 2, either?",
 			"Tau: Not a single one.",
 		}},
 		{Key: "cherry_every_wall", Lines: []string{
-			"Riva: I'm saying it first this time, before it eats me up. Without the cases we never meet.",
+			"Riva: I'll say it now, before it eats me up. Without the cases, you and I never meet.",
 			"Tau: Then I'll knock on every wall I can find.",
 		}},
 		{Key: "cherry_the_other_end", Stands: 3 * time.Second},
-		{Key: "cherry_this_ones_free", Lines: []string{"Nearly: This one's free. I don't do that any more."}},
+		{Key: "cherry_this_ones_free", Lines: []string{"Nearly: This one's free. I don't take a minute for it any more."}},
 		{Key: "cherry_no_name", Lines: []string{"Emil: It hasn't got a name. Nobody ever asked for one."}},
 	}}
 	cherryTheOneWithTheEars = Scene{Key: "the_one_with_the_ears", Slides: []Slide{
@@ -309,7 +309,7 @@ var (
 			"Riva: Then we'll write a longer one.",
 		}, When: since("villagebefore"), Soon: true},
 		{Key: "act56_nice_one_by_one", World: "littledoor", Lines: []string{
-			"Tau: They were nice people, one by one.",
+			"Tau: When you met them one at a time, they were nice people.",
 			"Emil: They still are. I know some of their children.",
 		}, When: since("firstrow"), Soon: true},
 		{Key: "act56_put_his_paw_on_it", World: "littledoor", Lines: []string{

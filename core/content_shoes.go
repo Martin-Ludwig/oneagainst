@@ -33,12 +33,12 @@ var shoesAreas = []Area{
 	{Set: setByID("underneath"), Also: []func() Trick{newKnot}, Opening: shoesBentDown, After: "bucketchain", Rank: 63,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Shoes", "The Dancing Shoes"}, Line: "Napkin: On the left it's quiet. On the right somebody taps his foot."},
 		Supplies: 9, Stages: 10, Gold: 81, Guests: []EnemyKind{underNapkin, underMill}, Words: []string{
-			"The Hour Candle: Fourteen guests are at this table, and I hear sixteen.",
+			"The Hour Candle: There are fourteen guests at this table, but I can hear sixteen.",
 			"Riva: You said that she wouldn't notice us.",
 			"Tau: I said that she wouldn't see us. I forgot about my knees.",
-			"The Hour Candle: I give every guest one evening, and there is just enough of me for fourteen.",
+			"The Hour Candle: I give every guest one evening, and I can only burn long enough for fourteen.",
 			"Riva: We only need one minute of it. It's right there, under that chair.",
-			"The Hour Candle: If I give you a minute, somebody up there has to go to bed early. Not at my table.",
+			"The Hour Candle: If I give you a minute, somebody up there has to go to bed early. Not while I run this table.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Hour Candle")},
 			{"low", hard(counted(lowKey, 1, "Win before the Hour Candle burns low"))},
@@ -66,8 +66,8 @@ var shoesNights = map[string][]Night{
 // shoesTale holds nothing up.
 var shoesTale = Tale{
 	{"pick_me_up", "Dropped Fork", "Would somebody pick me up? Everybody else gets picked up.", winFights(15, "underneath"), Reward{Gold: 1200, Supplies: 6},
-		[]string{"Dropped Fork: When you win, people look down to see what the noise was. One day they'll see me."},
-		[]string{"Dropped Fork: I was up there for one bite. It was cake, and I think she wants me to forget it."}},
+		[]string{"Dropped Fork: When you win a fight, people look down because of the noise. One day they'll see me down here."},
+		[]string{"Dropped Fork: I got to be up on the table for one bite of cake. I think she wants me to forget about it."}},
 }
 
 var shoesSpots = []Spot{
@@ -93,7 +93,7 @@ var (
 		}},
 		{Key: "shoes_too_good_a_time", Lines: []string{
 			"Riva: It must have rolled off the table, and nobody noticed.",
-			"Tau: They were all having too good a time.",
+			"Tau: They were all having too good a time to look.",
 		}},
 	}}
 	shoesBentDown = Scene{Key: "somebodys_bent_down", Slides: []Slide{
@@ -108,7 +108,7 @@ var (
 		{Key: "shoes_he_bends_down", Stands: 2 * time.Second},
 		{Key: "shoes_eye_to_eye", Stands: 2 * time.Second},
 		{Key: "shoes_it_gets_louder", Lines: []string{
-			"Young Tau: Is it still good, later on?",
+			"Young Tau: Is the party still this good later on?",
 			"Tau: It gets louder.",
 		}},
 		{Key: "shoes_from_above", Lines: []string{
@@ -125,7 +125,7 @@ var (
 		{Key: "shoes_logbook", Lines: []string{"Fourteen guests, and two more under the table."}},
 	}}
 	shoesAfter = Scene{Key: "after_not_touched_it", Slides: []Slide{
-		{Key: "shoes_not_touched_it", Lines: []string{"The Timekeeper: It is 11:59 again. I have not touched it this time, I give you my word."}},
+		{Key: "shoes_not_touched_it", Lines: []string{"The Timekeeper: It is 11:59 again. I have not touched the clock this time, I give you my word."}},
 	}}
 )
 
@@ -137,7 +137,7 @@ var (
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["underneath"] > 0 && !p.beaten("underneath") }},
 		{Key: "act53_a_draught_back_then", World: "backstage", Lines: []string{
 			"Tau: There was a draught in our old kitchen. I'd forgotten that.",
-			"Riva: Sausage hadn't moved in yet.",
+			"Riva: That was before Sausage moved in.",
 		}, When: since("underneath"), Soon: true},
 	}
 	shoesMornings = []lineOfDay{

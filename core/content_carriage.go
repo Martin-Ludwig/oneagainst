@@ -26,9 +26,9 @@ const (
 	textListenFirst  = "On his card: Listen first."
 	textEverybodyShh = "Everybody: Shh."
 	textThatWasMe    = "The Door: Sorry, that was me. And that was me as well."
-	textDodges       = "On his card: I can dodge you until all three of them wake up."
-	textSinceTuesday = "On his card: I've heard you coming since Tuesday."
-	textTunnel       = "On his card: Tunnel. You can be as loud as you like now."
+	textDodges       = "On his card: I can dodge you as long as one of the three is still asleep."
+	textSinceTuesday = "On his card: You're so loud that I've heard you coming since Tuesday."
+	textTunnel       = "On his card: We're in a tunnel. You can be as loud as you like now."
 )
 
 var guideSleepers = guideText{"sleepers", "Sleepers", "A skill that costs energy wakes one of three sleepers. While all three sleep, you see what the foe does next, and your next strong skill hits harder."}
@@ -55,13 +55,13 @@ var (
 
 var carriageAreas = []Area{
 	{Set: setByID("carfour"), After: "bottleneck", Rank: 35, Trick: newPassengers, Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Aisle", "Luggage Rack"}, Line: "On his card: The aisle, please. The luggage rack bites."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Aisle", "Luggage Rack"}, Line: "On his card: Take the aisle, please. The things on the luggage rack bite."},
 		Supplies: 9, Stages: 10, Gold: 45, Guests: []EnemyKind{carfourSlipper, carfourOwl}, Words: []string{
-			"The Door: Please don't come through here. I squeak.",
+			"The Door: Please don't come through here. I squeak when I open.",
 			"Tau: We only want to get to car nine. We'll be very quick.",
-			"The Door: That's worse. When I'm in a hurry, they hear me all the way up to the engine.",
+			"The Door: That's worse. If you open me in a hurry, they hear it all the way up at the engine.",
 			"Riva: How often does somebody go through?",
-			"The Door: Never. I've stayed shut for six years, and everybody has slept so well.",
+			"The Door: Never. I've stayed shut for six years so that everybody can sleep.",
 			"Tau: Our friend's back there, and he hasn't got a hat.",
 			"The Door: I'm sorry about his hat. But I've got forty-one people asleep, and I won't wake them.",
 		}, Challenges: []Challenge{
@@ -72,14 +72,14 @@ var carriageAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("carnine"), Quest: "let_them_sleep", After: "carfour", Trick: newPassengers, Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sleepers' Side", "Talkers' Side"}, Line: "On his card: Left for sleepers. On the right they talk."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sleepers' Side", "Talkers' Side"}, Line: "On his card: Sleepers go left. On the right side people talk."},
 		Supplies: 9, Stages: 10, Gold: 46, Guests: []EnemyKind{carnineTrolley, carnineMask, carnineCuckoo}, Words: []string{
 			"On his card: You two are the loudest people I've ever had on this train.",
 			"Tau: I only whispered.",
-			"On his card: You whisper with your whole scarf.",
+			"On his card: Even when you whisper, your whole scarf makes noise.",
 			"Riva: We won't stay. We just want to see if our friend's all right.",
-			"On his card: He paid for a seat where nobody asks him that. Everybody here did.",
-			"On his card: If I let you through, it isn't a quiet train any more. So please get off at the next stop.",
+			"On his card: He paid for a seat where nobody asks if he's all right. Everybody here did.",
+			"On his card: If I let you through, my train won't be quiet any more. So please get off at the next stop.",
 			"Tau: But then we'll lose him.",
 			"On his card: Yes. I'm sorry. I'll be gentle, and I'll be quiet.",
 		}, Challenges: []Challenge{
@@ -121,10 +121,10 @@ var carriageNights = map[string][]Night{
 // carriageTale holds nothing up.
 var carriageTale = Tale{
 	{"let_them_sleep", "Conductor", "Win six fights, and let all three of them sleep through it.", countUp(asleepKey, 6, "carfour", "Win 6 fights while all three sleep", "fights"), Reward{Gold: 650, Supplies: 6},
-		[]string{"On his card: If you can manage that, I'll believe that you can walk through car nine."},
+		[]string{"On his card: If you can do that, I'll believe you can walk through car nine without waking anybody."},
 		[]string{"On his card: Six fights, and one of them even snored. You may go through."}},
 	{"squeaky_wheels", "Conductor", "Please get my trolleys back. They've run off to the end of the train.", winFights(15, "carnine"), Reward{Gold: 660, Supplies: 6},
-		[]string{"On his card: They ran away because they squeak and are ashamed of it. They only come back if they lose."},
+		[]string{"On his card: They squeak and they're ashamed of it. They'll only come back if they lose a fight."},
 		[]string{"On his card: They're all back. I've put slippers on their wheels."}},
 }
 
@@ -139,7 +139,7 @@ var carriageSpots = []Spot{
 	{Key: "two_pillows", Name: "Passenger", From: "carfour", At: Point{524, 332}, Hidden: true, Stop: &Stop{
 		Before: "carnine", At: Point{524, 312}, Touch: Point{524, 324}, Supplies: 5,
 		Hint:  "A passenger with two pillows",
-		Text:  "One of them is for whoever sits down beside him.",
+		Text:  "The second pillow is for whoever sits down beside him.",
 		Later: "The seat reserved for W. is warm again.", When: since("carnine"),
 	}},
 	{Key: "carnine", From: "carfour", At: Point{584, 264}, Way: []Point{{524, 332}}},
@@ -154,15 +154,15 @@ var carriageFinds = []Part{
 	{Key: "window_seat", Area: "carnine", Name: "Window seat", Clue: "The sign says \"Reserved for W.\" There are crumbs of cheese on the table.",
 		Lines: []string{
 			"Tau: He got off because we got on.",
-			"Riva: Maybe. Or maybe it was his stop.",
+			"Riva: Maybe. Or maybe this was just his stop.",
 		}},
 }
 
 var carriageVisits = []Scene{
 	{Key: "she_opens_and_shuts", After: "carfour", Slides: []Slide{
 		{Key: "carriage_oiled_hinge", Lines: []string{
-			"Tau: She's been opening and closing ever since.",
-			"Riva: So would I.",
+			"Tau: She hasn't stopped opening and closing since we oiled her.",
+			"Riva: I'd do the same after six years.",
 		}},
 	}},
 }
@@ -170,7 +170,7 @@ var carriageVisits = []Scene{
 var (
 	carriageArrival = Scene{Key: "no_whistle", Slides: []Slide{
 		{Key: "carriage_dark_train", Lines: []string{
-			"Ship: That train did not say hello. It made no sound at all.",
+			"Ship: That train did not whistle or say hello. It made no sound at all.",
 			"Tau: The tracks stop right at the platform. He must have got on.",
 		}},
 		{Key: "carriage_upside_down", Lines: []string{
@@ -182,7 +182,7 @@ var (
 		{Key: "carriage_scarves", Lines: []string{
 			"Tau: Are they all running away from something?",
 			"On his card: Mostly from trumpets.",
-			"Riva: That reminds me of a mountain.",
+			"Riva: I know a mountain like that.",
 		}},
 	}}
 	carriageEnding = Scene{Key: "count_the_windows", Slides: []Slide{
@@ -191,7 +191,7 @@ var (
 		{Key: "carriage_hold_the_train", Lines: []string{
 			"Aunt Winter: You poor things, out here in the cold at this hour. I have a bed for each of you.",
 			"On his card: Nobody here is cold.",
-			"Aunt Winter: They are only too polite to say so.",
+			"Aunt Winter: They are only too polite to say that they are.",
 		}},
 		{Key: "carriage_hand_on_mouth", Lines: []string{
 			"Riva: Don't shout. Listen to her for a moment.",
@@ -199,15 +199,15 @@ var (
 		}},
 		{Key: "carriage_whisper", Lines: []string{
 			"Tau: She's counting them, to see if they're all there.",
-			"Tau: Aunt Winter? You can count them through the window. Then they can stay where they are.",
+			"Tau: Aunt Winter? You can count them through the window, so nobody has to get up.",
 		}},
 		{Key: "carriage_paw_on_glass", Stands: 3 * time.Second},
 		{Key: "carriage_warm_hands", Lines: []string{"Aunt Winter: This one has warm hands. Very well, then. But I will come and count again."}},
 		{Key: "carriage_wave", Lines: []string{
 			"On his card: Nobody's ever whispered that well on my train.",
 			"Tau: Would you like to come to supper one day?",
-			"On his card: Fourteen people and a trumpet? No, thank you. But I'd like to go past and wave.",
-			"Tau: Then I'll write down when we're quiet.",
+			"On his card: Fourteen people and a trumpet? No, thank you. But I'd like to drive past and wave.",
+			"Tau: Then I'll write you a note about when we're quiet.",
 		}},
 		{Key: "carriage_locks_a_street", Lines: []string{
 			"Colonel Latch: The train is a success. On the way home I shall lock one street in Midnight.",
@@ -218,8 +218,8 @@ var (
 			"Tau: That's nice. Who's coming?",
 		}},
 		{Key: "carriage_logbook", Lines: []string{
-			"One train, and nobody was cold.",
-			"We may wave when it goes past.",
+			"One train, and nobody on it was cold.",
+			"We are allowed to wave when it goes past.",
 		}},
 	}}
 	carriageAfter = Scene{Key: "after_window_seat", Slides: []Slide{
@@ -257,12 +257,12 @@ var carriageAct = Act{
 	Spots: carriageSpots,
 	Host:  carriageTale,
 	Gems: []Gem{
-		{Set: setByID("carfour"), Stone: "Jet", Talk: "It's old wood. That's why it's so light.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("carfour"), Stone: "Jet", Talk: "It's old wood, so it's very light.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("carnine"), Stone: "Smoky Quartz", Talk: "It looks like a window at night.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"carfour": "This is for the lady in seat six. It does not crunch.",
-		"carnine": "This is for the conductor. I left the paper off.",
+		"carnine": "This is for the conductor. I took the paper off so it won't rustle.",
 	},
 	Rare:   []string{"carfour_rack", "carnine_express"},
 	Nights: carriageNights,

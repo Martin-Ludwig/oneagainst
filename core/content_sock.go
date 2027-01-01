@@ -42,7 +42,7 @@ var sockAreas = []Area{
 			"Riva: Those are ours. I've been looking for them for years.",
 			"Tau: You told me that I'd lost them.",
 			"Riva: I was very sure about it, too.",
-			"Old Fluff: The last one who came through here put one in his pocket. So nobody comes through here now.",
+			"Old Fluff: The last visitor put one of them in his pocket, so now I let nobody through.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Old Fluff")},
 			{"big", counted(biggestKey, 1, "Beat Old Fluff at his biggest")},
@@ -70,8 +70,8 @@ var sockNights = map[string][]Night{
 // sockTale holds nothing up.
 var sockTale = Tale{
 	{"need_the_exercise", "Dust Bunny", "Could you chase twenty of us? We need the exercise.", beatFoes(20, "rug"), Reward{Gold: 1040, Supplies: 6},
-		[]string{"Dust Bunny: We only move when we're scared. The door hasn't been opened much lately, so we're getting round."},
-		[]string{"Dust Bunny: I've lost a whole inch! Then I rolled under the sofa, and I've got it back."}},
+		[]string{"Dust Bunny: We only move when we're scared. Nobody opens the door much lately, so we're all getting fat."},
+		[]string{"Dust Bunny: I've lost a whole inch! Then I rolled under the sofa, and I picked it all up again."}},
 }
 
 var sockSpots = []Spot{
@@ -85,9 +85,9 @@ var sockSpots = []Spot{
 }
 
 var sockFinds = []Part{
-	{Key: "eleven_socks", Area: "rug", Name: "Eleven socks", Clue: "Every one of them is missing the other one.",
+	{Key: "eleven_socks", Area: "rug", Name: "Eleven socks", Clue: "Each one of them is missing its partner.",
 		Lines: []string{
-			"Riva: I've still got the other halves. All eleven. I never threw one away.",
+			"Riva: I've got the other sock of every pair. All eleven. I never threw one away.",
 			"Old Fluff: So they are not alone? You must bring them here. They will have so much to talk about.",
 		}},
 }
@@ -102,7 +102,7 @@ var (
 		}},
 		{Key: "sock_the_old_castle", Lines: []string{
 			"Speck: That's the old castle.",
-			"Riva: Emil's been looking for that since August.",
+			"Riva: Emil's been looking for that castle since August.",
 		}},
 		{Key: "sock_ride_on_that", Lines: []string{
 			"Tau: Can we ride on that one?",
@@ -116,17 +116,17 @@ var (
 		}},
 		{Key: "sock_she_walks_ahead", Stands: 3 * time.Second},
 		{Key: "sock_soup_recipes", Lines: []string{
-			"Tau: Is it soup recipes?",
+			"Tau: Are you thinking about soup recipes?",
 			"Riva: Not this time. It's about the squeak. I think that I know it from somewhere, and I don't like it.",
 			"Tau: Do you want to tell me now?",
-			"Riva: When I've seen the drawer. I want to be sure first.",
+			"Riva: When I've seen inside the drawer. I want to be sure first.",
 			"Tau: Shall I come with you, or do you want to look alone?",
 			"Riva: Come with me, please.",
 		}},
 		{Key: "sock_logbook", Lines: []string{"Eleven socks found. They are staying where they are."}},
 	}}
 	sockAfter = Scene{Key: "after_it_asks_for_a_reason", Slides: []Slide{
-		{Key: "sock_it_asks_for_a_reason", Lines: []string{"Inspector Stamp: It asks for a reason. Riva wanted to give me one, and could not. I wonder what it was."}},
+		{Key: "sock_it_asks_for_a_reason", Lines: []string{"Inspector Stamp: The form asks for a reason. Riva wanted to give me one, and could not. I wonder what it was."}},
 	}}
 )
 

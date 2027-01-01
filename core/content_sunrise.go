@@ -72,14 +72,14 @@ var (
 )
 
 var sunriseAreas = []Area{
-	{Set: setByID("ovendoor"), Trick: newSwing, Also: []func() Trick{newKnot}, Hails: []string{"Match Guard: I can only get angry once, so I'm waiting for the right moment."}, After: "floor", Rank: 59,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Handle", "The Hinge"}, Line: "Wick: The handle's guarded. The hinge only creaks."},
+	{Set: setByID("ovendoor"), Trick: newSwing, Also: []func() Trick{newKnot}, Hails: []string{"Match Guard: I only get to be angry once, so I'm waiting for the right moment."}, After: "floor", Rank: 59,
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Handle", "The Hinge"}, Line: "Wick: There are guards at the handle. The hinge just creaks."},
 		Supplies: 9, Stages: 10, Gold: 74, Guests: []EnemyKind{ovenPepper, ovenWick, ovenToast}, Words: []string{
 			"Captain Flint: Please turn round. I have to say that. The Countess pays me in matches.",
 			"Tau: If the sun comes back, you won't need any matches.",
 			"Captain Flint: And if it does not come back, my children will be cold tomorrow. Today they are warm.",
 			"Riva: How many have you got?",
-			"Captain Flint: Four. They sleep in the guardroom, so I would be glad if we could do this quietly.",
+			"Captain Flint: Four. They sleep in the guardroom, so I would be glad if we could fight quietly.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Captain Flint")},
 			{"lamps", counted(stoveLampKey, 30, "Light 30 lamps")},
@@ -88,14 +88,14 @@ var sunriseAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("flue"), Trick: newSwing, Also: []func() Trick{newKnot}, Hails: []string{"Soot Mite: Light's only a rumour. My uncle believed in it, and he was a bit odd."}, After: "ovendoor",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Up", "The Other Way"}, Line: "Soot Mite: Up is that way. So is the other one, I'm told."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Up", "The Other Way"}, Line: "Soot Mite: Up is that way. I'm told the other way goes up, too."},
 		Supplies: 9, Stages: 10, Gold: 75, Guests: []EnemyKind{flueOwl, flueGuard, flueBellows}, Words: []string{
-			"Speck: That's the Soot King. He fills up the whole pipe, so no light gets out.",
-			"The Soot King: Please do not look at me. I grew here because it was quiet and nobody cleaned.",
+			"Speck: That's the Soot King. He fills the whole pipe, so the light can't get out.",
+			"The Soot King: Please do not look at me. I grew this big because it was quiet here and nobody cleaned.",
 			"Riva: We only want to get through. We've got to turn the sun on.",
-			"The Soot King: Then somebody will see me, and then somebody will come with a sponge.",
+			"The Soot King: Then somebody will see me, and they will come at me with a sponge.",
 			"Tau: We know the sponge. He's quite sensitive.",
-			"The Soot King: No. No light, and no visitors. I am sorry about my size.",
+			"The Soot King: No. No light, and no visitors. I am sorry, but you will not get past somebody my size.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Soot King")},
 			{"daylight", counted(dayKey, 6, "Let daylight in 6 times")},
@@ -114,9 +114,9 @@ var sunriseFinale = Area{
 	Words: []string{
 		"Countess Crumb: You are late, and you have brought half the street. How sweet.",
 		"Riva: You knew for years how to turn it on again.",
-		"Countess Crumb: Of course I did. In the dark everybody needs somebody with a candle.",
+		"Countess Crumb: Of course I did. But people only need my candles when it is dark.",
 		"Tau: They needed the sun.",
-		"Countess Crumb: With a sun I am a small woman in a thimble. No, thank you. Blow out the lights.",
+		"Countess Crumb: When the sun shines, I am just a small woman in a thimble. No, thank you. Blow out the lights.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Countess Crumb")},
@@ -157,15 +157,15 @@ var sunriseNights = map[string][]Night{
 var sunriseTale = Tale{
 	{"light_the_way", "Speck", "Could you light the ladders for us? We can't see the steps.", countUp(lampKey, 15, "ovendoor", "Light 15 lamps", "lamps"), Reward{Gold: 1100, Supplies: 6},
 		[]string{"Speck: Fifteen lamps would do it. Then everybody can see where to put their feet."},
-		[]string{"Speck: We're up! The view's terribly big, and I'm not letting go of this ladder."}},
+		[]string{"Speck: We're up! You can see ever so far, and I'm not letting go of this ladder."}},
 	{"for_my_brothers", "Wick", "Would you fight for my brothers? They've never seen a real fight.", winFights(15, "ovendoor"), Reward{Gold: 1100, Supplies: 6},
 		[]string{"Wick: They came all the way from home, and all they've seen so far is a door handle."},
-		[]string{"Wick: They clapped so hard that one of them went out. He's fine, we lit him again."}},
+		[]string{"Wick: One of them clapped so hard that he went out. He's fine, we lit him again."}},
 	{"the_sky_is_a_kitchen", "Harbour Child", "Is the sky a kitchen? Please clear the way, so that I can look.", beatFoes(20, "flue"), Reward{Gold: 1120, Supplies: 6},
 		[]string{"Harbour Child: Mum says that I can go up as far as nobody's fighting."},
 		[]string{"Harbour Child: It's true! There's a ladle as big as our school. I'm going to be a cook."}},
 	{"win_quietly", "Soot Owl", "Could you win quietly? It echoes in here, and I'm trying to sleep.", winFights(15, "flue"), Reward{Gold: 1120, Supplies: 6},
-		[]string{"Soot Owl: I flew in through the roof by mistake. The sooner they've all lost, the sooner it's quiet."},
+		[]string{"Soot Owl: I flew in through the roof by mistake. The sooner everybody's lost, the sooner I can sleep."},
 		[]string{"Soot Owl: I heard every word of it, eleven times. But the last echo was rather nice."}},
 }
 
@@ -215,7 +215,7 @@ var (
 	sunriseArrival = Scene{Key: "saturday_night", Gives: "ovendoor_berries", Slides: []Slide{
 		{Key: "sunrise_not_for_strangers", Lines: []string{
 			"Speck: She's got the crank up there, on top of the stove. If the stove's warm by sunrise, they won't lift it.",
-			"Old Small: That's a long way up. Nobody here climbs that for two strangers.",
+			"Old Small: That's a very long climb. Nobody here would do it for two strangers.",
 		}},
 		{Key: "sunrise_did_you_look", Lines: []string{
 			"Riva: I'm the one who turned off your sun. I took the handle off, because it squeaked.",
@@ -238,7 +238,7 @@ var (
 		{Key: "sunrise_first_turn", Button: "Turn it", Lines: []string{"There is a squeak."}},
 		{Key: "sunrise_second_turn", Button: "Turn it", Lines: []string{"Dot: That's it. That's the squeak."}},
 		{Key: "sunrise_third_turn", Button: "Turn it"},
-		{Key: "sunrise_match_street", Lines: []string{"Lamp Reader: There's nothing left for me to read. I think I'll go outside."}},
+		{Key: "sunrise_match_street", Lines: []string{"Lamp Reader: The sun's back, so there's nothing left for me to read. I think I'll go outside."}},
 		{Key: "sunrise_just_as_small", Lines: []string{
 			"Countess Crumb: You will all miss the dark.",
 			"Harbour Child: You're just as small as we are.",
@@ -269,7 +269,7 @@ var (
 		{Key: "sunrise_nearer_to_the_edge", Stands: 2 * time.Second},
 		{Key: "sunrise_six_o_clock", Stands: 5 * time.Second},
 		{Key: "sunrise_nine_spoons", Lines: []string{
-			"Speck: You can have them back. We've got a door now, so we can walk.",
+			"Speck: You can have your spoons back. We've got a door now, so we can walk.",
 			"Riva: I'm sorry about the nine spoons, Tau.",
 			"Tau: I've got used to the fork.",
 		}},
@@ -281,7 +281,7 @@ var (
 		{Key: "sunrise_logbook", Lines: []string{"One sun. It squeaks at six, and nobody is allowed to oil it."}},
 	}}
 	sunriseAfter = Scene{Key: "after_twelve_never_came", Slides: []Slide{
-		{Key: "sunrise_twelve_never_came", Lines: []string{"Miller: Eleven fifty-eight. Eleven fifty-nine. That's odd. The mill's turning again, and twelve never came."}},
+		{Key: "sunrise_twelve_never_came", Lines: []string{"Miller: Eleven fifty-eight. Eleven fifty-nine. That's odd. The mill's turning again, but it never got to twelve."}},
 	}}
 )
 
@@ -293,12 +293,12 @@ var (
 			"Speck: Yes. I'm not telling you.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["ovendoor"] > 0 && !p.beaten("hob") }},
 		{Key: "act49_it_was_the_stairs", World: "oldsun", Lines: []string{
-			"Captain Flint: My little ones asked me who won.",
+			"Captain Flint: My little ones asked me who won the fight.",
 			"Riva: And what did you say?",
-			"Captain Flint: I said that it was the stairs.",
+			"Captain Flint: I said that the stairs won.",
 		}, When: since("ovendoor"), Soon: true},
 		{Key: "act49_three_at_least", World: "oldsun", Lines: []string{
-			"Speck: I measured you wrong at the harbour.",
+			"Speck: I got your size wrong at the harbour.",
 			"Riva: Aren't we two spoons tall?",
 			"Speck: Three. At least.",
 		}, When: since("flue"), Soon: true},

@@ -34,13 +34,13 @@ const (
 	pinchSeen = "pinch_seen" // opens the page of the guide
 	tagSeen   = "tag_seen"
 
-	textNotNoticed      = "Baron Magpie: Lovely. He has not noticed a thing."
+	textNotNoticed      = "Baron Magpie: Lovely. He has not noticed that I took it."
 	textPriceOnIt       = "Riva: He's put a price on that skill. Use it anyway, and you get the energy back."
-	textSuitsMe         = "The Repossessor: It suits me. Many thanks."
-	textFreshlyPolished = "Uncle Carat: I am freshly polished. Expensive things slide off me until I am scratched."
+	textSuitsMe         = "The Repossessor: It looks good on me. Many thanks."
+	textFreshlyPolished = "Uncle Carat: I am freshly polished. Costly moves just slide off me, unless you scratch me first."
 	textAnotherNinety   = "Uncle Carat: That scratch adds another ninety."
 	textGotTheChain     = "Emil: We've got the chain, all of us. Hurry up!"
-	textTakeAgain       = "Baron Magpie: Again! Take something else from it!"
+	textTakeAgain       = "Baron Magpie: Do it again! Take another move from him!"
 )
 
 var guidePinch = guideText{"pinch", "The Pinch", "Hit a foe in the gold part of a big move, and your weapon carries a copy of that move."}
@@ -100,11 +100,11 @@ var billAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags, Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. This one charges for looking."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. On this one they charge you for looking."},
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{ledgerGun, ledgerStack, ledgerClip}, Words: []string{
-			"Uncle Carat: That is far enough. Nobody sees her without paying at the gate.",
-			"Baron Magpie: This is Uncle Carat. He guards the books, and he polishes himself.",
-			"Tau: We'd like to read the Baron's page. Then we'll know what she wants from him.",
+			"Uncle Carat: Stop right there. Nobody gets to see her without paying at the gate.",
+			"Baron Magpie: This is Uncle Carat. He guards her account books, and he polishes himself.",
+			"Tau: We'd like to read the Baron's page in those books. Then we'll know what she wants from him.",
 			"Uncle Carat: The books are none of your business, and you have scratched my street. That is ninety coins.",
 			"Riva: We've only been standing on it.",
 			"Uncle Carat: Standing is ten more. You can pay it, or I can take it out of you.",
@@ -126,7 +126,7 @@ var billFinale = Area{
 	Words: []string{
 		"A voice: Lift it, please.",
 		"Tau: That's our home. You can't take it for something he ate when he was three.",
-		"Mr. Tare: The bill is open, and the arm takes whatever weighs the most. I only read the scale.",
+		"Mr. Tare: The bill has not been paid, so the arm takes whatever weighs the most. I only read the scale.",
 		"Riva: Everybody, hold on to the anchor chain. We'll stop that arm.",
 	},
 	Challenges: []Challenge{
@@ -167,23 +167,23 @@ var billNights = map[string][]Night{
 // billTale holds nothing up.
 var billTale = Tale{
 	{"quick_fingers", "Baron Magpie", "Take six moves for me, my friend. Say sorry quietly while you do it.", countUp(stolenKey, 6, "drop", "Steal 6 moves", "moves"), Reward{Gold: 780, Supplies: 6},
-		[]string{"Baron Magpie: The gate to Ledger Lane only opens for people with quick fingers. Mine shake today."},
+		[]string{"Baron Magpie: The gate to Ledger Lane only opens for somebody with quick fingers. Mine are shaky today."},
 		[]string{"Baron Magpie: Six, and nobody noticed. I have never been so proud of a person who says please."}},
 	{"forks_back", "Helmet Maker", "Could you get my forks back? That lot picked up everything that fell.", beatFoes(20, "drop"), Reward{Gold: 780, Supplies: 6},
 		[]string{"Helmet Maker: I hammer helmets out of forks. If you knock those people over, the forks fall out."},
-		[]string{"Helmet Maker: That's sixty forks. Now it can rain soup, for all I care."}},
+		[]string{"Helmet Maker: That's sixty forks. I've got plenty of helmets now, even if it rains soup."}},
 	{"use_what_we_charge", "Fine Print", "Please use what we charge you for.", countUp(taggedKey, 8, "ledger", "Hit with 8 tagged skills", "tags"), Reward{Gold: 800, Supplies: 6},
-		[]string{"Fine Print: People see a tag, and then they put the skill away. Nobody reads that they get it back."},
+		[]string{"Fine Print: People see a price tag and stop using the skill. Nobody reads that they get the energy back."},
 		[]string{"Fine Print: You still have not read me, but you have paid eight times. That is almost the same."}},
 	{"since_may", "Door Holder", "Could you clear the way to my door? I've been holding it open since May.", winFights(15, "ledger"), Reward{Gold: 800, Supplies: 6},
-		[]string{"Door Holder: It's twopence for each person who goes through. But nobody can get past that crowd."},
-		[]string{"Door Holder: They're coming through again. You held it for me in the meantime, so we're even."}},
+		[]string{"Door Holder: I get twopence for each person who goes through. But nobody can get past that crowd."},
+		[]string{"Door Holder: The crowd's coming back. But you held the door for me meanwhile, so you don't owe me anything."}},
 }
 
 var billSpots = []Spot{
 	{Key: "nestship", Name: "Tiebreaker", At: Point{52, 344}},
-	{Key: "helmetstand", Name: "Helmet Stand", At: Point{136, 348}, Host: true, Lines: []string{"Helmet Maker: One size fits all. It doesn't fit anybody well."}, News: []Hearsay{
-		{"drop", []string{"Helmet Maker: The Repossessor came past, and he wasn't wearing anybody's hat. He even said good morning."}},
+	{Key: "helmetstand", Name: "Helmet Stand", At: Point{136, 348}, Host: true, Lines: []string{"Helmet Maker: My helmets are one size for everybody. They don't fit anybody properly."}, News: []Hearsay{
+		{"drop", []string{"Helmet Maker: The Repossessor came by, and he hadn't taken anybody's hat. He even said good morning."}},
 		{"appraisal", []string{"Helmet Maker: I saw your ship go up. If it ever falls down again, I've got a very big helmet."}},
 	}},
 	{Key: "free_spoons", Name: "Spoons", At: Point{216, 332}, Stop: &Stop{
@@ -197,7 +197,7 @@ var billSpots = []Spot{
 		Before: "ledger", At: Point{372, 288}, Touch: Point{372, 280}, Supplies: 5,
 		Hint:  "A page with tea stains",
 		Text:  "The stains were charged as well.",
-		Later: "The cup is on the next page.", When: since("ledger"),
+		Later: "The cup has been charged on the next page.", When: since("ledger"),
 	}},
 	{Key: "ledger", From: "drop", At: Point{452, 332}, Way: []Point{{372, 308}}},
 	{Key: "appraisal", From: "ledger", At: Point{540, 316}},
@@ -215,21 +215,21 @@ var billAchievements = []Achievement{
 var billFinds = []Part{
 	{Key: "returned_gifts", Area: "drop", Name: "Returned gifts", Clue: "There are fourteen parcels in here. The price on each of them is crossed out three times.",
 		Lines: []string{"The Repossessor: Your hat, sir. Her office is at the end of Ledger Lane. Please do not tell her that you won."}},
-	{Key: "barons_page", Area: "ledger", Name: "The Baron's page", Clue: "Hatched on time. The egg is to be paid back.",
-		Lines: []string{"Uncle Carat: Go on, then, read it. It is the wall on the left. It is also the wall on the right."}},
+	{Key: "barons_page", Area: "ledger", Name: "The Baron's page", Clue: "The egg hatched on time. He has to pay for it.",
+		Lines: []string{"Uncle Carat: Go on, then, read it. Your page is the wall on the left, and the wall on the right too."}},
 }
 
 var billVisits = []Scene{
 	{Key: "nobodys_parcels", After: "drop", Slides: []Slide{
 		{Key: "bill_fourteen_parcels", Lines: []string{
 			"Tau: Baron, are those parcels yours?",
-			"Baron Magpie: They are nobody's. Please close the lid.",
+			"Baron Magpie: They do not belong to anybody. Please close the lid.",
 		}},
 	}},
 	{Key: "page_two", After: "ledger", Slides: []Slide{
 		{Key: "bill_page_two", Lines: []string{
-			"Tau: She started writing before you could walk.",
-			"Baron Magpie: Walking is on page two. I fell over a lot, and she charged me for the floor.",
+			"Tau: She started writing down what you cost before you could even walk.",
+			"Baron Magpie: Learning to walk is on page two. I fell over a lot, and she charged me for using the floor.",
 		}},
 	}},
 }
@@ -242,62 +242,62 @@ var (
 		}},
 		{Key: "bill_rolls_out", Stands: 2 * time.Second},
 		{Key: "bill_lullabies", Lines: []string{
-			"On the invoice: Meals, 1,204. Lullabies, 11. Looking up when he came home, once.",
+			"On the invoice: 1,204 meals. 11 lullabies. Looking up when he came home, once.",
 			"Emil: Who counts lullabies?",
-			"Baron Magpie: My grandmother. She kept a book about me, from the egg onwards. Now she wants it paid.",
+			"Baron Magpie: My grandmother. She has written down what I cost since I was an egg. Now she wants the money.",
 			"Riva: All of it?",
-			"Baron Magpie: The number did not fit on the page, so she used the back as well.",
+			"Baron Magpie: The number was too long for the page, so she carried on writing on the back.",
 		}},
 		{Key: "bill_head_in_the_basket", Lines: []string{
 			"Tau: Can you pay it?",
 			"Baron Magpie: No. And when somebody cannot pay, she takes whatever they love the most.",
 			"Riva: Then we'll go and talk to her before she takes anything.",
 		}},
-		{Key: "bill_nestborough", Lines: []string{"Baron Magpie: This is Nestborough, where I grew up. Please wear a hat."}},
+		{Key: "bill_nestborough", Lines: []string{"Baron Magpie: This is Nestborough, where I grew up. Please keep your hat on."}},
 	}}
 	billEveryWall = Scene{Key: "every_wall", Slides: []Slide{
 		{Key: "bill_every_wall", Lines: []string{
-			"Riva: All the walls are covered in writing. It says who held a door open for whom, and what it cost.",
-			"Baron Magpie: Everybody here has a page. Mine is the long one.",
+			"Riva: There's writing all over the walls. It says who held a door open for whom, and what it cost.",
+			"Baron Magpie: Everybody here has a page of what they owe. Mine is the long one.",
 		}},
 	}}
 	billMeeting = Scene{Key: "i_weigh_things", Slides: []Slide{
 		{Key: "bill_the_curtain", Lines: []string{
-			"Tau: Good morning. We'd like to talk to the Baron's grandmother about this bill.",
+			"Tau: Good morning. We'd like to talk to the Baron's grandmother about his bill.",
 		}},
-		{Key: "bill_mr_tare", Lines: []string{"Mr. Tare: She does not discuss prices. I am Mr. Tare. I weigh things, and she decides."}},
+		{Key: "bill_mr_tare", Lines: []string{"Mr. Tare: She does not talk about prices with anybody. I am Mr. Tare. I weigh things, and she decides."}},
 		{Key: "bill_one_ship", Lines: []string{
-			"Mr. Tare: One ship, dented, loved by fifteen people. I have never read out a higher number.",
+			"Mr. Tare: One ship, dented, and fifteen people love it. I have never read out a higher number.",
 			"Baron Magpie: Oh no.",
 			"Riva: What does that mean?",
-			"Baron Magpie: It means that nothing I have is worth more. So that is what she is going to take.",
+			"Baron Magpie: It means that the ship is worth more than anything else I have. So she is going to take it.",
 		}},
 	}}
 	billEnding = Scene{Key: "part_payment", Slides: []Slide{
 		{Key: "bill_we_won", Lines: []string{
 			"Emil: We won!",
-			"Tau: Careful, the salt's still on it.",
+			"Tau: Careful, there's still salt on it.",
 		}},
 		{Key: "bill_second_claw", Stands: 3 * time.Second},
-		{Key: "bill_in_the_cabinet", Lines: []string{"Ship: I can see all of you from up here. It is quite warm. Please do not hurry on my account."}},
+		{Key: "bill_in_the_cabinet", Lines: []string{"Ship: I can see all of you from up here. It is quite warm in here. Please do not rush because of me."}},
 		{Key: "bill_receipt", Lines: []string{
-			"On the receipt: One home, received as part payment.",
-			"Riva: Part payment?",
+			"On the receipt: One home, taken as part of the payment.",
+			"Riva: Only part of it?",
 		}},
 		{Key: "bill_none_of_it_will_do", Lines: []string{
 			"Tau: Why have you got no money? You sold a whole summer once.",
-			"Baron Magpie: I spent it. There is one parcel in there for each of you.",
+			"Baron Magpie: I spent it all. I bought one present for each of you.",
 			"Riva: Why didn't you give them to us?",
-			"Baron Magpie: I worked out what you are worth to me, and then I saw what I had bought. None of it will do.",
+			"Baron Magpie: I added up what you are worth to me, and then I looked at the presents. None is good enough.",
 		}},
 		{Key: "bill_not_yet", Lines: []string{
 			"Emil: May I have mine anyway?",
-			"Baron Magpie: No. Not yet.",
+			"Baron Magpie: No. You cannot have it yet.",
 		}},
 		{Key: "bill_no_logbook", Lines: []string{"One table, fifteen friends, no ship."}},
 	}}
 	billAfter = Scene{Key: "after_the_number", Slides: []Slide{
-		{Key: "bill_the_number", Lines: []string{"Mr. Tare: I wrote a number this morning. I no longer think that it was right."}},
+		{Key: "bill_the_number", Lines: []string{"Mr. Tare: I wrote down a number this morning. Now I do not think that it was the right one."}},
 	}}
 )
 
@@ -345,8 +345,8 @@ var billAct = Act{
 		{Set: setByID("ledger"), Stone: "Bronzite", Talk: "It shines like an old door handle.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
-		"drop":   "Baron Magpie: Half a sandwich. That is two coins. No, with the note it is three.",
-		"ledger": "Baron Magpie: The note is worth more than the tin. Do not tell him, or he will charge.",
+		"drop":   "Baron Magpie: Half a sandwich. That is two coins. No, there is a note with it, so it is three.",
+		"ledger": "Baron Magpie: The note is worth more than the tin. Do not tell him that, or he will charge for it.",
 	},
 	Rare:   []string{"drop_piano", "ledger_handprint"},
 	Nights: billNights,
@@ -368,7 +368,7 @@ var billAct = Act{
 	Evenings: billEvenings,
 	Mornings: billMornings,
 	Gossip: []Hearsay{
-		{"drop", []string{"Smith: Somebody up there throws good iron away. I'd take it all, and the baby would like the forks."}},
+		{"drop", []string{"Smith: Somebody up there throws away good iron. I'd take all of it, and the baby would like the forks."}},
 		{"appraisal", []string{"Lookout: I looked for your ship last night, and I only found a lamp. It was a very small one."}},
 	},
 	Last:   addition{Scene: billAfter, In: billEnding.Key, Lead: "This was that night, in front of the highest cabinet."},

@@ -41,7 +41,7 @@ var lemonAreas = []Area{
 	{Set: setByID("icebox"), Trick: newCalmSpot, Also: []func() Trick{newKnot}, Opening: lemonListen, After: "catchoftheday", Rank: 71,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Slippery Left", "The Slippery Right"}, Line: "Cold Spoon: Both ways are slippery. Just don't lick the wall."},
 		Supplies: 9, Stages: 10, Gold: 93, Guests: []EnemyKind{iceDraught, iceFisher}, Words: []string{
-			"Brain Freeze: I'm sitting right behind your eyes, and I'm staying there until you've learned to eat.",
+			"Brain Freeze: I'm sitting right behind your eyes, and I'm staying there until you've learned to eat properly.",
 			"Tau: I know how to eat. I do it all the time.",
 			"Brain Freeze: You just swallow, love. You didn't even notice that it was lemon.",
 			"Tau: It was lemon?",
@@ -73,7 +73,7 @@ var lemonNights = map[string][]Night{
 
 // lemonTale holds nothing up.
 var lemonTale = Tale{
-	{"no_hurry_at_all", "Cold Spoon", "Could you have a word with ten of them? There's no hurry at all.", beatFoes(10, "icebox"), Reward{Gold: 1360, Supplies: 6},
+	{"no_hurry_at_all", "Cold Spoon", "Could you have a word with ten of the door slammers? There's no hurry.", beatFoes(10, "icebox"), Reward{Gold: 1360, Supplies: 6},
 		[]string{"Cold Spoon: They keep slamming the door, and then I start to shiver, and then I rattle."},
 		[]string{"Cold Spoon: It's so peaceful now. I stuck to somebody's nose, but only for a second."}},
 }
@@ -89,7 +89,7 @@ var lemonSpots = []Spot{
 
 var lemonFinds = []Part{
 	{Key: "blank_place_card", Area: "icebox", Name: "Blank place card", Clue: "Miss Thyme left it here. There is no name on it.",
-		Lines: []string{"Brain Freeze: Small bites, love. You won't see me again."}},
+		Lines: []string{"Brain Freeze: Take small bites, love, and you won't see me again."}},
 }
 
 var (
@@ -97,7 +97,7 @@ var (
 		{Key: "lemon_may_not_hurry", Lines: []string{"Aunt Winter: You may stay as long as you like, but you may not hurry."}},
 		{Key: "lemon_i_can_taste_it", Lines: []string{
 			"Riva: I can taste it. It's cold, and it's lemon.",
-			"Aunt Winter: That is all it ever wanted to be, dear.",
+			"Aunt Winter: That is exactly how it should taste, dear.",
 		}},
 		{Key: "lemon_all_at_once", Lines: []string{"Tau: It was very g"}},
 		{Key: "lemon_much_too_fast", Lines: []string{
@@ -122,12 +122,12 @@ var (
 			"Riva: And then?",
 			"Aunt Winter: She said that sitting down was not on her list.",
 		}},
-		{Key: "lemon_i_hold_it_open", Lines: []string{"Aunt Winter: Do come again. You see, I hold it open now. I have been practising."}},
+		{Key: "lemon_i_hold_it_open", Lines: []string{"Aunt Winter: Do come again. You see, I hold the door open now. I have been practising."}},
 		{Key: "lemon_logbook", Lines: []string{"Nothing much happened, and it took all day."}},
 		{Key: "lemon_the_fourth_course", Stands: 2 * time.Second},
 	}}
 	lemonAfter = Scene{Key: "after_tastes_of_tin", Slides: []Slide{
-		{Key: "lemon_tastes_of_tin", Lines: []string{"Wim: That's strange. The cheese tastes of tin. In every single one."}},
+		{Key: "lemon_tastes_of_tin", Lines: []string{"Wim: That's strange. The cheese tastes of tin. It's the same in every single one."}},
 	}}
 )
 

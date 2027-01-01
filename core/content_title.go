@@ -34,10 +34,10 @@ const (
 	costlyKey = "costly_hits"
 	titleSeen = "title_seen"
 
-	textItSuitsYou  = "Riva: It suits you, Your Unmovedness. You can keep it for one more fight."
+	textItSuitsYou  = "Riva: It suits you, Your Unmovedness. You can keep the title for one more fight."
 	textItPinchedMe = "Duke Bodkin: Keep it. It always pinched me anyway."
-	textAllThereIs  = "Duke Bodkin: So this is all there is of me. I am thin, but I am very quick."
-	textCutItShort  = "Riva: She's cut it short. It comes faster now, but it's weaker."
+	textAllThereIs  = "Duke Bodkin: My titles are gone, so this is all there is of me. I am thin, but I am very quick."
+	textCutItShort  = "Riva: She's cut your move short. It'll come faster now, but it won't hit as hard."
 	textMuchTooQui  = "Madam Pinking: You are much too qui-"
 )
 
@@ -64,10 +64,10 @@ var (
 )
 
 var titleAreas = []Area{
-	{Set: setByID("pins"), Trick: newTitles, Also: []func() Trick{newKnot}, Hails: []string{"Needle Guard: I've only got one eye, but it's enough to see your shoes."}, After: "crumbs", Rank: 55,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Stairs", "Back Stairs"}, Line: "Label: The front stairs have dukes. The back has pins."},
+	{Set: setByID("pins"), Trick: newTitles, Also: []func() Trick{newKnot}, Hails: []string{"Needle Guard: I've only got one eye, but I can still see your shoes."}, After: "crumbs", Rank: 55,
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Stairs", "Back Stairs"}, Line: "Label: You'll meet dukes on the front stairs, and pins on the back stairs."},
 		Supplies: 9, Stages: 10, Gold: 68, Guests: []EnemyKind{pinsLabel, pinsPatchwork}, Words: []string{
-			"Duke Bodkin: What a lovely coat. It hides you so well. I am her brother, and I look after her guests.",
+			"Duke Bodkin: What a lovely coat, it hides you so well. I am the Countess's brother, and I look after her guests.",
 			"Tau: Thank you. We're expected for tea.",
 			"Duke Bodkin: You are. Your weapons are not. Nobody walks up to my sister with something sharp in his hand.",
 			"Riva: You're a needle.",
@@ -83,12 +83,12 @@ var titleAreas = []Area{
 	{Set: setByID("ribbons"), Trick: newTitles, Also: []func() Trick{newKnot}, Opening: titleYouMay, After: "pins",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Silk", "The Velvet"}, Line: "Usher: The silk's quicker, sir. The velvet's more polite."},
 		Supplies: 9, Stages: 10, Gold: 69, Guests: []EnemyKind{ribbonsNeedle, ribbonsTape, ribbonsUsher}, Words: []string{
-			"Madam Pinking: I am her maid. Whoever bows to the Countess gets a candle. You have not bowed.",
+			"Madam Pinking: I am the Countess's maid. Whoever bows to her gets a candle, and you have not bowed.",
 			"Riva: What happens to the people outside who don't bow?",
 			"Madam Pinking: They have no candle. It is very simple, and it keeps the hall nice and quiet.",
 			"Tau: I don't mind bowing. I'm quite good at it.",
 			"Riva: We don't bow to somebody who makes people sit in the dark.",
-			"Madam Pinking: Then you are not guests, and I cut off whatever hangs out.",
+			"Madam Pinking: Then you are not guests, so I shall cut off whatever sticks out. Defend yourselves.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Madam Pinking")},
 			{"snip", counted(snipKey, 4, "Hit with 4 snipped skills")},
@@ -128,7 +128,7 @@ var titleNights = map[string][]Night{
 // titleTale holds nothing up.
 var titleTale = Tale{
 	{"wear_my_titles", "Label", "Could you wear my titles for a bit, to see if they fit anybody?", countUp(titleKey, 12, "pins", "Win 12 fights with a title", "fights"), Reward{Gold: 1020, Supplies: 6},
-		[]string{"Label: I write them all day, and then dukes wear them. Win twelve fights in one, and see if it itches."},
+		[]string{"Label: I write titles all day, and the dukes wear them. Win twelve fights in one, and tell me if it itches."},
 		[]string{"Label: You wore them well. One of them was upside down, but that's how fashion starts."}},
 	{"room_to_dance", "Hook and Eye", "We'd like to dance. Could you win us a bit of room?", winFights(15, "pins"), Reward{Gold: 1020, Supplies: 6},
 		[]string{
@@ -140,10 +140,10 @@ var titleTale = Tale{
 			"Eye: You were not.",
 		}},
 	{"tie_up_politely", "Ribbon", "Would you help me tie up twenty of them? Politely, of course.", beatFoes(20, "ribbons"), Reward{Gold: 1040, Supplies: 6},
-		[]string{"Ribbon: They have to hold still for a bow, and they only do that when they're lying down."},
+		[]string{"Ribbon: They only hold still for a bow when they're lying down."},
 		[]string{"Ribbon: They look like presents. The Countess unwrapped one, and she wasn't pleased."}},
 	{"stretch_a_little", "Tape Measure", "Could you stretch for me? I'd like to know how tall you are.", countUp(costlyKey, 30, "ribbons", "Hit with 30 costly skills", "hits"), Reward{Gold: 1040, Supplies: 6},
-		[]string{"Tape Measure: You're longest when you swing something big. Thirty of those, and I'll have a good average."},
+		[]string{"Tape Measure: You're tallest when you swing something big. Let me see thirty, and I'll have a good average."},
 		[]string{"Tape Measure: Two spoons, exactly. Speck told me that at the start, but I wanted to be sure."}},
 }
 
@@ -169,7 +169,7 @@ var titleFinds = []Part{
 		Lines: []string{
 			"Duke Bodkin: That was a lovely fight. I shall deny it, of course.",
 			"Tau: May we go in now?",
-			"Duke Bodkin: She has been watching you since the gate. Do try the biscuits.",
+			"Duke Bodkin: She has been watching you since you came through the gate. Do try the biscuits.",
 		}},
 	{Key: "guest_list", Area: "ribbons", Name: "Guest list", Clue: "The names are on the left. On the right it says what each of them owes her.",
 		Lines: []string{
@@ -208,22 +208,22 @@ var (
 		{Key: "title_two_titles", Lines: []string{
 			"Countess Crumb: I would like to give you two titles, a room, and as much light as you want.",
 			"Riva: And what do you want from us?",
-			"Countess Crumb: You are tall, so people will believe you. Tell them that the giants are dangerous.",
+			"Countess Crumb: People will believe you, because you are tall. So tell them that the giants are dangerous.",
 		}},
 		{Key: "title_the_rest_as_well", Lines: []string{
-			"Tau: They did kick the sky. That's true.",
-			"Countess Crumb: You see? I am only asking you to say what everybody saw.",
+			"Tau: The giants did kick the sky. That's true.",
+			"Countess Crumb: You see? I only want you to tell people what they all saw.",
 			"Tau: But then I'd have to tell them the rest as well. They didn't know that anybody lives here.",
-			"Countess Crumb: Nobody buys a candle because of the rest.",
+			"Countess Crumb: Nobody will buy a candle once they have heard the rest.",
 		}},
 		{Key: "title_unusual_ring", Lines: []string{"Riva: That's an unusual ring. Where did you find it?"}},
 		{Key: "title_one_candle_out", Stands: 3 * time.Second},
 		{Key: "title_screw_from_a_handle", Lines: []string{
 			"Riva: Look at her ring. It's the screw from a handle.",
 			"Speck: Then she knows what happened to our sun.",
-			"Tau: And she's been selling candles ever since.",
+			"Tau: And she's been selling candles ever since it went out.",
 		}},
-		{Key: "title_logbook", Lines: []string{"Tea with a Countess. The biscuits were good, and that was all."}},
+		{Key: "title_logbook", Lines: []string{"Tea with a Countess. The biscuits were the only good thing about it."}},
 	}}
 	titleAfter = Scene{Key: "after_the_big_drawer", Slides: []Slide{
 		{Key: "title_the_big_drawer", Lines: []string{"Countess Crumb: Nobody is to go near the big drawer. Do you hear me? Nobody."}},
@@ -243,7 +243,7 @@ var (
 		}, When: since("pins"), Soon: true},
 		{Key: "act45_both_are_true", World: "stove", Lines: []string{
 			"Tau: She was right about the kicking.",
-			"Riva: Yes. And she sells candles to people who are sitting in the dark. Both are true.",
+			"Riva: I know. But she also sells candles to people who are sitting in the dark.",
 		}, When: since("ribbons"), Soon: true},
 	}
 	titleMornings = []lineOfDay{

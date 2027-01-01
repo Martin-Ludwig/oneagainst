@@ -32,15 +32,15 @@ var (
 
 var scarfAreas = []Area{
 	{Set: setByID("shifts"), Also: []func() Trick{newKnot}, Opening: scarfNoCard, After: "goodevening", Rank: 61,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Canteen", "Past the Furnace"}, Line: "Lunch Pail: Go past the canteen. Nobody there shares anything."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Canteen", "Past the Furnace"}, Line: "Lunch Pail: Go past the canteen. Nobody there will share their food."},
 		Supplies: 9, Stages: 10, Gold: 78, Guests: []EnemyKind{shiftsOffcut, shiftsSlagback}, Words: []string{
 			"Lunch Pail: That's Overtime. She's supposed to blow the whistle when work's over, but she forgot.",
-			"Overtime: Attention, please. I see two people here and no cards. Here are two shovels.",
+			"Overtime: Attention, please. I see two people and no punch cards. Here are two shovels, so start working.",
 			"Riva: We don't work here. We only want that shiny thing by the furnace.",
-			"Overtime: Nobody picks anything up during working hours.",
+			"Overtime: You may not pick anything up during working hours.",
 			"Tau: When does work finish?",
-			"Overtime: As soon as I whistle. One more thing has to be done first. And after that, one more thing.",
-			"Riva: Then we'll have to get that whistle out of her.",
+			"Overtime: When I blow my whistle. But first there is one more thing to do, and after that one more thing.",
+			"Riva: Then we'll have to fight her and make her blow that whistle.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Overtime")},
 			{"whistle", counted(whistleKey, 2, "Make Overtime blow her whistle twice")},
@@ -68,8 +68,8 @@ var scarfNights = map[string][]Night{
 // scarfTale holds nothing up.
 var scarfTale = Tale{
 	{"guard_my_sandwich", "Lunch Pail", "Would you guard my cheese sandwich? Everybody here is hungry.", beatFoes(20, "shifts"), Reward{Gold: 1160, Supplies: 6},
-		[]string{"Lunch Pail: I've counted twenty of them with that look in their eyes. Please keep them off my lid."},
-		[]string{"Lunch Pail: It's still whole. I only smelled it once."}},
+		[]string{"Lunch Pail: There are twenty of them, and they all look hungry. Please keep them away from my lid."},
+		[]string{"Lunch Pail: The sandwich is still whole. I only smelled it once."}},
 }
 
 var scarfSpots = []Spot{
@@ -85,7 +85,7 @@ var scarfSpots = []Spot{
 var scarfFinds = []Part{
 	{Key: "dropped_minute", Area: "shifts", Name: "The dropped minute", Clue: "It is warm, and somebody is humming in it.",
 		Lines: []string{
-			"Overtime: There is a whistle on me. I had forgotten that I have one, so I am going home.",
+			"Overtime: I am wearing a whistle. I had forgotten that, so now I am going home.",
 			"Lunch Pail: Does that mean I'm going to be opened now?",
 		}},
 }
@@ -94,7 +94,7 @@ var scarfVisits = []Scene{
 	{Key: "the_good_bowl", After: "shifts", Slides: []Slide{
 		{Key: "scarf_where_is_my_bowl", Lines: []string{
 			"Tau: Where's my bowl?",
-			"Riva: That's the one. I fixed the crack.",
+			"Riva: It's right there. I fixed the crack for you.",
 		}},
 		{Key: "scarf_a_red_dot", Lines: []string{
 			"Tau: That crack was how I knew it was mine.",
@@ -103,7 +103,7 @@ var scarfVisits = []Scene{
 		{Key: "scarf_very_carefully", Stands: 2 * time.Second},
 		{Key: "scarf_on_friday", Lines: []string{
 			"Riva: Is something wrong with it?",
-			"Tau: No. It's very well done. I'll tell you on Friday.",
+			"Tau: No. You mended it very well. I'll tell you on Friday.",
 		}},
 		{Key: "scarf_pot_lid", Stands: 3 * time.Second},
 	}},
@@ -116,7 +116,7 @@ var (
 			"Tau: I remember. It was so hot that my sandwich melted.",
 		}},
 		{Key: "scarf_there_is_our_minute", Lines: []string{"Riva: There's our minute. We pick it up, and we're gone before you turn up."}},
-		{Key: "scarf_i_know_those_steps", Lines: []string{"Tau: I know those steps. That's me. I never lift my feet."}},
+		{Key: "scarf_i_know_those_steps", Lines: []string{"Tau: I know those steps. That's me, because I never lift my feet."}},
 	}}
 	scarfNoCard = Scene{Key: "youre_a_delivery", Slides: []Slide{
 		{Key: "scarf_youre_a_delivery", Lines: []string{
@@ -140,7 +140,7 @@ var (
 		}},
 		{Key: "scarf_with_the_potatoes", Lines: []string{
 			"Foundry Mother: That's my song. I've only had the first half of it for days, and it's been driving me mad.",
-			"Tau: It fell down right next to you.",
+			"Tau: The minute with it fell down right next to you.",
 			"Foundry Mother: Then stay for the second half. It's the part with the potatoes.",
 		}},
 		{Key: "scarf_logbook", Lines: []string{"One minute returned. One scarf admired, by its owner."}},

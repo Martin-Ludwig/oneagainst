@@ -9,9 +9,9 @@ const (
 	toldSpeed = 2 // the bars of both sides, and the hero hits so much harder
 
 	// What is said at the ring while the Baron tells it.
-	TextPlanWinning = "Baron Magpie: No, no. That is not how the story goes. You are winning."
+	TextPlanWinning = "Baron Magpie: No, no. That is not how it goes in my story. You are supposed to win."
 
-	textThereHeGoes = "Baron Magpie: You see? There he goes."
+	textThereHeGoes = "Baron Magpie: You see? Over he goes."
 )
 
 // The skills of the bosses are plain, their rules make the difference.
@@ -33,11 +33,11 @@ var toldFinale = Area{
 	After: "pier", Rank: 49, Stages: 4, InOrder: true, Told: true, Trick: newTelling,
 	Gold: 30, Duel: true, Won: TextVictory, // the uncle in the plan does not get away
 	Words: []string{
-		"Baron Magpie: Then my uncle comes in. He is tiny, and he is afraid of me.",
+		"Baron Magpie: Then my uncle comes in. He is very small, and he is afraid of me.",
 		"Uncle Carat: Please do not hurt me, dear nephew. You were always the clever one.",
 		"Riva: Would he really say that?",
 		"Baron Magpie: Who is telling this story?",
-		"Uncle Carat: I guard the ship, but I am going to fall over in a moment.",
+		"Uncle Carat: I am guarding the ship, but I am about to fall over.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Tiny Uncle Carat")},
@@ -48,15 +48,15 @@ var toldFinale = Area{
 var toldAsides = [][]string{
 	[]string{
 		"Emil: What if there are two guards?",
-		"Baron Magpie: Then the second one is asleep.",
+		"Baron Magpie: Then the second one is fast asleep.",
 	},
 	[]string{
 		"Fenna: Have they got bells?",
-		"Baron Magpie: Not a single one.",
+		"Baron Magpie: No, not a single bell.",
 	},
 	[]string{
 		"Riva: And where's your grandmother?",
-		"Baron Magpie: In bed with a cold.",
+		"Baron Magpie: In bed with a cold, so she will not see us.",
 	},
 }
 
@@ -79,8 +79,8 @@ var (
 			"Baron Magpie: Good. First, we walk in as if we owned the place.",
 		}},
 		{Key: "told_one_missing", Lines: []string{
-			"Emil: There's one missing on the way back.",
-			"Baron Magpie: Then I cannot draw. Shall we go on?",
+			"Emil: In your drawing, one of us is missing on the way back.",
+			"Baron Magpie: That is because I cannot draw very well. Shall we carry on?",
 		}},
 	}}
 	toldEnding = Scene{Key: "one_plan", Slides: []Slide{
@@ -96,19 +96,19 @@ var (
 		{Key: "told_new_dents", Lines: []string{
 			"Riva: The horse has got new dents.",
 			"Tau: I've been practising a bit. I didn't want to wake anybody.",
-			"Riva: It's because of the zero, isn't it?",
-			"Tau: I know that it was only a joke.",
-			"Riva: It was a bad one. I laughed because I'd got the big number, and I didn't look at your face.",
-			"Tau: I thought that if I got a bit better, you'd have a reason to keep me.",
-			"Riva: I've got one. You save me the corner of the bread, and you've never once mentioned it.",
+			"Riva: It's because your price tag said zero, isn't it?",
+			"Tau: I know that you were only joking.",
+			"Riva: It was a bad joke. I laughed because I'd got the big number, and I didn't even look at your face.",
+			"Tau: I thought that if I got better at things, you'd have a reason to keep me.",
+			"Riva: I've got a reason already. You always save me the corner of the bread, and you've never once mentioned it.",
 			"Tau: I could still get better at dancing.",
 			"Riva: Yes. Please do.",
 		}},
 		{Key: "told_all_the_buttons", Stands: 3 * time.Second},
-		{Key: "told_receipt", Lines: []string{"One plan. It has a cake in it."}},
+		{Key: "told_receipt", Lines: []string{"One plan. There is a cake in it."}},
 	}}
 	toldAfter = Scene{Key: "after_no_price", Slides: []Slide{
-		{Key: "told_no_price", Lines: []string{"Baron Magpie: No price on this one. And no price on this one, either."}},
+		{Key: "told_no_price", Lines: []string{"Baron Magpie: This one has no price on it. And this one has no price on it, either."}},
 	}}
 )
 
@@ -116,7 +116,7 @@ var (
 	toldEvenings = []lineOfDay{
 		{Key: "act39_close_your_eyes", World: "nestborough", Lines: []string{
 			"Baron Magpie: In my plan there is cake after this.",
-			"Tau: We've got bread, if you close your eyes.",
+			"Tau: We've got bread. It might taste like cake if you close your eyes.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.beaten("pier") && !p.beaten("toldplan") }},
 	}
 )

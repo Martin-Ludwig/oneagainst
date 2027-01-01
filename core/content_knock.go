@@ -14,7 +14,7 @@ const (
 	wokeNobodyKey = "nobody_woken"
 
 	textWokenSomebody = "The Night Light: There, now you've woken somebody up."
-	textDontMove      = "Riva: Don't move. That's you turning over."
+	textDontMove      = "Riva: Don't move. That noise is you, turning over in your sleep."
 )
 
 // The skills of the bosses are plain, their rules make the difference.
@@ -31,7 +31,7 @@ var (
 
 var knockAreas = []Area{
 	{Set: setByID("sleepingship"), Also: []func() Trick{newKnot}, Opening: knockCreak, After: "notneeded", Rank: 65,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Left Board", "The Right Board"}, Line: "Floorboard: I creak on the left. My brother creaks on both."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Left Board", "The Right Board"}, Line: "Floorboard: I creak on the left side. My brother creaks on both."},
 		Supplies: 9, Stages: 10, Gold: 83, Guests: []EnemyKind{shipSlipper, shipOwl}, Words: []string{
 			"The Night Light: Everybody's asleep. So who are you?",
 			"Tau: I live here. Only a bit later.",
@@ -65,8 +65,8 @@ var knockNights = map[string][]Night{
 
 // knockTale holds nothing up.
 var knockTale = Tale{
-	{"my_left_one", "Slipper", "Could you look for my left one? I've been hopping in circles.", winFights(15, "sleepingship"), Reward{Gold: 1240, Supplies: 6},
-		[]string{"Slipper: Every time you win, everybody jumps. One of those jumps is bound to shake him out."},
+	{"my_left_one", "Slipper", "Could you look for my other slipper? I've been hopping in circles.", winFights(15, "sleepingship"), Reward{Gold: 1240, Supplies: 6},
+		[]string{"Slipper: When you win a fight, everybody jumps. One of those jumps is sure to shake him out."},
 		[]string{"Slipper: He was under the wrong bed. He says he'd been looking for me, too."}},
 }
 
@@ -88,13 +88,13 @@ var knockFinds = []Part{
 var (
 	knockArrival = Scene{Key: "the_pipe_isnt", Slides: []Slide{
 		{Key: "knock_opened_it_last_night", Lines: []string{
-			"Riva: I opened it last night. It's a night on the old ship, long before our last case.",
+			"Riva: I opened the jar last night. There's a night from the old ship in it, long before our last case.",
 			"Riva: I lived behind that wall and listened to you snore. And one night there was a knock.",
 		}},
 		{Key: "knock_the_pipe_isnt", Lines: []string{
 			"Tau: That wasn't me. I didn't know that you were there.",
 			"Riva: I know. I always thought that it was the pipe.",
-			"Riva: But the knock's in this jar, Tau, and the pipe isn't.",
+			"Riva: But the knock's in this jar, Tau. So it can't have been the pipe.",
 		}},
 		{Key: "knock_she_holds_it_out", Button: "Take it"},
 		{Key: "knock_all_thirteen_parts", Lines: []string{
@@ -112,7 +112,7 @@ var (
 	knockEnding = Scene{Key: "one_knock", After: "sleepingship", Slides: []Slide{
 		{Key: "knock_i_heard_it", Lines: []string{
 			"Riva: That's me. I'm sewing on a costume for the next morning.",
-			"Tau: What if you don't hear it?",
+			"Tau: What if you don't hear the knock?",
 			"Riva: I heard it.",
 		}},
 		{Key: "knock_his_fist", Button: "Knock"},
@@ -131,7 +131,7 @@ var (
 		{Key: "knock_logbook", Lines: []string{"One knock. The answer took a little longer."}},
 	}}
 	knockAfter = Scene{Key: "after_still_with_me", Slides: []Slide{
-		{Key: "knock_still_with_me", Lines: []string{"Emil: You couldn't find that one, could you, Nearly? No. It's still with me."}},
+		{Key: "knock_still_with_me", Lines: []string{"Emil: You couldn't find that minute, could you, Nearly? No, because I've still got it."}},
 	}}
 )
 
