@@ -28,6 +28,8 @@ func (h *hud) daytime(d core.Day, x, y float32) {
 
 // worldMap shows a world with its road, its spots and the hero on the way.
 func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
+	h.fine = true
+	defer func() { h.fine = false }()
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	p, now := &g.Profile, float32(view.now.Seconds())
 	picture := mapOf(m.World, p)
@@ -138,26 +140,39 @@ func (h *hud) travellers(t rl.Texture2D, m *core.Map, view *scene, both bool, ti
 	x, y, walks, left := m.Hero()
 	now := view.now.Seconds()
 	drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
-	i := 0
-	if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
-		i = 1
+	if h.pair.ID == 0 {
+		if !have("map_pair") {
+			fetch([]string{"map_pair"})
+			return
+		}
+		h.pair = loadTexture("map_pair", rl.FilterPoint)
 	}
-	step, side, foot := mapHero[i], float32(26), int(y)+12
+	step, other := int(now*2)%2, int(now*2+1)%2
+	if walks {
+		step, other = 2+int(now*9)%4, 2+int(now*9+2)%4
+	}
+	side, foot := float32(26), int(y)+12
 	if left {
 		side = -side
 	}
 	if both { // right behind him
-		with := mapPartner[1-i]
-		stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
+		h.mapPair(1, other, x-side, y, left)
 	}
-	if walks {
-		y -= 4 * pulse(5)
-	}
-	stampMap(t, step, x, y+13-step.Height, left, rl.White)
+	h.mapPair(0, step, x, y, left)
 	if !walks {
 		return
 	}
 	h.cover(t, core.Rect{X: int32(x) - 60, Y: int32(y) - 50, W: 120, H: 72}, foot, tint)
+}
+
+// mapPair draws one of the two heroes on a map, see art/walk.py.
+func (h *hud) mapPair(who, step int, x, y float32, left bool) {
+	const wide, high, mid, feet = 76, 70, 48, 65 // of a picture, and where the one in it stands
+	src, at := rl.Rectangle{X: float32(step * wide), Y: float32(who * high), Width: wide, Height: high}, float32(mid)
+	if left {
+		src.Width, at = -wide, wide-mid
+	}
+	rl.DrawTextureRec(h.pair, src, rl.Vector2{X: round(x - at), Y: round(y + 12 - feet)}, rl.White)
 }
 
 // stampMap draws one of the small pictures of the map around x, y.

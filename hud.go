@@ -77,6 +77,9 @@ type hud struct {
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
 	feet                                                canvas                  // where everything on the map stands, see mapfront.go
+	fine                                                bool                    // signs in the pixels of the map
+	pair                                                rl.Texture2D            // the heroes on a map
+	fineSheet                                           rl.Texture2D            // the signs, smoothed
 	feetFor                                             string                  // the map it belongs to
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	moods                                               moodFaces
@@ -113,9 +116,15 @@ func with(c rl.Color, alpha float32) rl.Color {
 
 // stamp draws a part of the sheet, z times as large, with a dark edge.
 func (h *hud) stamp(src rl.Rectangle, x, y, z, edge float32, c rl.Color) {
-	to := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}
-	rim(h.sheet, src, to, edge, c)
-	rl.DrawTexturePro(h.sheet, src, to, rl.Vector2{}, 0, c)
+	to, sheet := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}, h.sheet
+	if h.fine && z > 1 { // as fine as the map below
+		if h.fineSheet.ID == 0 {
+			h.fineSheet = canvasOf(picture("ui")).smoothed().texture(rl.FilterPoint)
+		}
+		sheet, src = h.fineSheet, rl.Rectangle{X: src.X * 2, Y: src.Y * 2, Width: src.Width * 2, Height: src.Height * 2}
+	}
+	rim(sheet, src, to, edge, c)
+	rl.DrawTexturePro(sheet, src, to, rl.Vector2{}, 0, c)
 }
 
 // rim draws the dark edge that lies below a picture in the color c.

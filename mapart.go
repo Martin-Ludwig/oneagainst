@@ -49,18 +49,6 @@ var mapAxles = map[string]rl.Vector2{
 	"sevencourses": {X: 297, Y: 62},
 }
 
-// mapHero is the hero, small.
-var mapHero = [...]rl.Rectangle{
-	{X: 174, Y: 197, Width: 31, Height: 33},
-	{X: 206, Y: 197, Width: 32, Height: 33},
-}
-
-// mapPartner is who comes along.
-var mapPartner = [...]rl.Rectangle{
-	{X: 239, Y: 197, Width: 22, Height: 30},
-	{X: 262, Y: 197, Width: 22, Height: 30},
-}
-
 // mapFinds are the small things by the road.
 var mapFinds = map[string]rl.Rectangle{
 	"bottle":     {X: 285, Y: 197, Width: 14, Height: 11},

@@ -5,8 +5,8 @@ import "image/color"
 // Maps are painted half as large as they are shown. This file doubles them once while they
 // are loaded and smooths the stairs at every slanted edge on the way, after the rules of the
 // xBR filter by Hyllian: it looks in which direction the edge goes and fills the corner of
-// a pixel with the color beyond it. Heroes, signs and whatever else moves on the map stay as
-// they are painted.
+// a pixel with the color beyond it. Whatever moves on the map goes the same way, so that
+// everything on it has pixels of one size.
 
 // mapFine is how many pixels of a loaded map lie in one pixel of the unit in which
 // mapart.go counts.
@@ -17,7 +17,15 @@ const mapWide = 320
 
 // mapCanvas is a map as it is drawn, see mapFine.
 func mapCanvas(c canvas) canvas {
+	strip := func(c canvas) canvas { // what moves on the map, it lies between the two parts
+		p := newCanvas(c.w, mapOpen-mapLand)
+		p.put(c, 0, mapLand, c.w, p.h, 0, 0)
+		return p.smoothed()
+	}
 	if c.w > mapWide {
+		if c.h > mapOpen*mapFine {
+			c.put(strip(c.halved()), 0, 0, c.w, (mapOpen-mapLand)*mapFine, 0, mapLand*mapFine)
+		}
 		return c
 	}
 	part := func(top int) canvas {
@@ -33,6 +41,8 @@ func mapCanvas(c canvas) canvas {
 		}
 	}
 	out := c.doubled()
+	moving := strip(c)
+	out.put(moving, 0, 0, out.w, moving.h, 0, mapLand*mapFine)
 	smooth, paved := shut.smoothed(), way.smoothed()
 	out.put(smooth, 0, 0, out.w, smooth.h, 0, 0)
 	for i, p := range paved.pix { // only what differs lies above the road that is shut
@@ -54,6 +64,15 @@ func (c canvas) doubled() canvas {
 	return out
 }
 
+// halved takes one of every four pixels.
+func (c canvas) halved() canvas {
+	out := newCanvas(c.w/2, c.h/2)
+	for i := range out.pix {
+		out.pix[i] = c.pix[i/out.w*2*c.w+i%out.w*2]
+	}
+	return out
+}
+
 // smoothed is doubled without the stairs.
 func (c canvas) smoothed() canvas {
 	out := c.doubled()
@@ -68,7 +87,8 @@ func (c canvas) smoothed() canvas {
 			return 0
 		}
 		s, t := &tones[a], &tones[b]
-		return max(s[0]-t[0], t[0]-s[0]) + max(s[1]-t[1], t[1]-s[1]) + max(s[2]-t[2], t[2]-s[2])
+		return max(s[0]-t[0], t[0]-s[0]) + max(s[1]-t[1], t[1]-s[1]) + max(s[2]-t[2], t[2]-s[2]) +
+			max(int32(c.pix[a].A)-int32(c.pix[b].A), int32(c.pix[b].A)-int32(c.pix[a].A))
 	}
 	const alike = 40 // colors closer than this count as the same
 	for y := range c.h {
@@ -128,5 +148,11 @@ func (c canvas) smoothed() canvas {
 // blended takes share of 256 parts from b.
 func blended(a, b color.RGBA, share int) color.RGBA {
 	mix := func(a, b uint8) uint8 { return uint8((int(a)*(256-share) + int(b)*share) >> 8) }
-	return color.RGBA{mix(a.R, b.R), mix(a.G, b.G), mix(a.B, b.B), a.A}
+	switch { // a hole has no color
+	case a.A == 0:
+		return color.RGBA{b.R, b.G, b.B, mix(a.A, b.A)}
+	case b.A == 0:
+		return color.RGBA{a.R, a.G, a.B, mix(a.A, b.A)}
+	}
+	return color.RGBA{mix(a.R, b.R), mix(a.G, b.G), mix(a.B, b.B), mix(a.A, b.A)}
 }

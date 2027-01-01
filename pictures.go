@@ -25,7 +25,7 @@ var startPictures = append([]string{
 // mapPictures are the maps and their towns, the first that are needed after
 // the start.
 func mapPictures() []string {
-	names := []string{"chart", "moods", galleyTown, boxTown}
+	names := []string{"chart", "moods", "map_pair", galleyTown, boxTown}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
 		names = append(names, mapsOf(w)...)
