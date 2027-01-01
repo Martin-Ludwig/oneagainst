@@ -35,12 +35,12 @@ var ruskAreas = []Area{
 	{Set: setByID("crumbs"), Also: []func() Trick{newKnot}, Opening: ruskBeetle, After: "whirl", Rank: 54,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Beetle Road", "The Other Road"}, Line: "Raisin: Left is safe for beetles. I'm a beetle, by the way."},
 		Supplies: 9, Stages: 10, Gold: 67, Guests: []EnemyKind{crumbsClip, crumbsSprig}, Words: []string{
-			"Farmer Small: That's King Ant. He came aboard after some picnic, and now he takes every crumb that falls.",
-			"King Ant: Six hundred of us have had no breakfast. The last roll in this land is ours, crumbs included.",
+			"Farmer Small: That's King Ant. He turned up after some picnic, and now he takes every crumb that falls.",
+			"King Ant: Six hundred of us have had no breakfast. This is the last roll in the land, and it is all ours.",
 			"Tau: But the farmers have to eat as well.",
-			"King Ant: We know you. We and the crumbs remember you as taller.",
+			"King Ant: We know you. We remember your crumbs, and we remember you being a lot taller.",
 			"Riva: You could share it.",
-			"King Ant: We shared a blanket once, and it was exhausting. Today we carry it home, or you do.",
+			"King Ant: We shared a blanket once, and it was exhausting. This time we take it home, unless you stop us.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("King Ant")},
 			{"drop", counted(dropKey, 3, "Make King Ant drop 3 things")},
@@ -67,11 +67,11 @@ var ruskNights = map[string][]Night{
 
 // ruskTale holds nothing up.
 var ruskTale = Tale{
-	{"off_my_field", "Farmer Small", "Could you keep them off my field? They step on all we've got.", beatFoes(20, "crumbs"), Reward{Gold: 1000, Supplies: 6},
+	{"off_my_field", "Farmer Small", "Could you keep the ants off my field? They step on all we've got.", beatFoes(20, "crumbs"), Reward{Gold: 1000, Supplies: 6},
 		[]string{"Farmer Small: Twenty would do it. Then we can sweep up what's left before the ants wake up."},
 		[]string{"Farmer Small: They only trod on the parsley, and nobody likes the parsley. Don't tell him."}},
 	{"an_hour_off", "Clip", "I hold two farms together. Could you give me an hour off?", winFights(10, "crumbs"), Reward{Gold: 1000, Supplies: 6},
-		[]string{"Clip: They stop arguing when there's a fight to watch. So win a few, and make them long ones."},
+		[]string{"Clip: The two farms stop arguing when there's a fight to watch. So win a few, and make them long ones."},
 		[]string{"Clip: They shook hands! I had an hour off, and I didn't know what to do with my arms."}},
 }
 
@@ -97,15 +97,15 @@ var (
 	ruskArrival = Scene{Key: "sad_sky", Slides: []Slide{
 		{Key: "rusk_oldest_table_leg", Lines: []string{
 			"Farmer Small: Welcome to our table leg. It's the oldest of the four.",
-			"Speck: That's what all four of them say.",
+			"Speck: All four of them say that.",
 		}},
 		{Key: "rusk_empty_fields", Lines: []string{
-			"Farmer Small: It rains crumbs every morning, and we live on them all day. But nothing's come down today.",
+			"Farmer Small: It rains crumbs every morning, and we eat them all day. But today nothing's fallen.",
 			"Tau: Has nobody had breakfast?",
 		}},
 		{Key: "rusk_two_empty_chairs", Lines: []string{
-			"Farmer Small: Two of the chairs are empty. I think the sky's sad.",
-			"Riva: Tau, those are our chairs. They're waiting for us.",
+			"Farmer Small: Two of the chairs up there are empty. I think that's why the sky's sad.",
+			"Riva: Tau, those are our chairs. Everybody up there is waiting for us.",
 		}},
 	}}
 	ruskBeetle = Scene{Key: "im_a_beetle", Slides: []Slide{
@@ -122,13 +122,13 @@ var (
 			"Farmer Small: That's him. He sits on the edge so that the crumbs fall down to us.",
 			"Tau: That's Emil.",
 			"Farmer Small: We call him the Generous. My children say goodnight to him.",
-			"Riva: He sits there because he thinks he's in the way.",
-			"Tau: He's got no idea.",
+			"Riva: He sits there because he thinks he takes up too much room.",
+			"Tau: He's got no idea that he's feeding you.",
 		}},
 		{Key: "rusk_nobody_wanted_to_start", Lines: []string{
 			"Emil: Nobody wanted to start without you.",
 			"Tau: You did.",
-			"Emil: Only with a small one. I'm sorry about the crumbs.",
+			"Emil: I only had a small one. I'm sorry about the crumbs.",
 			"Tau: Please don't be.",
 		}},
 		{Key: "rusk_all_wound_up", Lines: []string{
@@ -139,7 +139,7 @@ var (
 		{Key: "rusk_logbook", Lines: []string{"It rains crumbs because Emil sits on the edge."}},
 	}}
 	ruskAfter = Scene{Key: "after_counted_that_hill", Slides: []Slide{
-		{Key: "rusk_counted_that_hill", Lines: []string{"King Ant: We have counted that hill. Yesterday it had its head at the other end."}},
+		{Key: "rusk_counted_that_hill", Lines: []string{"King Ant: We have counted the hills. Yesterday that one had its head at the other end."}},
 	}}
 )
 
@@ -151,7 +151,7 @@ var (
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["crumbs"] > 0 && !p.beaten("crumbs") }},
 		{Key: "act44_that_hill", World: "stove", Lines: []string{
 			"Speck: That hill wasn't there last winter.",
-			"Riva: Walk softly on it. He only notices later.",
+			"Riva: Walk softly on it. It takes him a while to notice, but he does.",
 		}, When: since("crumbs"), Soon: true},
 	}
 	ruskMornings = []lineOfDay{
@@ -172,7 +172,7 @@ var ruskAct = Act{
 		{Set: setByID("crumbs"), Stone: "Magnesite", Talk: "It's white and it crumbles. Don't eat it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
-		"crumbs": "Farmer Small: Half a loaf! We could retire on that, all four table legs of us.",
+		"crumbs": "Farmer Small: Half a loaf! All four of our table legs could retire on that.",
 	},
 	Smalls: []Small{{smallBobbin, "Bobbin", "You strike together after one switch less.", ruskEnding.Key}},
 	Rare:   []string{"crumbs_loaf"},

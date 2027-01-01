@@ -41,7 +41,7 @@ var (
 
 var ladleAreas = []Area{
 	{Set: setByID("queueup"), Trick: newStars, Also: []func() Trick{newKnot}, Opening: ladleOneAtATime, After: "somebodytoeatit", Rank: 69,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Mast", "Along the Rail"}, Line: "Soup Pot: Round the mast it's quicker. By the rail they push."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Mast", "Along the Rail"}, Line: "Soup Pot: It's quicker round the mast. If you go by the rail, people push."},
 		Supplies: 9, Stages: 10, Gold: 90, Guests: []EnemyKind{queueRing, queuePot}, Words: []string{
 			"The Critic: No stars. I have closed forty-one kitchens, and this pot will be number forty-two.",
 			"Emil: But it's the only soup left that has any taste.",
@@ -74,7 +74,7 @@ var ladleNights = map[string][]Night{
 
 // ladleTale holds nothing up.
 var ladleTale = Tale{
-	{"when_the_first_spoon_falls", "Second Spoon", "Would you win a few? I'm only used when the first one falls.", winFights(10, "queueup"), Reward{Gold: 1320, Supplies: 6},
+	{"when_the_first_spoon_falls", "Second Spoon", "Would you win a few fights? I'm only used when the first spoon falls.", winFights(10, "queueup"), Reward{Gold: 1320, Supplies: 6},
 		[]string{"Second Spoon: Whenever somebody loses, the whole table shakes. One day the first spoon will slip."},
 		[]string{"Second Spoon: He fell, and they picked me up! I've been in the soup, and it's as bad as he said."}},
 }
@@ -105,7 +105,7 @@ var (
 		{Key: "ladle_because_of_my_soup", Lines: []string{
 			"Emil: Are they all here because of my soup?",
 			"Riva: It's the only soup for miles that tastes of anything.",
-			"Tau: Please let him have this, everybody.",
+			"Tau: Please let him enjoy this, everybody.",
 		}},
 		{Key: "ladle_could_i_have_some_more", Lines: []string{"Trader: It's awful. Could I have some more?"}},
 		{Key: "ladle_a_very_long_nose", Lines: []string{"Emil: Who's that? And why is he writing?"}},
@@ -123,7 +123,7 @@ var (
 		{Key: "ladle_nobody_asked_for_mine", Lines: []string{
 			"Emil: Why does mine still taste of something, when hardly anything else does?",
 			"Riva: They only took the best of everything.",
-			"Emil: Oh. And nobody asked for mine.",
+			"Emil: Oh. And nobody wanted mine.",
 		}},
 		{Key: "ladle_emil_stirs", Stands: 3 * time.Second},
 		{Key: "ladle_not_that_polite", Lines: []string{
@@ -152,7 +152,7 @@ var (
 		{Key: "act59_a_third_bowl", World: "sevencourses", Lines: []string{
 			"Emil: That critic asked for a third bowl.",
 			"Tau: And what did he write about it?",
-			"Emil: Nothing. He was holding the spoon.",
+			"Emil: Nothing. His hand was busy holding the spoon.",
 		}, When: since("queueup"), Soon: true},
 	}
 	ladleMornings = []lineOfDay{

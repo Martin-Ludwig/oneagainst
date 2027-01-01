@@ -55,7 +55,7 @@ var callsOf = [...]string{
 var disagreements = [...][]string{
 	{"Tau: You're wrong about this.", "Agreeable: You are", "Tau: And I'm still here."},
 	{"Tau: The bathrobe was much too small."},
-	{"Riva: You ironed my cape, and I liked the creases."},
+	{"Riva: I liked the creases in my cape, and you ironed them out."},
 	{"Tau: I ate two breakfasts every day, so nobody would be sad. I couldn't do up my coat.", "Agreeable: I did not know that."},
 	{"Tau: I do the same as you. I say yes to everyone, and then Riva has to say no for me."},
 	{"Riva: And look, we've told you all that, and we're all still sitting here."},
@@ -103,7 +103,7 @@ var tableAreas = []Area{
 			"The Maître: You were about to ask if you may see your friends. They are eating.",
 			"Riva: We've come to take them home.",
 			"The Maître: Nobody here wants to go home. I know that, because I answered for them.",
-			"The Maître: You are sitting at the two ends of the table, with a candle.",
+			"The Maître: You will be sitting at opposite ends of the table, with a candle.",
 			"Riva: That's too far away from him.",
 			"The Maître: That is not the answer I have written down. Sit, please, or I shall have to seat you.",
 		}, Challenges: []Challenge{
@@ -118,13 +118,13 @@ var tableAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{tableCoaster, tableRaised, tableDumpling}, Words: []string{
 			"The Toast: Dear friends, dear friends of friends, dear chairs.",
 			"The Toast: Before I begin, let me thank everybody for agreeing with us.",
-			"Riva: Magpie, get up. We're here to fetch you.",
+			"Riva: Magpie, get up. We've come to take you home.",
 			"The Toast: I also thank the lady for her interruption, which did not happen.",
 			"Tau: When does your speech end?",
-			"The Toast: It does not. As long as I speak, everybody has to stay in their seat, and that makes her happy.",
+			"The Toast: It does not. While I speak, everybody has to stay seated, and that makes our hostess happy.",
 			"The Toast: Which brings me to the tablecloth.",
 			"Tau: Riva, would you like to interrupt him?",
-			"Riva: I've wanted to since the chairs.",
+			"Riva: I've wanted to since he said dear chairs.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Toast")},
 			{"speech", counted(speechKey, 3, "Cut the Toast short 3 times")},
@@ -138,13 +138,13 @@ var tableAreas = []Area{
 	}, After: "table", Trick: newAgreement, Stages: 1, Gold: 18, Duel: true, Opening: tableMeeting, Won: "They are all still here", Words: []string{
 		"Agreeable: Is it not lovely? There are two hundred people here, and nobody is crying.",
 		"Riva: Nobody's saying anything, either.",
-		"Agreeable: You are right. So please stay.",
+		"Agreeable: You are right, it is very quiet. So please stay.",
 		"Tau: We're taking our friends home. They've got a village, and a shop, and a bed they like.",
 		"Agreeable: Then they will wake up. One will say that the soup is thin, and one will say that it is not.",
-		"Agreeable: By morning they will all be gone. I have seen it. I had a ship full of people once.",
+		"Agreeable: By morning they will all be gone. I know, because I once had a ship full of people.",
 		"Tau: What happened?",
 		"Agreeable: I agreed with each of them, and they left, one after another.",
-		"Agreeable: So now I keep the table long and the doors closed. Please do not make me ask you twice.",
+		"Agreeable: So now I keep the doors shut and everyone at my table. Please do not make me ask you twice.",
 		"Riva: She means it. She'd rather have them like this than lose them.",
 	}, Challenges: []Challenge{
 		{bossKey, beatBoss("Agreeable")},
@@ -187,7 +187,7 @@ var tableTale = Tale{
 		[]string{"Usher: I've shown two hundred people to their seats, and I haven't got one myself."},
 		[]string{"Usher: You really did it, and the hall is still standing."}},
 	{"lost_yawn", "Madame Hush", "Please make some noise, dear. I am so well rested that I cannot sleep.", landCostly(40, "table"), Reward{Gold: 680, Supplies: 6},
-		[]string{"Madame Hush: Something is missing in me. I think it was a yawn."},
+		[]string{"Madame Hush: I am missing something. I think it was a yawn."},
 		[]string{"Madame Hush: Aah. That was a good yawn. Thank you, dear."}},
 }
 
@@ -274,7 +274,7 @@ var (
 	}}
 	tableMeeting = Scene{Key: "two_ends", Slides: []Slide{
 		{Key: "table_two_chairs", Lines: []string{
-			"Agreeable: This far apart you cannot quarrel.",
+			"Agreeable: If you sit this far apart, you cannot quarrel.",
 			"Riva: This far apart I can't even hear him.",
 		}},
 	}}
@@ -320,12 +320,12 @@ var (
 			"Tau: Nobody there asked me how I am.",
 			"Riva: How are you?",
 			"Tau: Tired, and a bit angry.",
-			"Riva: Good. That's two more than they had.",
+			"Riva: Good. That's two more feelings than anybody over there had.",
 		}, When: func(p *Profile) bool { return wentTo("concord")(p) && !p.beaten("tablehead") }, Soon: true},
 		{Key: "act23_turnip_soup", World: "ships", Lines: []string{
 			"Riva: He knew what I was going to say.",
 			"Tau: Then say something else.",
-			"Riva: Turnip soup, on a Tuesday.",
+			"Riva: Fine. Turnip soup, on a Tuesday.",
 		}, When: func(p *Profile) bool { return p.beaten("concord") && !p.beaten("tablehead") }},
 		{Key: "act23_my_sister", World: "ships", Lines: []string{"Ship: She is my sister. Please bring her along when you come back."},
 			When: func(p *Profile) bool { return p.beaten("table") && !p.beaten("tablehead") }},

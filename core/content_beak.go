@@ -33,12 +33,12 @@ var (
 )
 
 var beakAreas = []Area{
-	{Set: setByID("pier"), Also: []func() Trick{newKnot}, Hails: []string{"Buoy: Yes. Yes. No. Whatever you say."}, After: "innercell", Rank: 48,
+	{Set: setByID("pier"), Also: []func() Trick{newKnot}, Hails: []string{"Buoy: Yes. Yes. No. I'll agree to anything you say."}, After: "innercell", Rank: 48,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"This Way", "The Other Way"}, Line: "Buoy: Either way is fine. Yes. No. The other way, too."},
 		Supplies: 9, Stages: 10, Gold: 59, Guests: []EnemyKind{pierDeckhand, pierPenguin}, Words: []string{
-			"Baron Magpie: Captain, we need a beak that can hold a ship.",
-			"Captain Bill: I haff no room. It iff completely empty in here, and there iff no room.",
-			"Tau: Could you open it for a moment? We think that the pier's in there.",
+			"Baron Magpie: Captain, we need a beak that is big enough to hold a ship.",
+			"Captain Bill: I haff no room for it. My beak iff completely empty, and there iff no room.",
+			"Tau: Could you open your beak for a moment? We think that the pier's in there.",
 			"Captain Bill: What pier? That noife iff only my breakfaft.",
 			"Riva: Your breakfast is playing the tuba.",
 			"Captain Bill: And it playf very well. I found it, I like it, and I am keeping it.",
@@ -69,8 +69,8 @@ var beakNights = map[string][]Night{
 // beakTale holds nothing up.
 var beakTale = Tale{
 	{"fifteen_breezes", "Fish Crate", "Could you get some air moving in here? Something smells.", beatFoes(15, "pier"), Reward{Gold: 860, Supplies: 6},
-		[]string{"Fish Crate: When people get knocked over, there's always a breeze. I'd like about fifteen breezes."},
-		[]string{"Fish Crate: That's much better. Or is it still me?"}},
+		[]string{"Fish Crate: When you knock people over, there's always a breeze. I'd like about fifteen of those."},
+		[]string{"Fish Crate: The air's much better now. Or is the smell still me?"}},
 }
 
 var beakSpots = []Spot{
@@ -84,7 +84,7 @@ var beakSpots = []Spot{
 }
 
 var beakFinds = []Part{
-	{Key: "damp_ticket", Area: "pier", Name: "Damp ticket", Clue: "One adult, one tuba. The ferry has not come yet.",
+	{Key: "damp_ticket", Area: "pier", Name: "Damp ticket", Clue: "A ticket for one adult and one tuba. The ferry has not come yet.",
 		Lines: []string{"Captain Bill: It is for the noon ferry. The penguin has one as well, and he is very proud of it."}},
 }
 
@@ -98,14 +98,14 @@ var (
 	beakArrival = Scene{Key: "mind_your_step", Slides: []Slide{
 		{Key: "ball_plan_on_the_wall_3", Stands: 2 * time.Second},
 		{Key: "beak_no_pier", Lines: []string{
-			"Deckhand: Mind your step. There was a pier here this morning, and the kiosk went last week.",
+			"Deckhand: Watch where you step. There was a pier here this morning, and last week the kiosk disappeared.",
 			"Riva: Does that happen a lot?",
-			"Deckhand: Only when Captain Bill's been round. He says that he hasn't seen it.",
+			"Deckhand: Only when Captain Bill's been here. He says that he hasn't seen the pier.",
 		}},
 		{Key: "beak_hire_one", Lines: []string{
-			"Baron Magpie: We cannot pay the bill, so we shall hire one.",
-			"Riva: Because a beak is called a bill as well. We've got it.",
-			"Baron Magpie: I have three more of those.",
+			"Baron Magpie: We cannot pay for a bill that big, so we shall hire one.",
+			"Riva: A beak is also called a bill. Yes, we get it.",
+			"Baron Magpie: I have three more jokes like that.",
 		}},
 		{Key: "beak_brass_band", Lines: []string{
 			"Tau: Can you hear a brass band?",
@@ -114,28 +114,28 @@ var (
 		{Key: "beak_wet_hair", Lines: []string{
 			"Swimmer: The pier was gone, so I had to swim home!",
 			"Riva: In real water?",
-			"Swimmer: It's much wetter than the lawn!",
+			"Swimmer: It's much wetter than swimming on the lawn!",
 		}},
 	}}
 	beakEnding = Scene{Key: "it_is_all_back", Slides: []Slide{
 		{Key: "beak_inside", Stands: 3 * time.Second},
 		{Key: "beak_sneeze", Lines: []string{
 			"Captain Bill: Oh, look, a pier. I wonder who put that in there.",
-			"Deckhand: The band's damp, but it still plays. They say that the view was lovely in there.",
+			"Deckhand: The band's damp, but they can still play. They say that there was a lovely view in there.",
 			"Captain Bill: May I keep the tuba? I was just getting used to it.",
 		}},
 		{Key: "beak_for_friends", Lines: []string{
-			"Baron Magpie: This is for your trouble.",
-			"Captain Bill: I put it somewhere, and now I have forgotten where.",
+			"Baron Magpie: Here is some money for your trouble.",
+			"Captain Bill: I put the money somewhere, and now I have forgotten where.",
 			"Tau: It's under your foot.",
 			"Captain Bill: Then leave it there. For friends I fly for free. Where are we going?",
 		}},
-		{Key: "beak_receipt", Lines: []string{"One very big mouth. Knows how to keep it shut."}},
+		{Key: "beak_receipt", Lines: []string{"One very big mouth. It can keep things to itself."}},
 	}}
 	beakAfter = Scene{Key: "after_chalk", Slides: []Slide{
 		{Key: "beak_chalk", Lines: []string{
 			"Captain Bill: Why are you writing on me?",
-			"Baron Magpie: Because you forget things, my friend, and this one matters.",
+			"Baron Magpie: I am writing it down, because you forget things, my friend, and this one matters.",
 		}},
 	}}
 )
@@ -143,12 +143,12 @@ var (
 var (
 	beakEvenings = []lineOfDay{
 		{Key: "act38_brass_band", World: "favours", Lines: []string{
-			"Tau: The soup tastes a bit of brass band.",
-			"Riva: Then we've got music with our supper.",
+			"Tau: The soup tastes a bit of the brass band.",
+			"Riva: Then we'll get music with our supper.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["pier"] > 0 && !p.beaten("pier") }},
 		{Key: "act38_why_not", World: "favours", Lines: []string{
 			"Baron Magpie: I offered all of them money, and nobody took it. Why?",
-			"Emil: They like us. What would they do with money?",
+			"Emil: They like us, that's why. What would friends do with your money?",
 		}, When: since("pier"), Soon: true},
 	}
 	beakMornings = []lineOfDay{
@@ -169,7 +169,7 @@ var beakAct = Act{
 		{Set: setByID("pier"), Stone: "Hemimorphite", Talk: "It's as blue as the sea on a postcard.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
-		"pier": "Baron Magpie: The sandwich has got salt on it. That adds a coin.",
+		"pier": "Baron Magpie: There is salt on the sandwich. I have to charge one coin more for that.",
 	},
 	Rare:   []string{"pier_plank"},
 	Nights: beakNights,

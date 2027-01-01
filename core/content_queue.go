@@ -54,7 +54,7 @@ var queueTicketMan = kindOf("illusion", "ticket_man").strong(26)
 var smoothAreas = []Area{
 	{Set: setByID("pass"), Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"In Line", "Push Past"}, Lines: []string{
 		"Everybody: The queue is on the left. Please don't look right.",
-		"Tau: They're nicer on the left, but it's quicker on the right.",
+		"Tau: The people on the left are nicer, but the right side is quicker.",
 		"Hat Tipper: Whichever you like. After you.",
 	}},
 		Supplies: 9, Stages: 10, Gold: 38, Midway: Midway{After: 4, Scene: queueMidway}, Counts: true, Guests: []EnemyKind{queueTicketMan}, Hails: []string{
@@ -64,10 +64,10 @@ var smoothAreas = []Area{
 			"Doorman: Lovely tunnel, isn't it? I came here on holiday and found the door open, with nobody guarding it.",
 			"Tau: So you're guarding it now?",
 			"Doorman: Of course. Anybody may go in, as soon as one of them goes first. I bow, they bow, and then I wait.",
-			"Riva: They've been bowing since spring. We'll go first.",
-			"Doorman: You came from the very back. If I let you in, anybody could just walk through a door.",
+			"Riva: So they've been bowing since spring. Fine, we'll go first.",
+			"Doorman: You came from the very back. If I let you go first, anybody could just walk through a door.",
 			"Tau: Isn't that what doors are for?",
-			"Doorman: Not while I'm standing in one. You may have the first move, though. I insist.",
+			"Doorman: Not while I'm guarding it. You'll have to get past me, but you may have the first move. I insist.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Doorman")},
 			{"push", pushIn(3)},
@@ -102,8 +102,8 @@ var queueNights = map[string][]Night{
 var smoothTale = Tale{
 	{"hold_beard", "First in line", "Could you hold my beard while I bow to everybody?", beatFoes(20, "pass"), Reward{Gold: 540, Supplies: 6}, []string{
 		"First in line: Could you hold my beard while I bow to everybody?",
-		"First in line: There are ninety of us, and somebody always picks a fight while I'm bowing.",
-	}, []string{"First in line: I bowed to all of them, and one even bowed back."}},
+		"First in line: There are ninety of us, and somebody always starts a fight while I'm busy bowing.",
+	}, []string{"First in line: I bowed to all ninety, and one of them even bowed back."}},
 }
 
 // smoothSpots are one road, and nobody knows yet what lies at the end of it.
@@ -115,8 +115,8 @@ var smoothSpots = []Spot{
 	{Key: "birthrock", Name: "Little rock", At: Point{248, 244}, Stop: &Stop{
 		Before: "pass", At: Point{256, 326}, Touch: Point{284, 332}, Gold: 150,
 		Hint:  "Somebody was born in this queue",
-		Text:  "She is six, and she has never pushed.",
-		Later: "The first beard is braided now.", When: wentTo("pass"),
+		Text:  "The girl born here is six, and she has never pushed.",
+		Later: "The man at the front has braided his beard now.", When: wentTo("pass"),
 	}},
 	{Key: "pass", At: Point{282, 212}, Way: []Point{{248, 244}}},
 	{Key: "roadbend", Name: "Round the bend", At: Point{448, 256}, Way: []Point{{292, 188}, {352, 184}, {380, 224}}, Soon: true},
@@ -134,9 +134,9 @@ var smoothAchievements = []Achievement{
 }
 
 var smoothFinds = []Part{
-	{Key: "hatband", Area: "pass", Name: "Hatband", Clue: "It has been lifted so often that it shines.",
+	{Key: "hatband", Area: "pass", Name: "Hatband", Clue: "This hatband has been lifted so often that it shines.",
 		Lines: []string{
-			"Doorman: All right, the door is yours. I've never been pushed in the middle of a bow before.",
+			"Doorman: All right, you can have the door. Nobody has ever pushed me in the middle of a bow before.",
 			"Tau: What will you do now?",
 			"Doorman: I've still got four days of holiday. I thought I might sit down.",
 		}},
@@ -147,14 +147,14 @@ var (
 		{Key: "pass_horizon", Lines: []string{
 			"Ship: This is the next place on my list. The tunnel is open, and nobody goes through.",
 			"Tau: Are they waiting for something?",
-			"Ship: They are waiting for each other.",
+			"Ship: Yes. Each of them is waiting for the other one to go first.",
 		}},
 		{Key: "pass_after_you", Lines: []string{
 			"First in line: After you, please. I insist.",
-			"Second in line: I insisted first, back in spring.",
-			"First in line: My dear fellow, when I started holding this door open, your beard was up here.",
+			"Second in line: No, after you. I insisted first, back in spring.",
+			"First in line: My dear fellow, when I started holding this door, your beard was still short.",
 			"Tau: Couldn't you both go at the same time?",
-			"First in line: Shoulder to shoulder, like cattle?",
+			"First in line: What, squeeze through side by side, like cows?",
 		}},
 		{Key: "pass_called_me", Lines: []string{
 			"Second in line: A white ship told me I'm the most polite man on this mountain. So I can't possibly go first.",
@@ -178,7 +178,7 @@ var (
 			"Swimmer: Is this the queue for the water? Is it far?",
 			"Little one: I don't know. I've never been to the front. I was born at that rock back there.",
 			"Tau: That's twenty steps from here.",
-			"Little one: Twenty-two. We moved up on my birthday.",
+			"Little one: It's twenty-two. We moved up on my birthday.",
 			"Swimmer: You can have one of my armbands! You'll need it when you get there!",
 		}},
 	}}
@@ -187,7 +187,7 @@ var (
 		{Key: "pass_nobody_goes", Lines: []string{
 			"Tau: The door is free. You can all go now.",
 			"First in line: Wonderful. After you.",
-			"Second in line: I couldn't possibly.",
+			"Second in line: I couldn't possibly go before you.",
 		}},
 		{Key: "pass_push_in", Lines: []string{
 			"Tau: That little girl is six. She's never seen the other side.",
@@ -214,7 +214,7 @@ var (
 			"Tau: You only met her in Evenfield. How did you know that?",
 			"Ship: I do not know how I knew that.",
 		}},
-		{Key: "pass_logbook", Lines: []string{"One queue, one open door.", "Somebody was rude."}},
+		{Key: "pass_logbook", Lines: []string{"One queue, one open door.", "Somebody was rude and pushed in."}},
 	}}
 	smoothVisits = []Scene{queueEnd}
 )
@@ -238,7 +238,7 @@ var (
 		{Key: "act17_mend", World: "smooth", Lines: []string{
 			"Riva: There's nothing to mend on that white ship. I looked for an hour.",
 			"Tau: Did you like it there?",
-			"Riva: I didn't know what to do with my hands.",
+			"Riva: No. With nothing to mend, I didn't know what to do with my hands.",
 		}, Soon: true},
 		{Key: "act17_umbrella", World: "smooth", Lines: []string{
 			"Riva: You let eleven people go ahead of you today.",
@@ -270,7 +270,7 @@ var smoothAct = Act{
 		{scene: queueEnd.Key, figure: "partner_band", hers: true},
 	},
 	Gossip: []Hearsay{
-		{"pass", []string{"Trader: A man held the door for me until I'd bought it from him. That's service."}},
+		{"pass", []string{"Trader: A man held the door open for me until I bought the door from him. That's service."}},
 	},
 	Last:   addition{Scene: afterQueue, In: queueEnd.Key, Lead: "This was in the tunnel, after everybody had gone."},
 	Region: "Quiet Stars", Planet: Planet{Key: "smooth", Veil: "small"},

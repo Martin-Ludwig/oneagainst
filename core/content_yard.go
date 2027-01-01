@@ -29,7 +29,7 @@ const (
 	inLightKey  = "hit_in_light"
 	inTimeKey   = "song_in_time"
 
-	textLouder      = "Old Clinker: Louder, please. I almost heard myself."
+	textLouder      = "Old Clinker: Hit me louder, please. I could nearly hear myself that time."
 	textPageTwo     = "Blueprint: Page two is only for people I trust."
 	textCountYou    = "Night Watch: Hold still, sorry, I may have to count you too."
 	textMindFeet    = "Foundry Mother: Mind your feet, it's hot there."
@@ -108,11 +108,11 @@ var yardAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 40, Guests: []EnemyKind{slagBellows, slagSlagback}, Words: []string{
 			"Old Clinker: Friends, shovels, honoured gravel. We are gathered here today because I was meant to be a bell.",
 			"Tau: You'd have made a lovely bell.",
-			"Old Clinker: I came out as a lump. She put me here until she had time for me, and I've written a speech.",
+			"Old Clinker: I came out as a lump, so she put me here until she had time. While I waited, I wrote a speech.",
 			"Riva: We're looking for the ships that were made here. Do you know how many there were?",
 			"Old Clinker: I know everything about them. I lay right beside them while they cooled.",
-			"Old Clinker: But nobody has ever asked me anything, because I'm a lump. People listen to a bell.",
-			"Old Clinker: So make me ring, just once, and loud enough for her to hear it. After that I'll tell you.",
+			"Old Clinker: But I'm a lump, so nobody has ever asked me anything. People only listen to bells.",
+			"Old Clinker: So hit me until I ring, just once, loud enough for her to hear it. Then I'll tell you.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("Old Clinker")},
 			{"ring", counted(ringKey, 3, "Make Old Clinker ring 3 times")},
@@ -129,8 +129,8 @@ var yardAreas = []Area{
 			"Riva: She wants to melt them down. Is there anything on you that could stop her?",
 			"Blueprint: There is a note in my margin, in her own writing. She has forgotten it.",
 			"Riva: Then show it to her.",
-			"Blueprint: She would have to unfold me, and she never folds me back the right way. I am staying as I am.",
-			"Blueprint: Kindly leave by the door shown in figure two.",
+			"Blueprint: She would have to unfold me, and she never folds me back the right way. So I am staying folded.",
+			"Blueprint: Kindly leave by the door shown in figure two, or I shall have to make you.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Blueprint")},
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
@@ -143,7 +143,7 @@ var yardAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 40, Guests: []EnemyKind{coolingTongs, coolingWick, coolingHare}, Words: []string{
 			"Night Watch: Oh, sorry, is that light in your eyes? I'm waiting for the ships to come home.",
 			"Tau: Two of them are right outside.",
-			"Night Watch: People tell me that every winter, and every winter it's a chimney.",
+			"Night Watch: People tell me that every winter, and every winter it turns out to be a chimney.",
 			"Riva: This time it's really them. Come to the gate and look, or lend us your lamp.",
 			"Night Watch: And what if I leave my post, and they come round the other side, and it's dark?",
 			"Night Watch: I promised Foundry Mother there'd be a light on. So I can't leave, and the lamp stays here.",
@@ -169,9 +169,9 @@ var bigFurnace = Area{
 		"Foundry Mother: There you are, just in time. Wash your hands, then you can pass me the big ladle.",
 		"Tau: Please don't do it. They'd forget everything.",
 		"Foundry Mother: They'd forget everything that hurts, little one.",
-		"Foundry Mother: One of them sat through 399 quarrels and couldn't open her mouth.",
+		"Foundry Mother: One of them sat through 399 quarrels and could never say a word.",
 		"Riva: I was in some of those quarrels. She got us out of the last one, and nobody told her to.",
-		"Foundry Mother: She'd never have been in there if I'd taken my time. So I'll pour them again, and better.",
+		"Foundry Mother: She'd never have been stuck like that if I'd taken my time. So I'll pour them again, and better.",
 		"Ship: Tau, she has taken the lid off.",
 		"Tau: There's nothing wrong with them. They've only been away for a long time.",
 		"Foundry Mother: Then step aside and let me see for myself. You won't? Oh, you two, you'll get burnt.",
@@ -233,7 +233,7 @@ var yardTale = Tale{
 		[]string{"Sawhorse: I've got the legs for it. I just don't know what to do with them."},
 		[]string{"Sawhorse: I galloped today, all the way to that wall."}},
 	{"stay_awake", "Night Watch", "Would you stay awake with me for a while?", winFights(15, "cooling"), Reward{Gold: 600, Supplies: 6},
-		[]string{"Night Watch: It's easier when somebody else is counting, too."},
+		[]string{"Night Watch: It's easier to stay up when somebody else counts with me."},
 		[]string{"Night Watch: I closed one eye today, and when I opened it, you were still here."}},
 }
 
@@ -263,7 +263,7 @@ var yardSpots = []Spot{
 	{Key: "hollows", Name: "Sand", At: Point{412, 288}, Stop: &Stop{
 		Before: "furnace", At: Point{324, 338}, Touch: Point{324, 338}, Supplies: 5,
 		Hint:  "Seven hollows in the sand",
-		Text:  "They are raked every evening.",
+		Text:  "Somebody rakes them every evening.",
 		Later: "Two of them are warm.", When: since("furnace"),
 	}},
 	{Key: "furnace", At: Point{328, 244}, Way: []Point{{492, 264}, {412, 288}}},
@@ -290,7 +290,7 @@ var yardFinds = []Part{
 	{Key: "night_list", Area: "cooling", Name: "Night list", Clue: "Six numbers, and four of them still say: not yet.",
 		Lines: []string{
 			"Night Watch: One. Two.",
-			"Night Watch: I've never got to two before. There was never anything standing there.",
+			"Night Watch: I've never got to two before. There was never a second one to count.",
 		}},
 }
 
@@ -301,7 +301,7 @@ var yardVisits = []Scene{
 		{Key: "yard_empty_string", Lines: []string{
 			"Riva: Six of them have a name on a string. This one only has the string.",
 			"Tau: Perhaps the label fell off.",
-			"Riva: There was never a knot in it. Nobody gave this one a name.",
+			"Riva: There was never a knot in it, so nobody ever gave this one a name.",
 		}},
 		{Key: "yard_mould", Lines: []string{"Smith: I've brought you a mould. You can pour what one skill leaves behind into another one."}},
 	}},
@@ -309,8 +309,8 @@ var yardVisits = []Scene{
 		{Key: "yard_table_first", Lines: []string{
 			"Tau: So the table came first.",
 			"Riva: And then she built a ship around it, so that people would sit down and talk.",
-			"Tau: On ours nobody did, for 399 cases.",
-			"Riva: They do now. It won't stop.",
+			"Tau: On ours nobody sat and talked for 399 cases.",
+			"Riva: They do now, and they never stop.",
 		}},
 	}},
 	{Key: "no_number", After: "cooling", Slides: []Slide{
@@ -327,7 +327,7 @@ var (
 		{Key: "yard_square_one", Lines: []string{
 			"Foundry Mother: You've grown, little square one.",
 			"Ship: I do not know you. I am sure I do not.",
-			"Foundry Mother: No, you wouldn't. You were still glowing.",
+			"Foundry Mother: No, you wouldn't. You were still glowing hot.",
 		}},
 		{Key: "yard_hand_in_dent", Stands: 2 * time.Second},
 		{Key: "yard_your_mother", Lines: []string{
@@ -373,7 +373,7 @@ var (
 		{Key: "yard_not_crooked", Lines: []string{
 			"Foundry Mother: I sang it so you wouldn't warp. Metal goes crooked when you leave it alone while it cools.",
 			"Foundry Mother: And you didn't. There's nothing crooked about either of you. You were only far away.",
-			"Smith: I told you so. They're good rivets.",
+			"Smith: And I told you they were good rivets.",
 		}},
 		{Key: "yard_small_plates", Lines: []string{
 			"Foundry Mother: Are you eating enough, both of you?",
@@ -391,7 +391,7 @@ var (
 			"Tau: She didn't say anything. I think that's new for her.",
 		}},
 		{Key: "yard_light_on", Lines: []string{"Night Watch: I'll leave the light on for the others."}},
-		{Key: "yard_logbook", Lines: []string{"Two ships, one mother.", "Nobody was poured again."}},
+		{Key: "yard_logbook", Lines: []string{"Two ships, one mother.", "Nobody got melted down."}},
 	}}
 	afterYard = Scene{Key: "after_corrected", Slides: []Slide{
 		{Key: "yard_corrected", Lines: []string{
@@ -422,7 +422,7 @@ var (
 		}, Soon: true},
 		{Key: "act20_rivets", World: "yard", Lines: []string{
 			"Riva: I've tightened every rivet on this ship.",
-			"Smith: I can tell which ones. They sit crooked.",
+			"Smith: I can tell which ones, because they're all crooked.",
 		}, When: until("furnace")},
 		{Key: "act20_who_taught", World: "yard", Lines: []string{
 			"Tau: You once said that somebody taught you that song.",

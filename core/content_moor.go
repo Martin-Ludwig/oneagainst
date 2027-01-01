@@ -20,7 +20,7 @@ const (
 	textTauHolds   = "Tau: I've got this end. Riva, can you take the other one?"
 	textRivaHolds  = "Riva: I've got this end. Tau, take the other one."
 	textNobodyPull = "Rope: Oh. Nobody's pulling."
-	textAskTheRope = "Rope: Everybody asks the ships how they are. Nobody asks the rope."
+	textAskTheRope = "Rope: Everybody asks the ships how they are, but nobody ever asks the rope."
 )
 
 var ropeSkills = []*Skill{
@@ -70,7 +70,7 @@ var moorNights = map[string][]Night{
 var moorTale = Tale{
 	{"both_bowls", "Emil", "Could you clear the way? I'm carrying both bowls, and I mustn't spill any.", winFights(15, "gangway"), Reward{Gold: 560, Supplies: 6}, []string{
 		"Emil: If I spill hers, she'll say it's fine. If I spill ours, she'll say it's fine too, but louder.",
-	}, []string{"Emil: I spilled one drop, and it landed exactly in the middle."}},
+	}, []string{"Emil: I spilled one drop, and it landed exactly between the two ships."}},
 }
 
 // moorSpots take the place of the last shut one of the road.
@@ -79,20 +79,20 @@ var moorSpots = []Spot{
 		Before: "gangway", At: Point{588, 222}, Touch: Point{588, 232}, Gold: 150,
 		Hint:  "One cup hangs between the ships",
 		Text:  "Both ships have polished it.",
-		Later: "It has no pattern left.", When: wentTo("gangway"),
+		Later: "They polished the pattern off it.", When: wentTo("gangway"),
 	}},
 	{Key: "cabin", Name: "Cabin", At: Point{520, 184}, Hidden: true, Stop: &Stop{
 		Before: "gangway", At: Point{588, 94}, Touch: Point{588, 84}, Supplies: 5,
 		Hint:  "The softest cabin of all",
 		Text:  "She gave every guest a pillow, and there is none left on her own bed.",
 		Asks:  &Slide{Key: "moor_cabin", Lines: []string{"She gave every guest a pillow, and there is none left on her own bed."}, Button: "Bring a pillow", Other: "Not now", Asks: pillowKey},
-		Later: "It fits as if it had always been there.", When: func(p *Profile) bool { return p.Answered(pillowKey) == "bring a pillow" },
+		Later: "The pillow looks like it was always on her bed.", When: func(p *Profile) bool { return p.Answered(pillowKey) == "bring a pillow" },
 	}},
 	{Key: "gangway", From: "bakery", At: Point{556, 152}, Way: []Point{{516, 224}, {520, 184}}},
 }
 
 var moorFinds = []Part{
-	{Key: "tarred_rope", Area: "gangway", Name: "Tarred rope", Clue: "It still remembers both ends.",
+	{Key: "tarred_rope", Area: "gangway", Name: "Tarred rope", Clue: "This rope used to hold both ships.",
 		Lines: []string{
 			"Rope: You held me the whole time, and you let go when I asked. Thank you.",
 			"Tau: Does it still hurt?",
@@ -117,7 +117,7 @@ var (
 			"Riva: Her table doesn't even wobble. I had a bit of card ready for it, and now I'm just holding it.",
 		}},
 		{Key: "moor_two_plates"},
-		{Key: "moor_hatch_shut", Lines: []string{"The hatch closed a little louder than usual."}},
+		{Key: "moor_hatch_shut", Lines: []string{"The ship shut her hatch a little louder than usual."}},
 		{Key: "moor_plank", Lines: []string{
 			"Emil: Is it all right if I sit in the middle? They each gave me a bowl.",
 			"Tau: Isn't it windy out there?",
@@ -157,10 +157,10 @@ var (
 		{Key: "moor_night_hatch", Stands: 2 * time.Second},
 		{Key: "moor_stars_moved", Lines: []string{
 			"Ship: She did have nicer toast.",
-			"Tau: It was a bit dark.",
+			"Tau: Her toast was a bit burnt, though.",
 			"Ship: Thank you, Tau.",
 		}},
-		{Key: "moor_logbook", Lines: []string{"One breakfast, two kitchens.", "Both were right."}},
+		{Key: "moor_logbook", Lines: []string{"One breakfast, two kitchens.", "Both kitchens were right."}},
 	}}
 	afterMoor = Scene{Key: "after_white_light", Slides: []Slide{
 		{Key: "moor_white_light", Lines: []string{

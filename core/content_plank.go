@@ -23,9 +23,9 @@ const (
 	bothTides  = "fights_in_both_tides" // the smaller of the two counts
 	turnSeen   = "tide_turns_seen"
 
-	textTideTurns      = "Tau: The tide turns every time we beat somebody here. So we always know what's next."
-	textNotOnMe        = "The Tide Table: Wait. That was not on me."
-	textHowMuchItHurts = "The Tide Table: From now on I only say how much it is going to hurt."
+	textTideTurns      = "Tau: The tide turns every time we beat somebody here. So we always know which tide is next."
+	textNotOnMe        = "The Tide Table: Wait. That is not printed on me."
+	textHowMuchItHurts = "The Tide Table: From now on I will only tell you how much it is going to hurt."
 	textPassItOn       = "The Bucket Chain: Pass it on. Pass it on. Ouch."
 	textStayingLow     = "Riva: It's low tide now, and it's staying low."
 	textThrowWhatever  = "The Bucket Chain: Throw whatever you're holding."
@@ -81,10 +81,10 @@ var plankAreas = []Area{
 	{Set: setByID("fullharbour"), Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankFullharbourOpening, After: "shifts", Rank: 62,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Wet Way"}, Line: "Ticket Gull: Take the pier for a view. The wet way costs one roll."},
 		Supplies: 9, Stages: 10, Gold: 79, Guests: []EnemyKind{harbourDeckhand, harbourMudling}, Words: []string{
-			"The Tide Table: High water at six, low water at noon. There is nothing on me about two visitors.",
+			"The Tide Table: High water at six, low water at noon. There is nothing printed on me about two visitors.",
 			"Tau: I'm the one who wins case 288 at noon. I'd like to lose it instead.",
 			"The Tide Table: You win at noon. It is printed on me, and I have never been wrong.",
-			"Riva: He loses to me at cards every evening. It could happen.",
+			"Riva: He loses to me at cards every evening, so it could happen.",
 			"The Tide Table: If one number changes, then all of them are wrong. Go home before you spoil my afternoon.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Tide Table")},
@@ -94,7 +94,7 @@ var plankAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("frontseats"), Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankFrontseatsOpening, After: "fullharbour",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Row Nine", "Row One"}, Line: "Lifebuoy: Row one gets splashed. I'd be there in seconds."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Row Nine", "Row One"}, Line: "Lifebuoy: People in row one get splashed. I could save them in seconds."},
 		Supplies: 9, Stages: 10, Gold: 80, Guests: []EnemyKind{seatsGull, seatsBuoy, seatsTicket}, Words: []string{"Loudest Gull: These are the good seats! Whoever sits here has to shout!"}, Challenges: []Challenge{
 			{bossKey, beatNamed("Loudest Gull")},
 			{"tides", counted(bothTides, 8, "Win 8 fights in each tide")},
@@ -111,11 +111,11 @@ var plankFinale = Area{
 	},
 	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Won: TextVictory, Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
 	Words: []string{
-		"The Bucket Chain: Excuse us. One sea, to be gone by this evening. It goes to the Depot.",
-		"Tau: We don't want it back. We'd only like to keep one drop.",
-		"The Bucket Chain: Every drop's been counted, and every drop's been signed for.",
-		"Riva: Who's going to miss one?",
-		"The Bucket Chain: We would. We've never lost one. So please step away from the water.",
+		"The Bucket Chain: Excuse us. We have to take this whole sea to the Depot by this evening.",
+		"Tau: We don't want the sea back. We'd only like to keep one drop.",
+		"The Bucket Chain: We can't give you one. Every drop's been counted and signed for.",
+		"Riva: Who's going to miss one drop?",
+		"The Bucket Chain: We would. We've never lost a drop. So please step away from the water.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("The Bucket Chain")},
@@ -154,13 +154,13 @@ var plankNights = map[string][]Night{
 
 // plankTale holds nothing up.
 var plankTale = Tale{
-	{"clear_the_pier", "Ticket Gull", "You want a seat? Then clear the pier, at both tides.", countUp(bothTides, 8, "fullharbour", "Beat 8 foes in each tide", "foes"), Reward{Gold: 1180, Supplies: 6},
-		[]string{"Ticket Gull: They're all sitting on my numbers. I can't sell row nine if nobody can see it."},
+	{"clear_the_pier", "Ticket Gull", "Want a seat? Then clear the pier, at high tide and at low.", countUp(bothTides, 8, "fullharbour", "Beat 8 foes in each tide", "foes"), Reward{Gold: 1180, Supplies: 6},
+		[]string{"Ticket Gull: They're all sitting on the seat numbers, so I can't sell row nine."},
 		[]string{"Ticket Gull: Row nine, on the left. Please watch out for the bread."}},
 	{"win_near_the_edge", "Lifebuoy", "Could you win near the edge? I'd like to practise saving people.", winFights(15, "fullharbour"), Reward{Gold: 1180, Supplies: 6},
-		[]string{"Lifebuoy: Whoever loses usually falls in. I only need one, but it might take a few tries."},
+		[]string{"Lifebuoy: Whoever loses a fight usually falls in. I only need one, but it might take a few tries."},
 		[]string{"Lifebuoy: I got one. He was dry, but he still said thank you."}},
-	{"half_full_or_empty", "Bucket", "Am I half full or half empty? They all keep bumping into me.", beatFoes(20, "frontseats"), Reward{Gold: 1180, Supplies: 6},
+	{"half_full_or_empty", "Bucket", "Am I half full or half empty? I can't tell, they all keep bumping into me.", beatFoes(20, "frontseats"), Reward{Gold: 1180, Supplies: 6},
 		[]string{"Bucket: Every time one of them runs past, I slosh. Chase twenty away, and I'll have a proper look."},
 		[]string{"Bucket: I've had a look. I'm half full, and there's a shrimp in me."}},
 }
@@ -187,7 +187,7 @@ var plankFinds = []Part{
 	{Key: "case_poster", Area: "fullharbour", Name: "Case poster", Clue: "It says \"One side will win. We bring our own buckets.\"",
 		Lines: []string{
 			"The Tide Table: Go on, then. The numbers will not change.",
-			"Tau: One of them will.",
+			"Tau: One of those numbers will change.",
 		}},
 	{Key: "happy_minute", Area: "frontseats", Name: "A happy minute", Clue: "It was under the captain's chair.",
 		Lines: []string{"Ticket Gull: Somebody was very happy in that chair. I tore his ticket, so I remember."}},
@@ -201,15 +201,15 @@ var plankVisits = []Scene{
 			"Old Captain: I know. I've got eyes.",
 		}},
 		{Key: "plank_waiting_for_a_tide", Lines: []string{
-			"Old Captain: I've won plenty of these myself. Today I'm sitting down for one, and it's wonderful.",
+			"Old Captain: I've won plenty of these cases. Today I'm just watching one, and it's wonderful.",
 			"Tau: But all the water will be gone.",
 			"Old Captain: Then I'll wait for it. I'm good at waiting for a tide. Now hush, he's nearly there.",
 		}},
 		{Key: "plank_put_it_down", Button: "Put it down"},
 		{Key: "plank_everybody_claps", Stands: 2 * time.Second},
 		{Key: "plank_hed_have_hated_it", Lines: []string{
-			"Riva: You didn't do it.",
-			"Tau: No. He'd have hated it.",
+			"Riva: So you didn't use the board.",
+			"Tau: No. The captain would have hated it.",
 		}},
 	}},
 }
@@ -235,13 +235,13 @@ var (
 		{Key: "plank_whole_sea_into_boxes", Lines: []string{"Riva: So that's how they got a whole sea into boxes."}},
 	}}
 	plankEnding = Scene{Key: "one_drop_left_behind", Slides: []Slide{
-		{Key: "plank_did_anybody_count", Lines: []string{"The Bucket Chain: We're one short. Did anybody count?"}},
+		{Key: "plank_did_anybody_count", Lines: []string{"The Bucket Chain: We're one drop short. Did anybody count them?"}},
 		{Key: "plank_a_drop_on_the_sand", Button: "Pick it up"},
 		{Key: "plank_where_to_put_a_drop", Button: "Let go", Lines: []string{
 			"Tau: I don't know where else to put a drop.",
 			"Riva: Somebody's going to find it there.",
 		}},
-		{Key: "plank_somebody_did", Lines: []string{"Tau: Somebody did."}},
+		{Key: "plank_somebody_did", Lines: []string{"Tau: Yes, somebody did find it."}},
 		{Key: "plank_shoes_off", Lines: []string{
 			"Old Captain: So that's where it went. I knew I'd been happy somewhere, and I couldn't think where.",
 			"Tau: You lost your sea that day.",
@@ -257,7 +257,7 @@ var (
 var (
 	plankEvenings = []lineOfDay{
 		{Key: "act52_shoes_full_of_sea", World: "backstage", Lines: []string{
-			"Riva: Your shoes are still full of sea.",
+			"Riva: Your shoes are still full of seawater.",
 			"Tau: I'm keeping a little of it. It was a good sea.",
 		}, When: func(p *Profile) bool {
 			return p.LostInARow > 0 && p.Trips["fullharbour"] > 0 && !p.beaten("bucketchain")
@@ -269,7 +269,7 @@ var (
 		{Key: "act52_id_brought_a_board", World: "backstage", Lines: []string{
 			"Tau: The captain wasn't sad at all.",
 			"Riva: Did you want him to be?",
-			"Tau: No. But I'd brought a board.",
+			"Tau: No. But I'd brought a board for nothing.",
 		}, When: since("bucketchain"), Soon: true},
 	}
 	plankMornings = []lineOfDay{

@@ -31,10 +31,10 @@ const (
 	textPolishedAgain  = "Uncle Carat: I am freshly polished. Only a skill with a price tag on it can scratch me."
 	textDanceStep      = "Uncle Carat: That was a dance step."
 	textTwoBack        = "Exact Change: That was twelve. Here is two back."
-	textSuitsMeBetter  = "Grandmother Magpie: That suits me better than you."
-	textNotElevenCoins = "Helmet Maker: I'm not eleven coins!"
-	textWhoSentThis    = "Grandmother Magpie: Who sent this? What is it for?"
-	textItsForYou      = "Fenna: It's a present. You can just keep it."
+	textSuitsMeBetter  = "Grandmother Magpie: That looks better on me than on you."
+	textNotElevenCoins = "Helmet Maker: I'm worth more than eleven coins!"
+	textWhoSentThis    = "Grandmother Magpie: Who sent me this? What do they want for it?"
+	textItsForYou      = "Fenna: It's a present. You don't have to pay for it."
 )
 
 // The skills of the bosses are plain, their rules make the difference.
@@ -65,13 +65,13 @@ var (
 
 var saleAreas = []Area{
 	{Set: setByID("longreceipt"), Trick: newPriceTags, Also: []func() Trick{newKnot}, Opening: saleOneNightmare, After: "weighed", Rank: 51,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Page Two", "Page Nine"}, Line: "Helmet Maker: Left is page two. On page nine they throw things."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Page Two", "Page Nine"}, Line: "Helmet Maker: The left way is page two. On page nine they throw things at you."},
 		Supplies: 9, Stages: 10, Gold: 62, Guests: []EnemyKind{receiptGun, receiptPrint, receiptStack}, Words: []string{
 			"Uncle Carat: I have heard about that story. I am told that I was tiny in it.",
 			"Riva: You were. You fell over your ring.",
-			"Uncle Carat: I do not fall over, and I am not short. Now turn round. This street is closed until he is sold.",
+			"Uncle Carat: I do not fall over, and I am not short. Now turn back. This street is closed until he is sold.",
 			"Tau: He's your nephew. Do you want him to be sold?",
-			"Uncle Carat: Nobody has asked me what I want in thirty years. I guard the street. So pay up, or fight.",
+			"Uncle Carat: Nobody has asked me what I want in thirty years. My job is to guard the street. Pay up, or fight.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Real Uncle Carat")},
 			{"paid", counted(taggedKey, 15, "Hit with 15 tagged skills")},
@@ -79,14 +79,14 @@ var saleAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("counting"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: salePenny, Hails: []string{"Abacus: You are going to lose by one. Or win by one. I am always out by one."}, After: "longreceipt",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left by One", "Right by One"}, Line: "Abacus: Left is safer by one. Or right is. By one."},
+	{Set: setByID("counting"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: salePenny, Hails: []string{"Abacus: You are going to lose by one, or win by one. My counting is always wrong by one."}, After: "longreceipt",
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left by One", "Right by One"}, Line: "Abacus: The left way is safer by one. Or the right one is. By one."},
 		Supplies: 9, Stages: 10, Gold: 63, Guests: []EnemyKind{countTape, countShark, countFee}, Words: []string{
-			"Exact Change: Nobody takes a book out of this room.",
+			"Exact Change: Nobody takes an account book out of this room.",
 			"Riva: We only want to look at one page. There's an empty line on it.",
-			"Exact Change: There are no empty lines. Everything in here comes out even, and that is why it still stands.",
-			"Tau: And if there was one?",
-			"Exact Change: Then we would have been wrong for years. We would rather fight than look.",
+			"Exact Change: There are no empty lines. All our sums come out right, that is why the house still stands.",
+			"Tau: And what if there was an empty line?",
+			"Exact Change: Then our sums would have been wrong for years. We would rather fight you than look.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Exact Change")},
 			{"hat", counted(hatKey, 25, "Win the hat 25 times")},
@@ -103,11 +103,11 @@ var saleFinale = Area{
 	},
 	After: "counting", Stages: 1, Gold: 28, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: saleLotOne,
 	Words: []string{
-		"Grandmother Magpie: If nobody can pay for him, then I keep him.",
+		"Grandmother Magpie: Nobody here can pay what he is worth, so I am keeping him.",
 		"Tau: You can't keep him. He's our friend.",
-		"Grandmother Magpie: Everything I have, I paid for. That way nobody can come and take it back.",
+		"Grandmother Magpie: I paid for everything that I have. That way nobody can come and take it back.",
 		"Baron Magpie: Did nobody ever give you anything?",
-		"Grandmother Magpie: That is enough. I am keeping him, and I am keeping the rest of you as well.",
+		"Grandmother Magpie: That is enough. I am keeping him, and I am keeping all of you as well.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Grandmother Magpie")},
@@ -147,28 +147,28 @@ var saleNights = map[string][]Night{
 // saleTale holds nothing up.
 var saleTale = Tale{
 	{"only_cardboard", "Helmet Maker", "Could you use up those price tags? They even stick on my helmets.", countUp(taggedKey, 8, "longreceipt", "Hit with 8 tagged skills", "tags"), Reward{Gold: 920, Supplies: 6},
-		[]string{"Helmet Maker: Once a tag's been paid, it's only cardboard. Bring me eight, and I'll mend my roof."},
+		[]string{"Helmet Maker: Once a tag's been paid, it's just cardboard. Bring me eight, and I'll mend my roof with them."},
 		[]string{"Helmet Maker: It's a lovely warm roof, and it says \"half price\" over my bed."}},
 	{"count_to_twenty", "Penny", "Can you count to twenty with me? You hit, and I count.", beatFoes(20, "counting"), Reward{Gold: 920, Supplies: 6},
-		[]string{"Penny: I can only count to six. That's how much I owe so far."},
-		[]string{"Penny: Twenty! I didn't know that there were numbers you don't have to pay."}},
+		[]string{"Penny: I can only count to six, because that's how much I owe so far."},
+		[]string{"Penny: Twenty! I didn't know that there were numbers that you don't owe anybody."}},
 	{"cannot_weigh", "Mr. Tare", "Please bring me something that I cannot weigh.", countUp(knotKey, 5, "counting", "Make 5 moves together", "moves"), Reward{Gold: 940, Supplies: 6},
 		[]string{"Mr. Tare: I have seen the two of you strike as one. I would like to know whose half is heavier."},
-		[]string{"Mr. Tare: I put it on the scale, and it did not move. I shall take the afternoon off."}},
+		[]string{"Mr. Tare: I put your move on the scale, and the scale did not move. I shall take the afternoon off."}},
 }
 
 var saleSpots = []Spot{
 	{Key: "nine_hiccups", Name: "Line", From: "weighed", At: Point{232, 148}, Hidden: true, Stop: &Stop{
 		Before: "longreceipt", At: Point{232, 132}, Touch: Point{232, 136}, Gold: 150,
 		Hint:  "A line in very small writing",
-		Text:  "Nine hiccups. The tenth was free.",
+		Text:  "Nine hiccups were charged for. The tenth was free.",
 		Later: "The road is covered in torn price tags.", When: since("longreceipt"),
 	}},
 	{Key: "longreceipt", From: "weighed", At: Point{312, 124}, Way: []Point{{232, 148}}},
 	{Key: "small_chair", Name: "Chair", From: "longreceipt", At: Point{392, 112}, Hidden: true, Stop: &Stop{
 		Before: "counting", At: Point{392, 96}, Touch: Point{392, 100}, Supplies: 5,
 		Hint:  "A small chair at a big desk",
-		Text:  "Somebody learned to read here, from his own bill.",
+		Text:  "Somebody learned to read here, by reading the bill for his own childhood.",
 		Later: "Penny has drawn a ship on the desk.", When: since("notforsale"),
 	}},
 	{Key: "counting", From: "longreceipt", At: Point{472, 104}, Way: []Point{{392, 112}}},
@@ -177,9 +177,9 @@ var saleSpots = []Spot{
 
 var saleFinds = []Part{
 	{Key: "the_last_metres", Area: "longreceipt", Name: "The last metres", Clue: "Milk, warm. Then there is an empty line. Then it says: Milk, spilled.",
-		Lines: []string{"Uncle Carat: Go on up. And if you get him out, tell him that I was tall."}},
+		Lines: []string{"Uncle Carat: Go on up. And if you get him out, tell him that I was tall in the story."}},
 	{Key: "the_big_book", Area: "counting", Name: "The big book", Clue: "It has the same date and the same empty line. A bit of golden thread is stuck to the paper.",
-		Lines: []string{"Exact Change: We have looked. There is one empty line, and nothing has fallen down."}},
+		Lines: []string{"Exact Change: We have looked at the empty line. Nothing is missing, so the house has not fallen down."}},
 }
 
 var saleVisits = []Scene{
@@ -198,11 +198,11 @@ var saleVisits = []Scene{
 var (
 	saleArrival = Scene{Key: "fourteen_presents", Slides: []Slide{
 		{Key: "sale_fifteen_plates", Lines: []string{
-			"Emil: I've set fifteen places again. I can take one away.",
-			"Riva: No, leave it like that.",
+			"Emil: I've set fifteen places again. Shall I take the Baron's away?",
+			"Riva: No, leave it there.",
 		}},
 		{Key: "sale_paid_for_now", Lines: []string{"On the note: These are paid for now. Please open them."}},
-		{Key: "sale_tiny_bell", Lines: []string{"Fenna: I lost mine years ago, and I only mentioned it once. He was reading the paper at the time."}},
+		{Key: "sale_tiny_bell", Lines: []string{"Fenna: I lost my bell years ago, and I only said it once. He was reading the newspaper at the time."}},
 		{Key: "sale_no_number", Lines: []string{
 			"Tau: Mine's a price tag, and there's nothing on it.",
 			"Riva: Maybe he ran out of ink.",
@@ -211,17 +211,17 @@ var (
 			"Tau: Is it soup recipes?",
 			"Riva: It's a hook. For my cape.",
 			"Tau: We've all got one by the door. I thought that you didn't want one.",
-			"Riva: I never asked. I always kept it on, in case I had to leave in a hurry.",
+			"Riva: I never asked. I always kept my cape on, in case I had to leave in a hurry.",
 			"Tau: Shall I put it up for you?",
 			"Riva: Not yet. First we get him back.",
 		}},
-		{Key: "sale_poster", Lines: []string{"On the poster: Everything must go. We start with one grandson, in good condition."}},
+		{Key: "sale_poster", Lines: []string{"On the poster: Everything must go. First for sale is one grandson, in good condition."}},
 	}}
 	saleOneNightmare = Scene{Key: "one_nightmare", Slides: []Slide{
 		{Key: "sale_one_nightmare", Lines: []string{
 			"On the road: For chasing off one nightmare, two coins.",
-			"Tau: She got up in the night to do that.",
-			"Riva: And then she sat down and wrote it here.",
+			"Tau: So she got up in the night to chase his nightmare away.",
+			"Riva: And then she sat down and charged him for it.",
 		}},
 	}}
 	salePenny = Scene{Key: "paid_by_the_letter", Slides: []Slide{
@@ -231,21 +231,21 @@ var (
 		}},
 	}}
 	saleLotOne = Scene{Key: "lot_one", Slides: []Slide{
-		{Key: "sale_lot_one", Lines: []string{"Grandmother Magpie: Lot one is a grandson. He has hardly been used."}},
+		{Key: "sale_lot_one", Lines: []string{"Grandmother Magpie: First for sale is one grandson. He has hardly been used."}},
 		{Key: "sale_brought_your_plate", Lines: []string{
-			"Baron Magpie: You should not have come.",
+			"Baron Magpie: You should not have come here for me.",
 			"Emil: We've brought your plate.",
 		}},
 		{Key: "sale_id_like_to_bid", Asks: "what_we_bid", Choices: []string{"Half a sandwich", "My seat", "A Tuesday"}, Lines: []string{"Tau: I'd like to bid."}},
 		{Key: "sale_everybody_bids", Lines: []string{
 			"Wim: I've got half a sandwich with me.",
-			"Emil: He can have my chair. I only use the edge.",
-			"Miller: We've got plenty of Tuesdays in the village. He can have two.",
+			"Emil: I'll give my chair for him. I only use the edge anyway.",
+			"Miller: We've got plenty of Tuesdays in the village. She can have two for him.",
 		}},
 		{Key: "sale_lunch_and_furniture", Lines: []string{"Grandmother Magpie: That is lunch and some furniture. What is it worth, Mr. Tare?"}},
 		{Key: "sale_the_scale_tips", After: keptKey, Lines: []string{
-			"Grandmother Magpie: Your scale is broken.",
-			"Mr. Tare: It has never been better.",
+			"Grandmother Magpie: Your scale must be broken.",
+			"Mr. Tare: It has never worked better.",
 		}},
 		{Key: "sale_thats_my_zero", Lines: []string{
 			"Tau: That's my zero.",
@@ -254,8 +254,8 @@ var (
 		{Key: "sale_another_zero", Stands: 3 * time.Second},
 		{Key: "sale_only_ninety_thousand", Lines: []string{
 			"Riva: So mine only says ninety thousand.",
-			"Tau: I could buy a whole street for that.",
-			"Riva: I had that coming.",
+			"Tau: Ninety thousand is enough to buy a whole street.",
+			"Riva: I deserved that.",
 		}},
 		{Key: "sale_the_gavel_falls", Stands: 2 * time.Second},
 	}}
@@ -263,7 +263,7 @@ var (
 		{Key: "sale_ten", Lines: []string{"Grandmother Magpie: Ten."}},
 		{Key: "sale_error_in_the_books", Lines: []string{
 			"Baron Magpie: What happened on that day?",
-			"Grandmother Magpie: It is an error in the books.",
+			"Grandmother Magpie: That line is a mistake in the books.",
 		}},
 		{Key: "sale_golden_thread", Lines: []string{"Grandmother Magpie: It was a cold night. That is all I am going to say about it."}},
 		{Key: "sale_he_buttons_up", Stands: 3 * time.Second},
@@ -279,13 +279,13 @@ var (
 		{Key: "sale_too_dark", Lines: []string{"Grandmother Magpie: It is too dark to write."}},
 		{Key: "sale_not_ready", Lines: []string{
 			"Emil: May I keep my present now?",
-			"Baron Magpie: You could have kept it the first time. I was the one who was not ready.",
+			"Baron Magpie: You could have kept it the first time. I was not ready to give it without a price.",
 		}},
-		{Key: "sale_one_broken_door", Lines: []string{"Baron Magpie: One broken door. I have never enjoyed paying for anything so much."}},
+		{Key: "sale_one_broken_door", Lines: []string{"Baron Magpie: One broken door to pay for. I have never enjoyed paying for anything so much."}},
 		{Key: "sale_cape_on_its_hook", Stands: 3 * time.Second},
-		{Key: "sale_another_error", Lines: []string{"On the note: This is another error in the books."}},
+		{Key: "sale_another_error", Lines: []string{"On the note: This is one more mistake in the books."}},
 		{Key: "sale_he_keeps_the_ring", Stands: 3 * time.Second},
-		{Key: "sale_logbook", Lines: []string{"One friend. Tau says that there is no number for that."}},
+		{Key: "sale_logbook", Lines: []string{"We got one friend back. Tau says that no number is big enough for that."}},
 		{Key: "sale_one_spoon_short", Lines: []string{
 			"Riva: That's odd. I'm one spoon short.",
 			"Tau: Again?",
@@ -298,12 +298,12 @@ var (
 
 var (
 	saleEvenings = []lineOfDay{
-		{Key: "act41_rang_my_bell", World: "nestborough", Lines: []string{"Fenna: I rang my bell for the Baron tonight. He couldn't hear it, but I felt better."}, When: func(p *Profile) bool {
+		{Key: "act41_rang_my_bell", World: "nestborough", Lines: []string{"Fenna: I rang my bell for the Baron tonight. He couldn't hear it, but it made me feel better."}, When: func(p *Profile) bool {
 			return p.LostInARow > 0 && p.Trips["longreceipt"] > 0 && !p.beaten("notforsale")
 		}},
 		{Key: "act41_ring_it", World: "nestborough", Lines: []string{
 			"Fenna: Who's going to tell me what my bell is worth now?",
-			"Tau: Ring it. Then we'll know.",
+			"Tau: Ring it for us. Then we'll know.",
 		}, When: since("longreceipt"), Soon: true},
 		{Key: "act41_say_out_loud", World: "nestborough", Lines: []string{
 			"Riva: I'd like to say out loud who it was.",
@@ -330,11 +330,11 @@ var saleAct = Act{
 	Host:  saleTale,
 	Gems: []Gem{
 		{Set: setByID("longreceipt"), Stone: "Ulexite", Talk: "Lay it on a page, and the words climb up.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("counting"), Stone: "Rutile Quartz", Talk: "There's gold thread in it. Who sewed it in?", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("counting"), Stone: "Rutile Quartz", Talk: "There's a gold thread inside. Who sewed it in there?", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"longreceipt": "Emil: The Baron would say two coins. No, he'd say three, because of the note.",
-		"counting":    "Fenna: The Baron would've cried now, and then he'd have said that it was the dust.",
+		"counting":    "Fenna: The Baron would've cried by now, and then he'd have said it was only the dust.",
 	},
 	Rare:   []string{"longreceipt_unrolled", "counting_gavel"},
 	Nights: saleNights,
@@ -353,7 +353,7 @@ var saleAct = Act{
 	Evenings: saleEvenings,
 	Mornings: saleMornings,
 	Gossip: []Hearsay{
-		{"notforsale", []string{"Trader: The Baron gave me one of his tags. It says \"liked by Emil\", and I can't work out the profit."}},
+		{"notforsale", []string{"Trader: The Baron gave me one of his tags. It says \"liked by Emil\", and I can't work out what I'd earn on it."}},
 		{"notforsale", []string{"Lookout: There's a very small bird on your mast, and she's waving at everybody."}},
 	},
 	Last: addition{Scene: saleAfter, In: saleEnding.Key, Lead: "This was that night, behind the stove."},

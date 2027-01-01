@@ -54,16 +54,16 @@ const (
 	textIsInPocket = "Already in the pocket"
 
 	textThatsTheWeather = "Speck: Hold on to something! That's the weather."
-	textLeftFootFirst   = "Riva: That's Fenna. She always puts her left foot down first."
+	textLeftFootFirst   = "Riva: That's Fenna. I can tell, because she always puts her left foot down first."
 	textTheBaker        = "Speck: Look, that's the baker! I'd forgotten that he's got a moustache."
 	textStaysAtThePier  = "The Dockmaster: That one stays at the pier."
 	textNeverLetGo      = "The Dockmaster: I've never let go of anything in my life."
 	textOnlyBiteOnce    = "Ember: I only bite once."
-	textICountMyMatches = "Lord Matchbox: I count my matches while I talk, and I never get it wrong."
+	textICountMyMatches = "Lord Matchbox: I can talk and count my matches at once, and I never get it wrong."
 	textGotALight       = "Lord Matchbox: Excuse me. Has anybody got a light?"
 	textIllHoldItBack   = "Riva: I'll hold it back for a moment. You hit it."
 	textOneMoreKick     = "Baron Magpie: One more kick, to be on the safe side?"
-	textItIsLukewarm    = "Baron Magpie: No, it is lukewarm. That will do."
+	textItIsLukewarm    = "Baron Magpie: No, the soup is lukewarm now. That is enough."
 	textRopes           = "Speck: Ropes! All of you!"
 )
 
@@ -101,7 +101,7 @@ var (
 // spoonSootportOpening comes before the first trip there.
 var spoonSootportOpening = Scene{Key: "exactly_what_a_giant", Slides: []Slide{
 	{Key: "spoon_no_lamp", Lines: []string{
-		"Pepper Guard: You haven't got a lamp. So the giants sent you.",
+		"Pepper Guard: You haven't got a lamp, so the giants must have sent you.",
 		"Tau: No, we've only come for a spoon.",
 		"Pepper Guard: That's exactly what a giant would say.",
 	}},
@@ -112,20 +112,20 @@ var spoonMatchOpening = Scene{Key: "that_is_a_fine", Slides: []Slide{
 	{Key: "spoon_two_and_no_lamp", Lines: []string{
 		"Lamp Reader: Two people and no lamp. That's a fine.",
 		"Riva: Why does everybody here have to pay for light?",
-		"Lamp Reader: Because the sun's gone out, and the Countess hasn't.",
+		"Lamp Reader: Because the sun's gone out, and the Countess sells the only light that's left.",
 	}},
 }}
 
 var spoonAreas = []Area{
 	{Set: setByID("sootport"), Also: []func() Trick{newKnot}, Trick: newSteps, Opening: spoonSootportOpening,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Puddle"}, Line: "Speck: The pier's quick. The puddle's got a crate in it."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Puddle"}, Line: "Speck: The pier's quicker, but there's a crate in the puddle."},
 		Supplies: 9, Stages: 10, Gold: 64, Guests: []EnemyKind{harbourWick, harbourFly}, Words: []string{
-			"Speck: That's the Dockmaster. He ties up everything that lands here, and then he doesn't let go of it.",
-			"The Dockmaster: Nobody gets into town. Whatever comes from outside belongs to the giants, and they kick.",
+			"Speck: That's the Dockmaster. He ties up everything that lands here, and then he never lets it go.",
+			"The Dockmaster: Nobody gets into town. Anything from outside belongs to the giants, and giants kick things.",
 			"Tau: What do they kick?",
-			"The Dockmaster: Everything. So I tie up strangers, and then nothing can happen.",
+			"The Dockmaster: Everything. So I tie up every stranger, and then nothing bad can happen.",
 			"Riva: We'd like to walk into town, please.",
-			"The Dockmaster: And I'd like to sleep at night. Hold still, this only pinches.",
+			"The Dockmaster: And I want to sleep at night, so I'm tying you up. Hold still, it only pinches.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Dockmaster")},
 			{"steps", counted(stepKey, 5, "Fight through 5 steps from above")},
@@ -136,12 +136,12 @@ var spoonAreas = []Area{
 	{Set: setByID("match"), Also: []func() Trick{newKnot}, Trick: newLamps, Opening: spoonMatchOpening, After: "sootport",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lit Side", "Dark Side"}, Line: "Speck: Lit side or dark side? The dark side's cheaper."},
 		Supplies: 9, Stages: 10, Gold: 65, Guests: []EnemyKind{matchGuard, matchEgg, matchLighter}, Words: []string{
-			"Speck: Lord Matchbox sells the only light we've got. He does it for the Countess.",
-			"Lord Matchbox: Good evening! One match costs one week of work. It is a fair price for a whole minute.",
+			"Speck: Lord Matchbox sells the only light we've got. He sells it for the Countess.",
+			"Lord Matchbox: Good evening! One match costs one week of work. It is a fair price for a whole minute of light.",
 			"Tau: And what if somebody can't pay?",
 			"Lord Matchbox: Then it stays dark. People save a great deal of money that way.",
-			"Riva: You've got a whole hat full of them. Give this street some light.",
-			"Lord Matchbox: Give? I do not know that word, and I shall not learn it from somebody without a lamp.",
+			"Riva: You've got a whole hat full of matches. Give this street some light.",
+			"Lord Matchbox: Give? I do not know that word. If you want my matches, you will have to fight me for them.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Lord Matchbox")},
 			{"lamps", counted(lampKey, 20, "Light 20 lamps")},
@@ -158,8 +158,8 @@ var spoonFinale = Area{
 	},
 	After: "match", Stages: 1, Gold: 28, Duel: true, Also: []func() Trick{newKnot}, Opening: spoonOnlyTall,
 	Words: []string{
-		"Harbour Child: That's my school down there.",
-		"Riva: Then it's not getting that far.",
+		"Harbour Child: It's rolling towards my school.",
+		"Riva: Then we'll stop that thing before it gets there.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("The Wheel")},
@@ -198,18 +198,18 @@ var spoonNights = map[string][]Night{
 
 // spoonTale holds nothing up.
 var spoonTale = Tale{
-	{"turn_my_spoon", "Speck", "Could you clear the pier? I can't turn my spoon round in the crowd.", beatFoes(20, "sootport"), Reward{Gold: 960, Supplies: 6},
-		[]string{"Speck: They all stand there because they're afraid of the dark end. Chase twenty of them into town."},
-		[]string{"Speck: She turns round in one go now! I did it four times, just for fun."}},
-	{"giant_with_a_face", "Harbour Child", "Can you draw me a giant with a face? Mine only ever have boots.", winFights(12, "sootport"), Reward{Gold: 960, Supplies: 6},
+	{"turn_my_spoon", "Speck", "Could you clear the pier? It's so crowded that I can't turn my spoon round.", beatFoes(20, "sootport"), Reward{Gold: 960, Supplies: 6},
+		[]string{"Speck: They won't go into town because they're afraid of the dark. Chase twenty of them in there."},
+		[]string{"Speck: My spoon turns round in one go now! I turned her four times, just for fun."}},
+	{"giant_with_a_face", "Harbour Child", "Can you draw me a giant with a face? All my giants are just boots.", winFights(12, "sootport"), Reward{Gold: 960, Supplies: 6},
 		[]string{"Harbour Child: You have to win some fights first. My mum says that people who win can draw what they like."},
 		[]string{"Harbour Child: He looks a bit worried. I'll put him over my bed, so that he isn't alone."}},
 	{"my_own_front_door", "Old Small", "Would you light ten lamps? I'd like to see my own front door again.", countUp(lampKey, 10, "match", "Light 10 lamps", "lamps"), Reward{Gold: 980, Supplies: 6},
-		[]string{"Old Small: I painted it before the sun went out. I have been guessing at the colour ever since."},
+		[]string{"Old Small: I painted it before the sun went out, and I can't remember what colour it is."},
 		[]string{"Old Small: So it's green. I've been telling people that it was blue."}},
 	{"read_my_lamp", "Lamp Reader", "Could you read my own lamp for me? I'm scared of the number.", winFights(15, "match"), Reward{Gold: 980, Supplies: 6},
-		[]string{"Lamp Reader: I can only do it when nobody's fighting in my street. Give me fifteen quiet corners."},
-		[]string{"Lamp Reader: It says zero. I've been sitting in the dark for a year, to save money that I didn't owe."}},
+		[]string{"Lamp Reader: I can't read while people are fighting in my street. Go and win fifteen of those fights."},
+		[]string{"Lamp Reader: It says zero. I sat in the dark for a year to save money, and I didn't owe any."}},
 }
 
 var spoonSpots = []Spot{
@@ -244,12 +244,12 @@ var spoonAchievements = []Achievement{
 var spoonFinds = []Part{
 	{Key: "toothpick", Area: "sootport", Name: "Toothpick", Clue: "It has only been used once.",
 		Lines: []string{
-			"The Dockmaster: I let go, and nothing fell over. I'm going to need a moment.",
+			"The Dockmaster: I let go of them, and nothing bad happened. I need a moment to think about that.",
 			"Speck: Take your time. We're walking into town.",
 		}},
 	{Key: "price_list", Area: "match", Name: "Price list", Clue: "One match for one week. Returns are not possible, because of the fire.",
 		Lines: []string{
-			"Lord Matchbox: You gave them away. Who is going to pay for tomorrow?",
+			"Lord Matchbox: You gave all my matches away. Who is going to pay me tomorrow?",
 			"Speck: Nobody had to pay when we still had the sun.",
 			"Tau: Where is it?",
 			"Speck: That big round thing up there. It went out when I was little, and nobody knows why.",
@@ -265,7 +265,7 @@ var spoonVisits = []Scene{
 			"Tau: Not my left one. There's something in there already.",
 			"Riva: Then take mine. It's warm.",
 		}},
-		{Key: "spoon_keep_it_buttoned", Lines: []string{"Speck: Keep it buttoned. They fall out when you run."}},
+		{Key: "spoon_keep_it_buttoned", Lines: []string{"Speck: Keep that pocket buttoned, or they fall out when you run."}},
 	}},
 	{Key: "cold_soup", After: "kick", Slides: []Slide{
 		{Key: "spoon_no_reason_yet", Lines: []string{
@@ -276,7 +276,7 @@ var spoonVisits = []Scene{
 		}},
 		{Key: "spoon_like_it_cold", Lines: []string{
 			"Baron Magpie: The soup is cold again.",
-			"Tau: I've started to like it cold.",
+			"Tau: I've started to like it that way.",
 		}},
 	}},
 }
@@ -285,17 +285,17 @@ var (
 	spoonArrival = Scene{Key: "it_ought_to", Slides: []Slide{
 		{Key: "spoon_six_in_the_morning", Lines: []string{
 			"Tau: It's six in the morning. What woke you up?",
-			"Riva: Nothing. That's what's so strange about it. It feels as if something ought to.",
+			"Riva: Nothing did, and that's what's strange. I feel like something should've woken me.",
 		}},
 		{Key: "spoon_note_on_the_stove", Lines: []string{"On the note: On Sunday the stove will be moved, so that somebody can clean behind it."}},
 		{Key: "spoon_there_goes_my", Lines: []string{
 			"Riva: There goes my teaspoon. I've been blaming you for nine of those.",
-			"Tau: I've been eating with a fork for a year, just to be safe.",
+			"Tau: I've been eating with a fork for a year, so you couldn't say it was me.",
 		}},
 		{Key: "spoon_flap", Button: "Knock", Lines: []string{
-			"Ship: Somebody lives there. You never asked.",
+			"Ship: Somebody lives in there. You never asked me about it.",
 			"Riva: We won't fit through that door.",
-			"Ship: I can make a door larger, or a guest smaller. I would rather keep the wall.",
+			"Ship: I can make the door bigger or you smaller. I would like to keep my wall, so I will make you smaller.",
 		}},
 		{Key: "spoon_table_grows", Stands: 3 * time.Second},
 		{Key: "spoon_two_spoons_tall", Lines: []string{
@@ -303,7 +303,7 @@ var (
 			"Tau: Good morning. Who are you?",
 			"Speck: I'm Captain Speck, and that's my ship you've been following. Keep your voice down, people are scared.",
 		}},
-		{Key: "spoon_new_boat", Asks: "boat_name", Choices: []string{"Mostly Dry", "Long Weekend", "Not a Fork"}, Lines: []string{"Speck: This one hasn't got a name yet. You're new here, so you can pick one. That's how we do it."}},
+		{Key: "spoon_new_boat", Asks: "boat_name", Choices: []string{"Mostly Dry", "Long Weekend", "Not a Fork"}, Lines: []string{"Speck: This boat hasn't got a name yet. You're new here, so you pick one. That's how we do it."}},
 	}}
 	spoonOnlyTall = Scene{Key: "only_tall", Slides: []Slide{
 		{Key: "spoon_only_tall", Lines: []string{
@@ -317,7 +317,7 @@ var (
 		{Key: "spoon_iron_sky", Stands: 3 * time.Second},
 	}}
 	spoonEnding = Scene{Key: "a_hundred_kicks", Slides: []Slide{
-		{Key: "spoon_in_front_of_the_door", Lines: []string{"Harbour Child: Now I've got to go to school."}},
+		{Key: "spoon_in_front_of_the_door", Lines: []string{"Harbour Child: You saved my school, so now I've got to go."}},
 		{Key: "spoon_the_kickers", Lines: []string{
 			"Old Small: The Kickers always do that when their soup is cold.",
 			"Tau: Who are the Kickers?",
@@ -331,9 +331,9 @@ var (
 		{Key: "spoon_before_sunday", Lines: []string{
 			"Old Small: Please don't tell any giant that we're here.",
 			"Tau: But they'd be careful. They're nice.",
-			"Old Small: First they would want to look, and then they'd lift the roof off.",
-			"Riva: Then we'll wait until you say so. But they have to know before Sunday. Promise me that.",
-			"Old Small: Before Sunday, then.",
+			"Old Small: First they'd want to have a look, and so they'd lift the roof off.",
+			"Riva: Then we won't tell until you say so. But promise me that they'll hear it before Sunday.",
+			"Old Small: All right, I promise. Before Sunday.",
 		}},
 		{Key: "spoon_from_up_there", Lines: []string{
 			"Speck: I heard that. So you're from up there, both of you.",
@@ -342,11 +342,11 @@ var (
 		}},
 		{Key: "spoon_he_nods", Stands: 3 * time.Second},
 		{Key: "spoon_three_ways", Lines: []string{
-			"Speck: The sun had a handle once, or so they say. Old Dot saw it. She lives across the sea.",
-			"Farmer Small: And we could use somebody tall for the harvest.",
+			"Speck: People say the sun had a handle once. Old Dot saw it, and she lives across the sea.",
+			"Farmer Small: We could also use somebody tall for the harvest.",
 			"On an envelope: The Countess expects you for tea.",
 		}},
-		{Key: "spoon_logbook", Lines: []string{"One kick stopped. It was about a hundred kicks too late."}},
+		{Key: "spoon_logbook", Lines: []string{"We stopped one kick. That was about a hundred kicks too late."}},
 	}}
 	spoonAfter = Scene{Key: "after_put_the_kettle_on", Slides: []Slide{
 		{Key: "spoon_put_the_kettle_on", Lines: []string{"Countess Crumb: Two tall strangers, and they are asking about the sun. Put the kettle on."}},
@@ -371,8 +371,8 @@ var spoonWorld = World{
 var (
 	spoonEvenings = []lineOfDay{
 		{Key: "act42_lake_today", World: "stove", Lines: []string{
-			"Riva: The soup's a lake today.",
-			"Tau: Then I'll eat from the shore.",
+			"Riva: Our soup's as big as a lake today.",
+			"Tau: Then I'll eat it from the edge.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["sootport"] > 0 && !p.beaten("kick") }},
 		{Key: "act42_push_the_drawer", World: "stove", Lines: []string{
 			"Tau: Can you push the drawer shut? It's cold.",

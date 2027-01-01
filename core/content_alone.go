@@ -26,12 +26,12 @@ const (
 
 	TextLeavePeace = "Leave in peace"
 
-	textOnlyStands     = "Riva: It isn't doing anything. It only stands there."
+	textOnlyStands     = "Riva: It isn't doing anything. It's just standing there."
 	textSayGoodbye     = "Tau: Then we could just say goodbye."
-	textMindTheShade   = "Sunshade: Thank you. Please mind the shade on your way out."
+	textMindTheShade   = "Sunshade: Thank you. Please stay out of my shade when you leave."
 	textThisOneStarted = "This one started it"
 	textReallyTerrible = "Goose: And how are you really? Terrible?"
-	textDoNotClap      = "Philippa: You may watch. Please do not clap, or I will have to start again."
+	textDoNotClap      = "Philippa: You may watch. Please do not clap, or I will have to start the piece again."
 )
 
 var guidePeace = guideText{"peace", "Leave in peace", "Some foes never attack. You can leave them in peace and still get your reward."}
@@ -63,9 +63,9 @@ var aloneAreas = []Area{
 			"Riva: There are thirty boats here.",
 			"Goose: And she hasn't opened the door to one of them. That's how bad it is.",
 			"Tau: We only want to ask her about a friend.",
-			"Goose: She needs rest, and she needs casseroles. She certainly doesn't need questions.",
+			"Goose: She needs rest and casseroles. The last thing she needs is questions.",
 			"Riva: Has anybody asked her what she needs?",
-			"Goose: She's far too sad to know. And you look pale as well, dear. Sit down, I've got one left.",
+			"Goose: She's too sad to know what she needs. You look pale too, dear. Sit down, I've got one casserole left.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Concerned Goose")},
 			{"pots", counted(potsKey, 3, "Push 3 casseroles off the Goose's ring")},
@@ -77,7 +77,7 @@ var aloneAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Path", "The Bushes"}, Line: "Riva: The path's quiet. There's singing in the bushes."},
 		Supplies: 9, Stages: 10, Gold: 50, Guests: []EnemyKind{roomWindup, roomCard}, Words: []string{
 			"Philippa: You are number 31. I do not need another casserole, but thank you for thinking of me.",
-			"Tau: Everybody out there says that you must be lonely.",
+			"Tau: Everybody outside says that you must be lonely.",
 			"Philippa: They have never asked. I play in the morning and I read in the evening, and I like both.",
 			"Tau: But something must have happened.",
 			"Riva: Tau. I think she means it.",
@@ -124,7 +124,7 @@ var aloneTale = Tale{
 		[]string{"Deckhand: The sunshades never hurt anybody. Leave three of them in peace, and I'll watch how it's done."},
 		[]string{"Deckhand: I tried it at home. I said goodbye, and I was out of the door in under an hour."}},
 	{"in_three", "Metronome", "Could you keep the noisy ones away from the piano?", winFights(15, "oneroom"), Reward{Gold: 720, Supplies: 6},
-		[]string{"Metronome: She plays in three, and the cards sing in two. I can't be in the middle of that every day."},
+		[]string{"Metronome: She plays in three, and the cards sing in two. I can't keep time for both every day."},
 		[]string{"Metronome: Tock. That means thank you."}},
 }
 
@@ -133,13 +133,13 @@ var aloneSpots = []Spot{
 		Before: "ringboats", At: Point{380, 296}, Touch: Point{380, 296}, Supplies: 5,
 		Hint:  "A stack of clean pots",
 		Text:  "Each of them has a name on the bottom.",
-		Later: "One of the pots says Me.", When: since("ringboats"),
+		Later: "One of the pots has the label Me.", When: since("ringboats"),
 	}},
 	{Key: "ringboats", From: "cakebridge", At: Point{460, 332}, Way: []Point{{380, 316}}},
 	{Key: "one_chair", Name: "Tree", From: "ringboats", At: Point{536, 296}, Hidden: true, Stop: &Stop{
 		Before: "oneroom", At: Point{548, 312}, Touch: Point{556, 316}, Gold: 150,
 		Hint:  "A tree with one chair under it",
-		Text:  "There was never a second one. You can tell by the grass.",
+		Text:  "The grass shows that there was never a second chair.",
 		Later: "She has moved her chair into the sun.", When: since("oneroom"),
 	}},
 	{Key: "oneroom", From: "ringboats", At: Point{580, 216}, Way: []Point{{536, 296}}},
@@ -147,24 +147,24 @@ var aloneSpots = []Spot{
 
 var aloneFinds = []Part{
 	{Key: "empty_boat", Area: "ringboats", Name: "Empty boat", Clue: "There is snow on every bench but this one.",
-		Lines: []string{"Goose: Well. Go in, number 31, but be very gentle. And take her this, it's got peas in it."}},
+		Lines: []string{"Goose: Well. Go in, number 31, but be very gentle. And take her this casserole, it's got peas in it."}},
 	{Key: "half_a_biscuit", Area: "oneroom", Name: "Half a biscuit", Clue: "The note beside it says: Thank you for the music.",
 		Lines: []string{"Philippa: Somebody left me half a biscuit in an empty boat. I was so pleased that I never ate it."}},
 }
 
 var aloneVisits = []Scene{
 	{Key: "right_length", After: "oneroom", When: func(p *Profile) bool { return p.Counts[philippaKey] > 0 }, Slides: []Slide{
-		{Key: "alone_right_length", Lines: []string{"Philippa: Thank you. That was exactly the right length for a visit."}},
+		{Key: "alone_right_length", Lines: []string{"Philippa: Thank you. A visit should be exactly that long."}},
 		{Key: "alone_he_looked_back", Lines: []string{
 			"Philippa: Your friend was here, too. He listened from a boat, and he never came to the door.",
-			"Philippa: He is not like me, though. When I go somewhere, I do not look back. He looked back twice.",
+			"Philippa: But he is not like me. When I go somewhere, I do not look back, and he looked back twice.",
 			"Tau: So he didn't really want to go.",
 		}},
 	}},
 	{Key: "now_i_am_tired", After: "oneroom", When: func(p *Profile) bool { return p.Counts[philippaKey] == 0 }, Slides: []Slide{
 		{Key: "alone_tired", Lines: []string{
 			"Philippa: Now I am tired, and nothing is any better than before.",
-			"Riva: She didn't even hit back.",
+			"Riva: And she didn't even hit back.",
 			"Tau: I know. I feel awful.",
 		}},
 	}},
@@ -179,7 +179,7 @@ var aloneVisits = []Scene{
 		{Key: "alone_friday_is_fine", Lines: []string{
 			"Lookout: Are you free on Thursday? I've found my house, but I can't see the door.",
 			"Tau: On Thursday I've got something on. On Friday I'm all yours.",
-			"Lookout: Friday's fine. It isn't going anywhere.",
+			"Lookout: Friday's fine. My house isn't going anywhere.",
 		}},
 		{Key: "alone_two_bowls", Lines: []string{
 			"Riva: I'm cooking for two tonight.",
@@ -203,7 +203,7 @@ var (
 		{Key: "alone_ring_of_pots", Lines: []string{
 			"Deckhand: Take a number, please. We've all come to cheer her up. She's very sad.",
 			"Tau: Did she say so?",
-			"Deckhand: No. That's how we know.",
+			"Deckhand: No. That's how we know it's bad.",
 			"Riva: Our friend's tracks go down to the water here. She may have seen him.",
 		}},
 		{Key: "alone_take_a_number", Lines: []string{"Tau: We're number 31."}},
@@ -233,7 +233,7 @@ var (
 			"Swimmer: I came to ask if she wants to swim!",
 			"Philippa: Not today. But thank you for asking.",
 			"Swimmer: Then I'll ask again in summer!",
-			"Riva: Out of thirty-one people she's the only one who brought a question.",
+			"Riva: Thirty-one people came, and she's the only one who asked her anything.",
 		}},
 		{Key: "alone_why_doesnt_he", Lines: []string{
 			"Riva: She likes it out there on her own. He doesn't.",
@@ -241,11 +241,11 @@ var (
 		}},
 		{Key: "alone_logbook", Lines: []string{
 			"One lady, and nothing was wrong.",
-			"We asked the wrong question all day.",
+			"All day we asked the wrong question.",
 		}},
 	}}
 	aloneAfter = Scene{Key: "after_open_window", Slides: []Slide{
-		{Key: "alone_window_open", Lines: []string{"Philippa: I leave it open a little now. He may still be listening from somewhere."}},
+		{Key: "alone_window_open", Lines: []string{"Philippa: I leave the window open a little now. He may still be listening out there."}},
 	}}
 )
 
@@ -280,7 +280,7 @@ var aloneAct = Act{
 	Spots: aloneSpots,
 	Host:  aloneTale,
 	Gems: []Gem{
-		{Set: setByID("ringboats"), Stone: "Variscite", Talk: "It's as green as a pond with nobody in it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("ringboats"), Stone: "Variscite", Talk: "It's as green as a pond where nobody swims.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 		{Set: setByID("oneroom"), Stone: "Serpentine", Talk: "It's cool and smooth, like a piano.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
@@ -299,7 +299,7 @@ var aloneAct = Act{
 	Evenings: aloneEvenings,
 	Mornings: aloneMornings,
 	Gossip: []Hearsay{
-		{"oneroom", []string{"Trader: Thirty casseroles, and I offered one coin for each. They wanted to give them away. That hurt."}},
+		{"oneroom", []string{"Trader: Thirty casseroles. I offered a coin for each, and they wanted to give them away. That hurt."}},
 	},
 	Last: addition{Scene: aloneAfter, In: aloneEnding.Key, Lead: "This was that night, beside the piano."},
 	Guide: []lesser{

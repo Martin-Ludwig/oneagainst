@@ -15,7 +15,7 @@ const (
 
 	seatKey = "chair_left_alone"
 
-	textMindHisTea = "Old Tusk: Mind his tea."
+	textMindHisTea = "Old Tusk: Careful with his tea."
 	buttonSitDown  = "Sit down on the ground"
 )
 
@@ -33,15 +33,15 @@ var (
 
 var lampsAreas = []Area{
 	{Set: setByID("lamps"), After: "carnine", Rank: 36, Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "Over the Ice"}, Line: "Harbour girl: Go by the pier. Over the ice you wake the fish."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "Over the Ice"}, Line: "Harbour girl: Go along the pier. If you walk over the ice, you wake the fish."},
 		Supplies: 9, Stages: 10, Gold: 46, Won: "You stayed for tea", Guests: []EnemyKind{lampsSailor, lampsLighter}, Words: []string{
 			"Old Tusk: Please get up. That chair's taken.",
-			"Tau: I only wanted to keep you company.",
-			"Old Tusk: That's what the bear said, and then she carried it away.",
+			"Tau: I only wanted to keep you company, so I sat down.",
+			"Old Tusk: That's what the bear said, and then she carried the chair away.",
 			"Riva: We've brought it back for you.",
-			"Old Tusk: And your friend was going to sit in it.",
-			"Tau: I'm sorry. I didn't think.",
-			"Old Tusk: You're all sorry, and you all move his chair. If anybody touches it again, they deal with me.",
+			"Old Tusk: And then your friend tried to sit in it.",
+			"Tau: I'm sorry. I didn't think about whose it was.",
+			"Old Tusk: You're all sorry, and you all move his chair. Touch it again and you'll have to fight me.",
 		}, Challenges: []Challenge{
 			{bossKey, wonAs("Sit down with Old Tusk")},
 			{"seat", counted(seatKey, 1, "Never hit the empty side in one fight")},
@@ -77,7 +77,7 @@ var lampsSpots = []Spot{
 	{Key: "knitted_lamp", Name: "Lamp", From: "carnine", At: Point{512, 212}, Hidden: true, Stop: &Stop{
 		Before: "lamps", At: Point{512, 192}, Touch: Point{512, 188}, Gold: 150,
 		Hint:  "A lamp with a knitted cover",
-		Text:  "The cover is there so that the light does not catch a cold.",
+		Text:  "The cover is there so that the lamp doesn't catch a cold.",
 		Later: "Every lamp has a cover now.", When: since("lamps"),
 	}},
 	{Key: "lamps", From: "carnine", At: Point{432, 180}, Way: []Point{{512, 212}}},
@@ -85,22 +85,22 @@ var lampsSpots = []Spot{
 
 var lampsFinds = []Part{
 	{Key: "tea_bag", Area: "lamps", Name: "Tea bag", Clue: "It was dried carefully, for a second cup.",
-		Lines: []string{"Old Tusk: Take it with you. If you're patient, there's a second cup in it."}},
+		Lines: []string{"Old Tusk: Take it with you. If you're patient, you can get a second cup out of it."}},
 }
 
 var (
 	lampsArrival = Scene{Key: "two_cups", Slides: []Slide{
 		{Key: "lamps_harbour", Lines: []string{
-			"Harbour girl: Every lamp is for somebody we miss. You say good evening to it, and then you go home for supper.",
+			"Harbour girl: Every lamp is for somebody we miss. We say good evening to it, and then we go home for supper.",
 			"Tau: That's a lot of lamps.",
-			"Harbour girl: It's an old harbour.",
+			"Harbour girl: It's an old harbour, so we miss a lot of people.",
 		}},
 		{Key: "lamps_old_tusk", Lines: []string{
 			"Tau: Would you like to come and have supper with us?",
 			"Old Tusk: I can't tonight. My husband will be here any moment, and he hates it when I start without him.",
 		}},
 		{Key: "lamps_nine_winters", Lines: []string{
-			"Harbour girl: He died nine winters ago. Old Tusk knows that. He just likes to pour two cups.",
+			"Harbour girl: He died nine winters ago. Old Tusk knows that. He still likes to pour two cups.",
 			"Harbour girl: But the bear took the second chair inside today. She thought it made him sad.",
 			"Riva: Did she ask him?",
 			"Harbour girl: No. And now he hasn't touched his tea.",
@@ -122,16 +122,16 @@ var (
 		{Key: "lamps_behind_the_shed", Stands: 3 * time.Second},
 		{Key: "lamps_morning", Lines: []string{"Old Tusk: That was a good evening. You can come again on Sunday, and bring your own cups."}},
 		{Key: "lamps_third_cup", Lines: []string{
-			"Riva: I left mine there.",
+			"Riva: I left my cup there.",
 			"Tau: Good.",
 		}},
 		{Key: "lamps_all_night", Lines: []string{
 			"Tau: The bear stood behind the shed all night.",
-			"Riva: She was listening. I don't think she knew about the duck, either.",
+			"Riva: She was listening. I don't think she'd heard about the duck before, either.",
 		}},
 		{Key: "lamps_logbook", Lines: []string{
-			"One chair, and it is taken.",
-			"We sat on the ground.",
+			"One chair, and it is still his.",
+			"So we sat on the ground.",
 		}},
 	}}
 	lampsAfter = Scene{Key: "after_new_lamp", Slides: []Slide{
@@ -146,7 +146,7 @@ var (
 	lampsEvenings = []lineOfDay{
 		{Key: "act27_cold_tea", World: "tracks", Lines: []string{
 			"Tau: Your tea's getting cold.",
-			"Riva: I like to look at it first.",
+			"Riva: I like to look at it before I drink it.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["lamps"] > 0 && !p.beaten("lamps") }},
 		{Key: "act27_right", World: "tracks", Lines: []string{
 			"Riva: You didn't fix anything today.",

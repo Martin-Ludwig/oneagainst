@@ -29,15 +29,15 @@ var (
 )
 
 var sliceAreas = []Area{
-	{Set: setByID("cakebridge"), Also: []func() Trick{newKnot}, Hails: []string{"Cake Fork: We know all about the thief. I've got three opinions, one on each prong."},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Stairs", "The Slide"}, Line: "Bridge keeper: The stairs are icy. The slide's worse, but it's icing."},
+	{Set: setByID("cakebridge"), Also: []func() Trick{newKnot}, Hails: []string{"Cake Fork: We know all about the thief. I've got three prongs, so I've got three opinions."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Stairs", "The Slide"}, Line: "Bridge keeper: The stairs are icy. The slide is worse, but at least it's only icing."},
 		Supplies: 9, Stages: 10, Gold: 49, Guests: []EnemyKind{bridgePepper, bridgePickpocket}, Words: []string{
 			"Nibs: It was me. I ate the last slice, and when I was six I took a spoon as well.",
 			"Tau: We're only looking for a friend.",
-			"Nibs: That's what the police would say. I've been waiting for you for twelve years.",
+			"Nibs: That's just what the police would say. I've been waiting for you for twelve years.",
 			"Riva: We're not the police. Nobody's sent us.",
-			"Nibs: They put out a slice every year, so that I don't forget. Now they've sent two people with a shield.",
-			"Nibs: I'm not coming with you. I've got washing on the line.",
+			"Nibs: Every year they put out a slice so I don't forget. Now they've sent two people with a shield.",
+			"Nibs: I'm not coming with you. I've got washing on the line, so you'll have to fight me.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Nibs")},
 			{"calm", counted(calmKey, 1, "Beat Nibs with at most two perfect moves")},
@@ -65,7 +65,7 @@ var sliceNights = map[string][]Night{
 // sliceTale holds nothing up.
 var sliceTale = Tale{
 	{"ask_the_forks", "Bridge keeper", "Could you find out what the forks say about us?", beatFoes(20, "cakebridge"), Reward{Gold: 720, Supplies: 6},
-		[]string{"Bridge keeper: They only talk when they've lost, and there are twenty of them. I'd like to hear them all."},
+		[]string{"Bridge keeper: They only talk when they've lost, and there are twenty of them. I want to hear all of them."},
 		[]string{"Bridge keeper: Sixty opinions, and every one of them was about crumbs. I feel much better."}},
 }
 
@@ -77,7 +77,7 @@ var sliceSpots = []Spot{
 	{Key: "one_slice", Name: "Plate", At: Point{220, 324}, Stop: &Stop{
 		Before: "cakebridge", At: Point{220, 304}, Touch: Point{220, 300}, Gold: 150,
 		Hint:  "A plate on the railing",
-		Text:  "The slice is from this year, and the sign is much older.",
+		Text:  "The slice was baked this year, but the sign is much older.",
 		Later: "The plate is empty, and it has been washed.", When: since("cakebridge"),
 	}},
 	{Key: "cakebridge", From: "last_sign", At: Point{300, 336}, Way: []Point{{220, 324}}},
@@ -102,9 +102,9 @@ var (
 		{Key: "slice_sugar_railing", Lines: []string{
 			"Bridge keeper: Welcome to Cakebridge. Don't lick the railing, it's been painted.",
 			"Riva: Somebody's left a slice of cake on it.",
-			"Bridge keeper: We do that every year. The last slice went missing at a wedding, and now it's a tradition.",
+			"Bridge keeper: We do that every year. The last slice of a wedding cake went missing, and now it's a custom.",
 			"Riva: And who eats it?",
-			"Bridge keeper: Nobody. It's only there to remind us.",
+			"Bridge keeper: Nobody. It's only there so that we don't forget.",
 		}},
 		{Key: "slice_two_eyes", Lines: []string{"Tau: Somebody lives down there. Maybe they've seen our friend."}},
 	}}
@@ -115,16 +115,16 @@ var (
 		}},
 		{Key: "slice_old_couple", Lines: []string{
 			"Bride: You ate it? We were so glad. We'd each had one bite, and we didn't know where to hide it.",
-			"Bride: It was a terrible cake. We've wanted to tell somebody for twelve years.",
+			"Bride: It was a terrible cake. We've wanted to tell somebody that for twelve years.",
 		}},
 		{Key: "slice_one_paw_down", Lines: []string{
-			"Nibs: I've been hiding for twelve years, and it wasn't even good.",
+			"Nibs: I've been hiding for twelve years, and the cake wasn't even good.",
 			"Tau: Would you like to come and have supper with us?",
-			"Nibs: Not yet. I have to get used to it first. I haven't done anything, have I?",
+			"Nibs: Not yet. I have to get used to it first. So I really haven't done anything wrong?",
 		}},
 		{Key: "slice_his_writing", Lines: []string{
-			"Tau: That's his writing. He was here, and he brought her half.",
-			"Riva: Then he knows what it's like to hide.",
+			"Tau: That's his writing. He was here, and he brought her half a slice.",
+			"Riva: Then he knows what it's like to be the one who hides.",
 		}},
 		{Key: "slice_logbook", Lines: []string{
 			"One slice, twelve years.",
@@ -159,7 +159,7 @@ var (
 		}, When: since("cakebridge"), Soon: true},
 	}
 	sliceMornings = []lineOfDay{
-		{Key: "morning_second_slice", World: "quietside", Lines: []string{"Bridge keeper: There were two slices on the railing this morning, so I'm sending you one."}, When: since("cakebridge")},
+		{Key: "morning_second_slice", World: "quietside", Lines: []string{"Bridge keeper: There were two slices on the railing this morning, so I'm sending one to you."}, When: since("cakebridge")},
 	}
 )
 
@@ -183,7 +183,7 @@ var sliceAct = Act{
 	Evenings: sliceEvenings,
 	Mornings: sliceMornings,
 	Gossip: []Hearsay{
-		{"cakebridge", []string{"Trader: Icing on a railing? In my shop those are two different prices."}},
+		{"cakebridge", []string{"Trader: Icing on a railing? In my shop you'd pay for the icing and for the railing."}},
 	},
 	Last:   addition{Scene: sliceAfter, In: sliceEnding.Key, Lead: "This was that night, under the bridge."},
 	Region: "Quiet Stars", Planet: Planet{Key: "quietside", Veil: "large"},

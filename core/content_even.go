@@ -41,15 +41,15 @@ const (
 	nodsKey  = "nods"
 	risenKey = "risen"
 
-	textTheyClap    = "Emil: Sorry, they clap louder when you repeat."
-	textTooMuch     = "Riva: That was too much applause."
-	textIAmBoth     = "Topiary: We are both at once, please don't look."
+	textTheyClap    = "Emil: Sorry, but they clap louder every time you do the same thing."
+	textTooMuch     = "Riva: That was one clap too many."
+	textIAmBoth     = "Topiary: We're both doing it at once now, please don't look."
 	textThisSleeve  = "Twins: This sleeve is mine, and so is that one."
 	textWasThatANo  = "Madam Speaker: Was that a no, did I hear a no?"
 	textTakeAShield = "Neighbour: Take a shield, my beans need one too."
 	textHurryUp     = "Other neighbour: Hurry up, that's how I grow peas."
 	textYesYes      = "The Nod: Yes, yes, of course, and also yes."
-	textOnlyNods    = "Riva: He only nods at what he's seen before."
+	textOnlyNods    = "Riva: He can only nod at a move he's seen before."
 	textThinkAbout  = "Tau: I'd like to think about it."
 )
 
@@ -123,18 +123,18 @@ func evenForks(before []int, easy, hard, line string) Forks {
 
 // evenAreas are where nobody has said no for a year.
 var evenAreas = []Area{
-	{Set: setByID("plot"), Forks: evenForks([]int{2, 4, 8}, "Mowed", "Overgrown", "Turnip: Nobody mows where the good parcels are."),
+	{Set: setByID("plot"), Forks: evenForks([]int{2, 4, 8}, "Mowed", "Overgrown", "Turnip: The good parcels are where nobody mows."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{plotHopper, plotGnome}, Hails: []string{
-			"Turnip: Both sides say nobody comes in.",
+			"Turnip: Both neighbours say that nobody comes in here.",
 			"Tau: And who looks after you?",
-			"Turnip: The rain does. It never asked for permission.",
+			"Turnip: The rain does, because it never asked for permission.",
 		}, Words: []string{
 			"Topiary: Good morning. Each neighbour cut one half of us, so we are half a peacock and half a teapot.",
 			"Tau: Which would you rather be?",
-			"Topiary: One of us says a peacock and one says a teapot. We have agreed not to discuss it.",
+			"Topiary: One of us says peacock and one says teapot, so we've agreed not to discuss it.",
 			"Riva: We want to see what's behind you.",
-			"Topiary: That would be the garden. We stand in front of it, so nobody need go in and feel bad.",
-			"Topiary: We both think going in would be rude.",
+			"Topiary: That's the garden. We stand in front of it, so nobody has to go in and feel bad.",
+			"Topiary: We both think going in would be rude, so you'll have to beat us first.",
 			"Tau: Then we'll be rude.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Topiary")},
@@ -143,10 +143,10 @@ var evenAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"healthy", hard(winHealthy(80))},
 		}},
-	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back door, it is quieter there."),
+	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: The good parcels go to the back door, because it's quieter there."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Hails: []string{
 			"Yes-Bird: Yes.",
-			"Tau: We have not asked anything yet.",
+			"Tau: We haven't asked you anything yet.",
 			"Yes-Bird: Yes.",
 		}, Words: []string{
 			"Twins: We share one sweater and one opinion.",
@@ -156,7 +156,7 @@ var evenAreas = []Area{
 			"Twins: Especially not with each other. One of us said something in March. It was very cold in here until May.",
 			"Tau: But if you both have a paper, one of them must be wrong.",
 			"Twins: That is just the kind of thing that was said in March.",
-			"Twins: Both of us would like you to go away.",
+			"Twins: Both of us want you to go away, so you'll have to get past us.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Twins Next Door")},
 			{"sleeve", breakSleeves(3)},
@@ -208,13 +208,13 @@ var secondGate = Area{
 	},
 	After: "hall", Quest: "somebody_wins", Stages: 1, Gold: 14, Duel: true,
 	Words: []string{
-		"The Nod: Yes. Good evening. I was sent to keep it quiet.",
-		"Tau: They should talk about the garden.",
+		"The Nod: Yes. Good evening. I was sent to keep things quiet.",
+		"Tau: But they should talk about the garden.",
 		"The Nod: Yes, you are quite right. But then they would quarrel, so nobody should.",
 		"Riva: He agrees even faster than you, Tau.",
 		"Tau: Do I do that?",
-		"The Nod: Yes. And I nod until all is calm. Nobody has ever stayed cross with me for longer than a minute.",
-		"Riva: Give me two, and I'll be cross with you.",
+		"The Nod: Yes. And I keep nodding until all is calm. Nobody has ever stayed cross with me for over a minute.",
+		"Riva: Give me two minutes, and I'll be cross with you.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Nod")},
@@ -266,12 +266,12 @@ var evenNights = map[string][]Night{
 
 // evenTale is what those ask for who would never complain.
 var evenTale = Tale{
-	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, []string{
+	{"tidy_garden", "Neighbour", "Tidy my garden, but my neighbour mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, []string{
 		"Neighbour: Tidy my garden, would you? He mustn't know. He'd think that I think it's mine.",
 		"Neighbour: It is mine. But I wouldn't want him to know that I know.",
 	}, []string{"Neighbour: I don't know what you did, of course. But thank you. Somebody's left me a peach."}},
-	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(28, "hedge"), Reward{Gold: 500, Supplies: 6}, []string{"Doorbell: One ring would be nice, not that I'd ask. They all wave from the gate now, so as not to disturb."}, []string{"Doorbell: That was lovely, if a little loud."}},
-	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, []string{"Madam Speaker: Show them that one can win against somebody, and still have lunch together."}, []string{"Madam Speaker: Three members disagreed over lunch today, and one of them even had seconds."}},
+	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(28, "hedge"), Reward{Gold: 500, Supplies: 6}, []string{"Doorbell: One ring would be nice, not that I'd ask. People just wave from the gate now, so as not to disturb."}, []string{"Doorbell: That was lovely, if a little loud."}},
+	{"somebody_wins", "Madam Speaker", "Show them that you can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, []string{"Madam Speaker: Show them that you can win against somebody, and still have lunch together."}, []string{"Madam Speaker: Three members disagreed over lunch today, and one of them even had seconds."}},
 }
 
 // wentTo reports whether there was a trip to the area already.
@@ -323,9 +323,9 @@ var evenAchievements = []Achievement{
 var evenFinds = []Part{
 	{Key: "deed_left", Area: "plot", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
 		Lines: []string{
-			"Topiary: Look, each of them has a paper.",
+			"Topiary: Look, each neighbour has one of these papers.",
 			"Riva: You knew that?",
-			"Topiary: One half of us knew the one, and the other half knew the other.",
+			"Topiary: One half of us knew about one paper, and the other half knew about the other.",
 		}},
 	{Key: "deed_right", Area: "hedge", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
 		Lines: []string{
@@ -337,7 +337,7 @@ var evenFinds = []Part{
 		Lines: []string{
 			"Madam Speaker: At last somebody votes against me.",
 			"Tau: I'm sorry about the bell.",
-			"Madam Speaker: Do not dare to be sorry. Say it again, slowly.",
+			"Madam Speaker: Do not dare to be sorry. Vote against me again, slowly.",
 		}},
 }
 
@@ -346,16 +346,16 @@ var evenVisits = []Scene{
 	{Key: "one_name", After: "plot", Slides: []Slide{
 		{Key: "even_both_smile", Lines: []string{
 			"Tau: Why does nobody go in?",
-			"Neighbour: Oh, I couldn't. It would be rude, it's also his.",
-			"Tau: And him?",
+			"Neighbour: Oh, I couldn't. It would be rude, because it's his garden too.",
+			"Tau: And why doesn't he go in?",
 			"Neighbour: He's far too polite as well. The apples were lovely, I believe.",
 		}},
 	}},
 	{Key: "both_papers", After: "hedge", Slides: []Slide{
 		{Key: "even_papers_apart", Button: "Put them side by side"},
 		{Key: "even_papers", Lines: []string{
-			"Tau: They say the same thing to two people.",
-			"Riva: So each thinks the other one's polite.",
+			"Tau: These papers say the same thing to two different people.",
+			"Riva: So each one thinks the other's just being polite.",
 			"Tau: And keeps out of the garden, to be polite back.",
 		}},
 	}},
@@ -399,7 +399,7 @@ var (
 		}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
 		{Key: "even_hush", Lines: []string{
-			"Riva: That one's angry. It's a good sign.",
+			"Riva: That one's angry, and that's a good sign.",
 			"Emil: They may only be angry in a fight, I think. Outside it they said good morning to me four times.",
 		}},
 	}}
@@ -456,7 +456,7 @@ var evenfield = World{
 // after the first trip, because the whole saga goes on with it.
 var (
 	evenEvenings = []lineOfDay{
-		{Key: "act16_towels", World: "evenfield", Lines: []string{"Riva: Her towels are so soft, nothing dries."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("gate") }},
+		{Key: "act16_towels", World: "evenfield", Lines: []string{"Riva: Her towels are so soft that they don't dry anything."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("gate") }},
 		{Key: "act16_soup", World: "evenfield", Lines: []string{"Tau: This is very good soup.", "Riva: You said that before you had a spoon."}, Soon: true},
 		{Key: "act16_chocolate", World: "evenfield", Lines: []string{
 			"Emil: She left a chocolate on my pillow, may I?",

@@ -23,8 +23,8 @@ const (
 	textInACell      = "Baron Magpie: You took that move from him, and now it is in a cell. None of his friends can use it either."
 	textHowManyCells = "Tau: How many cells have we got?"
 	textTwoCells     = "Baron Magpie: Two. If you lock up a third one, the first goes free."
-	textRudeToAGate  = "Warden Wicket: It is five past ten, and somebody is being rude to a gate."
-	textOnPurpose    = "Tumbler: That lock came off on purpose. Please carry on."
+	textRudeToAGate  = "Warden Wicket: It is five past ten at night, and somebody is being rude to a gate."
+	textOnPurpose    = "Tumbler: I took that lock off on purpose. Please carry on."
 )
 
 var guideJail = guideText{"jail", "Behind bars", "A move that you steal is locked up. No foe of that kind can use it until the run ends. There are two cells."}
@@ -57,16 +57,16 @@ var (
 )
 
 var jailAreas = []Area{
-	{Set: setByID("outerdoors"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push. Prisoners pull. I turn either way."}, After: "gallery", Rank: 47,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Fewer Doors", "Better Doors"}, Line: "Chain: Left has fewer doors, and right has better ones."},
+	{Set: setByID("outerdoors"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push me, and prisoners pull me. I open both ways."}, After: "gallery", Rank: 47,
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Fewer Doors", "Better Doors"}, Line: "Chain: The way on the left has fewer doors, but the doors on the right are better."},
 		Supplies: 9, Stages: 10, Gold: 58, Guests: []EnemyKind{jailLabel, jailDoorman}, Words: []string{
-			"Warden Wicket: It is ten o'clock, and nobody has got out. Visiting hours are over.",
+			"Warden Wicket: It is ten o'clock at night, and nobody has got out. Visiting hours are over.",
 			"Tau: When do they start again?",
-			"Warden Wicket: I have never opened, so I could not say.",
+			"Warden Wicket: I have never opened, so I do not know.",
 			"Riva: We need to talk to Tumbler. It won't take long.",
-			"Warden Wicket: If I open for you, she might get out. Then this would be a jail like any other.",
-			"Riva: And you'd be a garden gate again.",
-			"Warden Wicket: That was uncalled for. Nobody gets past me.",
+			"Warden Wicket: If I open the gate for you, she might get out. Then this would be no better than other jails.",
+			"Riva: And you'd just be a garden gate again.",
+			"Warden Wicket: There was no need to say that. Nobody gets past me.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Warden Wicket")},
 			{"cells", counted(bothKey, 1, "Finish a run with both cells full")},
@@ -75,14 +75,14 @@ var jailAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("innercell"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Master Key: I fit every door in here, and I don't belong to any of them."}, After: "outerdoors",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Narrow Hall", "Wide Hall"}, Line: "Master Key: I'd take the narrow one. The wide one is guarded."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Narrow Hall", "Wide Hall"}, Line: "Master Key: If I were you, I'd take the narrow door. The wide one has a guard."},
 		Supplies: 9, Stages: 10, Gold: 59, Guests: []EnemyKind{cellKnob, cellPickpocket, cellLadder}, Words: []string{
 			"Tau: Good morning. We've come to let you out.",
-			"Tumbler: Let me out? I'm busy testing this lock, and I'll be finished any minute now.",
+			"Tumbler: Let me out? I'm busy testing this lock. I'll be done any minute now.",
 			"Riva: You've been testing for six years.",
-			"Tumbler: That's how good it is.",
-			"Baron Magpie: We need you for a cabinet. You built the lock yourself.",
-			"Tumbler: Then you'll have to get past everything I've got. If you can do that, I'll come out.",
+			"Tumbler: That's how good the lock is.",
+			"Baron Magpie: We need you to open a cabinet. You built the lock on it yourself.",
+			"Tumbler: Then you'll have to beat everything I've got. If you can do that, I'll come out.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Tumbler")},
 			{"locks", counted(brokenKey, 10, "Break 10 locks off Tumbler's ball")},
@@ -123,16 +123,16 @@ var jailNights = map[string][]Night{
 var jailTale = Tale{
 	{"names_on_the_cells", "Label", "Could you lock up four of their moves? My labels are empty.", countUp(jailedKey, 4, "outerdoors", "Lock up 4 moves", "moves"), Reward{Gold: 840, Supplies: 6},
 		[]string{"Label: Every cell needs a name on it, and they're all empty. It's a bit sad for a label."},
-		[]string{"Label: All four have got a name now. I may have mixed up two of them."}},
+		[]string{"Label: All four have got a name now. I may have got two of them the wrong way round."}},
 	{"without_falling", "Ball", "Would you show us how two people can fight as one?", beatFoes(15, "innercell"), Reward{Gold: 840, Supplies: 6},
 		[]string{
-			"Ball: We've been tied together for years.",
-			"Chain: He pulls left.",
-			"Ball: She pulls right. We'd like to watch you two.",
+			"Ball: We've been chained together for years.",
+			"Chain: He always pulls to the left.",
+			"Ball: And she pulls to the right. We'd like to watch how you two do it.",
 		},
 		[]string{
-			"Ball: We both went left today.",
-			"Chain: It was my idea.",
+			"Ball: We both went left today, the same way.",
+			"Chain: Going left was my idea.",
 		}},
 }
 
@@ -141,30 +141,30 @@ var jailSpots = []Spot{
 		Before: "outerdoors", At: Point{540, 296}, Touch: Point{540, 304}, Gold: 150,
 		Hint:  "A blanket with a picnic",
 		Text:  "There is a cake on it that says: Well done!",
-		Later: "One slice is left, with a T on it.", When: since("innercell"),
+		Later: "There's one slice left, and it has a T on it.", When: since("innercell"),
 	}},
 	{Key: "outerdoors", From: "gallery", At: Point{588, 228}, Way: []Point{{540, 308}}},
 	{Key: "exit_sign", Name: "Sign", From: "outerdoors", At: Point{508, 204}, Hidden: true, Stop: &Stop{
 		Before: "innercell", At: Point{508, 188}, Touch: Point{508, 192}, Supplies: 5,
 		Hint:  "A sign that says Exit",
 		Text:  "It points at a wall.",
-		Later: "Somebody has turned it round.", When: since("innercell"),
+		Later: "Somebody has turned it round the other way.", When: since("innercell"),
 	}},
 	{Key: "innercell", From: "outerdoors", At: Point{428, 180}, Way: []Point{{508, 204}}},
 }
 
 var jailFinds = []Part{
-	{Key: "visitors_book", Area: "outerdoors", Name: "Visitor's book", Clue: "It covers six years, and the same name stands on every line.",
-		Lines: []string{"Warden Wicket: So this is what it feels like. There is quite a nice draught."}},
-	{Key: "ts_first_lock", Area: "innercell", Name: "First lock", Clue: "It has been open for six years, and somebody has oiled it every day.",
-		Lines: []string{"Tumbler: That was my first one. Even my mother could open it, but she always knocked."}},
+	{Key: "visitors_book", Area: "outerdoors", Name: "Visitor's book", Clue: "It goes back six years, and every line has the same name on it.",
+		Lines: []string{"Warden Wicket: So this is what being open feels like. There is quite a nice draught."}},
+	{Key: "ts_first_lock", Area: "innercell", Name: "First lock", Clue: "Its door has been open for six years, and somebody has oiled it every day.",
+		Lines: []string{"Tumbler: That was the first lock I made. Even my mother could open it, but she still always knocked."}},
 }
 
 var jailVisits = []Scene{
 	{Key: "she_signs_in", After: "outerdoors", Slides: []Slide{
 		{Key: "jail_signs_in", Lines: []string{
 			"Tau: Who comes to visit her every morning?",
-			"Riva: Look at the name. She signs in herself.",
+			"Riva: Look at the name. It's her own. She signs herself in as a visitor.",
 		}},
 	}},
 }
@@ -180,32 +180,32 @@ var (
 		}},
 		{Key: "jail_bets", Lines: []string{
 			"Riva: Somebody's bet on today.",
-			"Baron Magpie: That was me. She built the lock on my grandmother's cabinet, so we need her today.",
+			"Baron Magpie: That was me. She built the lock on my grandmother's cabinet, so we need her out today.",
 		}},
-		{Key: "jail_two_feelers", Lines: []string{"Tumbler: I can hear you out there. I could leave at any time, but I'm still admiring my work."}},
+		{Key: "jail_two_feelers", Lines: []string{"Tumbler: I can hear you out there. I could come out any time, but I'm still admiring my work."}},
 	}}
 	jailEnding = Scene{Key: "a_proper_breakout", Slides: []Slide{
 		{Key: "jail_that_doors_open", Lines: []string{
 			"Tau: That door's open.",
-			"Tumbler: The wind did that, on the second day.",
+			"Tumbler: The wind blew it open on the second day.",
 			"Riva: And you stayed in here?",
-			"Tumbler: They'd all brought blankets. How could I tell them that my best lock can't stand a bit of wind?",
+			"Tumbler: They'd all brought blankets to watch. How could I tell them that the wind had beaten my best lock?",
 		}},
 		{Key: "jail_with_a_bang", Lines: []string{
-			"Riva: Then break out. We'll shut it again, and you do it properly, with a bang.",
+			"Riva: Then break out now. We'll shut the door, and you break it open properly, with a bang.",
 			"Tumbler: And what will you say if somebody asks?",
-			"Riva: That I was standing right next to it, and that I've never seen anything like it.",
+			"Riva: I'll say that I was standing right next to it, and that I've never seen anything like it.",
 		}},
 		{Key: "jail_hats_in_the_air", Stands: 3 * time.Second},
 		{Key: "jail_your_fee", Lines: []string{
 			"Baron Magpie: Here is your fee.",
-			"Tumbler: Put that away. You've given me a breakout, so I owe you one.",
+			"Tumbler: Put that money away. You've given me a way to break out, so I owe you.",
 		}},
 		{Key: "jail_until_lunch", Lines: []string{
-			"Tumbler: I sold somebody a lock for a sky once. It had my T on the key. Did it hold?",
-			"Tau: Until lunch.",
+			"Tumbler: I once sold somebody a lock for a sky. The key had my T on it. Did it work?",
+			"Tau: It worked until lunchtime.",
 		}},
-		{Key: "jail_receipt", Lines: []string{"One locksmith. Broke out by herself, we all saw it."}},
+		{Key: "jail_receipt", Lines: []string{"One locksmith. She broke out by herself, and we all saw it."}},
 	}}
 	jailAfter = Scene{Key: "after_new_job", Slides: []Slide{
 		{Key: "jail_new_job", Lines: []string{"Warden Wicket: It is a new job. \"Guard my front door on Thursday night, and leave it open.\""}},
@@ -224,7 +224,7 @@ var (
 		}, When: since("innercell"), Soon: true},
 	}
 	jailMornings = []lineOfDay{
-		{Key: "morning_opened_tins", World: "favours", Lines: []string{"Tumbler: I opened your tins for you. They were hardly shut at all."}, When: since("innercell")},
+		{Key: "morning_opened_tins", World: "favours", Lines: []string{"Tumbler: I opened your lunch tins for you. That was easy, because they were hardly shut."}, When: since("innercell")},
 	}
 )
 
@@ -242,11 +242,11 @@ var jailAct = Act{
 	Host:  jailTale,
 	Gems: []Gem{
 		{Set: setByID("outerdoors"), Stone: "Aventurine", Talk: "It's full of sparks, and none can get out.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("innercell"), Stone: "Astrophyllite", Talk: "There are golden stars in it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("innercell"), Stone: "Astrophyllite", Talk: "It has little golden stars inside.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
-		"outerdoors": "Baron Magpie: He even delivers to a jail. I would pay extra for that.",
-		"innercell":  "Baron Magpie: One lunch, locked in with a cheese. Poor thing. Two coins.",
+		"outerdoors": "Baron Magpie: He even delivers lunch to a jail. I would pay extra for that.",
+		"innercell":  "Baron Magpie: One lunch, locked up with a piece of cheese. Poor thing. Two coins.",
 	},
 	Rare:   []string{"outerdoors_chain", "innercell_breakout"},
 	Nights: jailNights,
@@ -260,7 +260,7 @@ var jailAct = Act{
 	Evenings: jailEvenings,
 	Mornings: jailMornings,
 	Gossip: []Hearsay{
-		{"innercell", []string{"Smith: Tumbler fixed the lock on my forge. It's so good that the baby and I slept outside."}},
+		{"innercell", []string{"Smith: Tumbler fixed the lock on my forge. It's so good that the baby and I couldn't get in all night."}},
 	},
 	Last: addition{Scene: jailAfter, In: jailEnding.Key, Lead: "This was that night, on the empty meadow."},
 	Guide: []lesser{

@@ -36,16 +36,16 @@ const (
 	warmPlace   = "warm_place"
 	blanketSeen = "blanket_seen"
 
-	textSunday       = "Emil: One blanket's nice. With two you're slow, and with three it's Sunday."
-	textHaveIt       = "Riva: Here, you have it."
+	textSunday       = "Emil: One blanket's nice. Two make you slow, and under three it feels like Sunday."
+	textHaveIt       = "Riva: Here, you take this one."
 	textGoBack       = "The Armchair: So they stayed, all of them. But let me go back a bit."
-	textOtherClothes = "Riva: The buttons haven't moved. They've only got other clothes on."
+	textOtherClothes = "Riva: It's the same buttons. They're just wearing other clothes."
 	textNobodyInside = "The Doll: Shoulders 42, and nobody inside."
-	textTailWags     = "At the far end, a tail starts to wag."
+	textTailWags     = "At the other end of the dog, a tail starts to wag."
 	textCloseIt      = "Madame Hush: Close it, please. I have never slept so well."
 	textLeaveOpen    = "Fenna: Leave it open! My tram hasn't got any tracks in here."
-	textFallOut      = "Aunt Winter: A gap is where people fall out."
-	textDriveThrough = "Fenna: It's also where I drive through."
+	textFallOut      = "Aunt Winter: If you leave a gap, people fall out through it."
+	textDriveThrough = "Fenna: I drive out through it, too."
 	textNobodyLeaves = "Tau: Nobody has to leave."
 	textNobodyStays  = "Riva: And nobody has to stay."
 )
@@ -90,7 +90,7 @@ var insideCarpetOpening = Scene{Key: "fenna", Slides: []Slide{
 		"Fenna: Careful. If you walk around in here, they tuck you in.",
 		"Tau: Who are you?",
 		"Fenna: I'm Fenna. I drive the last tram in Neon Alley, or I did, until that man with the keys locked it.",
-		"Fenna: Now I drive round this carpet. I asked to leave yesterday, and they tucked me in twice.",
+		"Fenna: Now I drive round this carpet. I asked if I could leave yesterday, and they tucked me in twice.",
 	}},
 }}
 
@@ -102,13 +102,13 @@ var insideCostumesOpening = Scene{Key: "it_sounds_like_wool", Slides: []Slide{
 var insideAreas = []Area{
 	{Set: setByID("carpet"), Trick: newBlankets, Also: []func() Trick{newKnot},
 		Midway: Midway{After: 4, Scene: insideThursday}, Opening: insideCarpetOpening,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Long Carpet", "Warmer Way"}, Line: "Fenna: Take the carpet. The other way gets warmer and warmer."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Long Carpet", "Warmer Way"}, Line: "Fenna: Stay on the long carpet. The other way gets warmer and warmer, and you'll get sleepy."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{carpetSlipper, carpetToast}, Words: []string{
 			"The Armchair: Sit down, sit down. So that's how they all came to live here. Now, how did it start?",
 			"Tau: We're looking for the way out.",
 			"The Armchair: That comes up later. It's a long story, and everybody stays until the end.",
 			"Riva: When's the end?",
-			"The Armchair: I've never got there. Whenever I'm close, somebody gets up, and I have to start again.",
+			"The Armchair: I've never got that far. When I'm close, somebody gets up, and I have to start again.",
 			"Riva: We're going to get up now.",
 			"The Armchair: Oh, no. Not this time. You two look like a very good audience.",
 		}, Challenges: []Challenge{
@@ -124,11 +124,11 @@ var insideAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{costumesCosy, costumesPatchwork}, Words: []string{
 			"The Doll: Shoulders 42, sleeves 60. I have just the thing. Nobody will know that it's you.",
 			"Riva: I know that coat. I wore it for a year.",
-			"The Doll: And in that whole year nobody asked you a single question. Wasn't it lovely?",
-			"Riva: No. It was only quiet.",
-			"The Doll: You came in here upset, dear. In a costume it doesn't show.",
-			"Riva: I'd rather it showed. I'm not putting any of them on.",
-			"The Doll: Hold still. It's only for a while.",
+			"The Doll: And that whole year nobody asked you a single question, because of the coat. Wasn't it lovely?",
+			"Riva: No. It was only very quiet.",
+			"The Doll: You came in here upset, dear. In a costume nobody can see that.",
+			"Riva: I'd rather they could see it. I'm not putting any of them on.",
+			"The Doll: Hold still. It's only for a little while.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Tailor's Doll")},
 			{"light", counted(lightKey, 8, "Win 8 fights with one blanket or none")},
@@ -141,7 +141,7 @@ var insideAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Dry Boards", "The Umbrellas"}, Line: "Emil: One way's dry. The other way's got umbrellas in it."},
 		Supplies: 9, Stages: 10, Gold: 48, Guests: []EnemyKind{porchBottle, porchDraught, porchHare}, Words: []string{
 			"Tau: There's the door to the outside. And there's a dog in front of it. A lot of dog.",
-			"Riva: He's a draught excluder. He keeps the cold out, that's his whole job.",
+			"Riva: He's a draught excluder. Keeping the cold out is his whole job.",
 			"Tau: But he keeps everybody in, too.",
 			"Sausage: Hmpf.",
 			"Riva: I don't want to hurt him. We only have to get him to roll over.",
@@ -163,9 +163,9 @@ var insideFinale = Area{
 	Words: []string{
 		"Aunt Winter: There is a draught in my house.",
 		"Tau: We've opened the door a little. Some people here would like to go home.",
-		"Aunt Winter: And in the night one of them gets lost, and then nobody knows where to look.",
+		"Aunt Winter: Then one of them gets lost in the night, and nobody knows where to look.",
 		"Riva: They know the way. You've counted everybody in, but you didn't ask anybody.",
-		"Aunt Winter: I had a door that was open once, dear. Somebody stood outside it, and I came too late.",
+		"Aunt Winter: I once left a door open, dear. Somebody was standing outside, and I came too late.",
 		"Aunt Winter: So I am going to shut this one now, and you will go back to bed.",
 		"Tau: We can't let you do that.",
 	},
@@ -220,13 +220,13 @@ var insideNights = map[string][]Night{
 var insideTale = Tale{
 	{"ring_the_tram", "Fenna", "Could you throw off some blankets? I can't see the carpet.", countUp(thrownKey, 10, "carpet", "Throw off 10 blankets", "blankets"), Reward{Gold: 680, Supplies: 6},
 		[]string{"Fenna: They even put one over my bell. If you throw off ten, I can ring it again."},
-		[]string{"Fenna: I rang it, and somebody said shh. I've missed that so much."}},
+		[]string{"Fenna: I rang it, and somebody told me to be quiet. I've missed that so much."}},
 	{"walk_together", "Costume 212", "Could you show me how two people walk together?", countUp(knotKey, 5, "costumes", "Land 5 moves together", "moves"), Reward{Gold: 700, Supplies: 6},
 		[]string{"Costume 212: I've got no one inside, so I fall over. When you two hit together, I can see how it's done."},
 		[]string{"Costume 212: I went to the door and back all by myself. Then I went again, because it was nice."}},
 	{"wet_porch", "Madame Hush", "Would you move those people off the porch? They drip.", beatFoes(20, "porch"), Reward{Gold: 720, Supplies: 6},
-		[]string{"Madame Hush: I am lying on the best pillow of my life. Twenty of them are wiping their feet beside it."},
-		[]string{"Madame Hush: I did not hear a thing. I dreamed that you were both very quiet, and it was true."}},
+		[]string{"Madame Hush: I am lying on the best pillow I ever had, and twenty of them are wiping their feet next to it."},
+		[]string{"Madame Hush: I did not hear them leave. I dreamed that you were both very quiet, and then it was true."}},
 }
 
 var insideSpots = []Spot{
@@ -238,7 +238,7 @@ var insideSpots = []Spot{
 	{Key: "two_welcomes", Name: "Door", At: Point{236, 312}, Stop: &Stop{
 		Before: "carpet", At: Point{236, 292}, Touch: Point{236, 276}, Gold: 150,
 		Hint:  "A door says Welcome on both sides",
-		Text:  "Behind it is the same corridor again.",
+		Text:  "Behind it is the same corridor that you just came from.",
 		Later: "One more friend is asleep on the carpet.", When: wentTo("carpet"),
 	}},
 	{Key: "carpet", From: "kitchen_door", At: Point{324, 320}, Way: []Point{{236, 312}}},
@@ -275,13 +275,13 @@ var insideAchievements = []Achievement{
 
 var insideFinds = []Part{
 	{Key: "empty_hook", Area: "carpet", Name: "Empty hook", Clue: "The sign above it says Wim. The hook is very clean.",
-		Lines: []string{"The Armchair: Go on, then. I'll tell it to myself. I haven't heard it either."}},
+		Lines: []string{"The Armchair: Go on, then. I'll tell it to myself. I haven't heard the end either."}},
 	{Key: "costume_tag", Area: "costumes", Name: "Costume tag", Clue: "On the back somebody has written in pencil: Thursday.",
-		Lines: []string{"The Doll: I'll leave that face as it is. It fits you."}},
+		Lines: []string{"The Doll: I'll leave your face the way it is. It suits you."}},
 	{Key: "loose_thread", Area: "porch", Name: "Loose thread", Clue: "Riva does not pull it.",
 		Lines: []string{
 			"Riva: Good dog. Look, now there's a gap.",
-			"Emil: There's weather in the hall.",
+			"Emil: Now there's weather in the hall.",
 		}},
 }
 
@@ -289,7 +289,7 @@ var insideVisits = []Scene{
 	{Key: "his_name_is_wim", After: "carpet", Slides: []Slide{
 		{Key: "inside_clean_hook", Lines: []string{
 			"Riva: So that's his name. Wim.",
-			"Tau: She's kept a hook for him. He's the one who's missing when she counts.",
+			"Tau: She's kept a hook for him. When she counts everybody, he's the one who's missing.",
 		}},
 	}},
 	{Key: "soup_recipes", After: "costumes", Slides: []Slide{
@@ -300,27 +300,27 @@ var insideVisits = []Scene{
 		{Key: "inside_open_door", Button: "I'm sorry", Other: "I would've knocked", Quiet: "Tau knocks on the floorboards, twice.", Lines: []string{
 			"Riva: When I wore these, I left my door open a little, every night.",
 			"Tau: On the ship? I always thought you'd forgotten to close it.",
-			"Riva: I wanted somebody to look in. I didn't want to have to ask.",
+			"Riva: I wanted you to look in on me, and I didn't want to have to ask.",
 		}},
 		{Key: "inside_two_bowls", Lines: []string{
-			"Riva: It was the same with the two bowls.",
+			"Riva: The two bowls were the same thing.",
 			"Tau: I should've counted them.",
-			"Riva: And I should've said it. I promised you I'd say things first, and so far I only do it with bad news.",
+			"Riva: And I should've told you. I promised to say things first, and so far I only do that with bad news.",
 		}},
 		{Key: "inside_she_says_it", Lines: []string{
 			"Riva: I'd like to have an evening with you, just us and some soup.",
 			"Tau: Then I'm writing it down. Thursday.",
 		}},
 		{Key: "inside_his_door", Lines: []string{
-			"Riva: The scout with the hats does the same, I think. There's a door open somewhere, and we keep shouting.",
-			"Tau: Then we stop calling, and we look for his door.",
+			"Riva: I think it's the same with the scout and the hats. He's left a door open, and we keep shouting.",
+			"Tau: Then we'll stop shouting, and we'll look for his door.",
 		}},
 	}},
 	{Key: "the_front_half", After: "halfopen", Slides: []Slide{
 		{Key: "inside_dog_in_the_kitchen", Lines: []string{
 			"Tau: There's a dog in the kitchen.",
 			"Riva: It's half a dog. The rest of him is still out in the snow.",
-			"Aunt Winter: Keep the front, dears. I am looking after the back.",
+			"Aunt Winter: You may have the front half, dears. I am looking after the back half.",
 		}},
 		{Key: "inside_no_job", Button: "Scratch his ears", Lines: []string{
 			"Riva: The door's open now, so he hasn't got a job any more.",
@@ -350,18 +350,18 @@ var (
 		{Key: "inside_one_plate", Lines: []string{
 			"Tau: You should've told me that it matters.",
 			"Riva: I told you that I was cooking for two.",
-			"Tau: I thought you'd invited somebody.",
-			"Riva: I had.",
+			"Tau: I thought you'd invited a guest.",
+			"Riva: I had. It was you.",
 		}},
 		{Key: "inside_still_warm", Stands: 3 * time.Second},
 		{Key: "inside_it_knocks", Lines: []string{
 			"Tau: Riva, about last night.",
-			"Aunt Winter: There you all are, dears. And it is so cold at your table.",
+			"Aunt Winter: There you all are, dears. Your table is so cold.",
 		}},
 		{Key: "inside_shut_behind", Lines: []string{
 			"Aunt Winter: Now everybody is in, and nobody has to freeze any more.",
 			"Tau: We weren't freezing.",
-			"Aunt Winter: You are only used to it.",
+			"Aunt Winter: You are only so used to it that you do not notice.",
 		}},
 		{Key: "inside_guest_room", Lines: []string{
 			"Emil: Where's the outside gone?",
@@ -403,7 +403,7 @@ var (
 		}},
 		{Key: "inside_logbook", Lines: []string{
 			"One house, one gap.",
-			"Some went home, and many stayed.",
+			"Some went home, but many stayed.",
 		}},
 	}}
 	insideAfter = Scene{Key: "after_back_half", Slides: []Slide{
@@ -445,7 +445,7 @@ var (
 		{Key: "act29_anvil", World: "inside", Lines: []string{"Smith: That was kind of you, giving the anvil the warm place. It's never slept indoors."}, When: func(p *Profile) bool { return p.Answered(warmPlace) == "the anvil" }},
 		{Key: "act29_written_twice", World: "inside", Lines: []string{
 			"Tau: I've written it down twice, so I can't lose it.",
-			"Riva: One Thursday's enough.",
+			"Riva: One Thursday's enough, you don't need it twice.",
 		}, When: since("costumes")},
 		{Key: "act29_doorstop", World: "inside", Lines: []string{"Smith: I've made us a doorstop, just in case. The baby helped, so it's shaped like a duck."}, When: since("porch")},
 	}
@@ -460,7 +460,7 @@ var insideAct = Act{
 	World: insideWorld,
 	Gems: []Gem{
 		{Set: setByID("carpet"), Stone: "Charoite", Talk: "It swirls like a blanket in the wash.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe looks away.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe moves, like an eye looking away.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("porch"), Stone: "Snow Quartz", Talk: "It's as white as breath on a window.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{

@@ -36,7 +36,7 @@ const (
 	textAllHeard = "Challenge done, %d gold"
 
 	textSmellsGood = "The Old Oven: Do not mind the smell. It is fine, it is only me."
-	textTwoAtOnce  = "The Echo: Now I remember two at once."
+	textTwoAtOnce  = "The Echo: Now I can remember two things at once."
 )
 
 // ovenSkills smell of bread.
@@ -96,8 +96,8 @@ var roundsAreas = []Area{
 			"Tau: And now you're standing in the rain.",
 			"The Old Oven: The new oven is inside, where it is dry. He is very shiny, he has a little window. It is fine.",
 			"Riva: The old one's getting awfully hot, Tau.",
-			"The Old Oven: I only steam. I have a hundred loaves in me that nobody asked for.",
-			"The Old Oven: They would all like to come out at once. Please step back.",
+			"The Old Oven: All I do now is steam. I have a hundred loaves inside me that nobody asked for.",
+			"The Old Oven: Now they all want to come out at once, so please step back.",
 			"Tau: Then let's cool him down before he bursts.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Oven")},
@@ -111,9 +111,9 @@ var roundsAreas = []Area{
 			kindOf("earth", "pebbler").strong(28), kindOf("shadow", "soot_owl").strong(28),
 		}, Words: []string{
 			"The Echo: I only say what others say, what others say.",
-			"Tau: Good evening. An old yes is stuck in here, and there's a man who'd like to hear it. May we have it?",
-			"The Echo: May we have it, may we have it. They all want what the others said.",
-			"The Echo: I have had the last word all my life, and it was never my own.",
+			"Tau: Good evening. A woman's yes is stuck in here, and a man wants to hear it. May we have it?",
+			"The Echo: May we have it, may we have it. Everybody only wants what the others said.",
+			"The Echo: I have had the last word all my life, but it was never a word of my own.",
 			"Riva: What would you say, if you could go first?",
 			"The Echo: Go first?",
 			"The Echo: Yes. From now on I want to be first, and I will fight for it.",
@@ -195,8 +195,8 @@ var roundsSpots = []Spot{
 	{Key: "bed", Name: "Fourth floor", At: Point{232, 316}, Stop: &Stop{
 		Before: "house", After: "house", At: Point{180, 330}, Touch: Point{158, 316}, Supplies: 4, Still: bedside,
 		Hint: "There is a bed by the window",
-		Text: "Below, somebody holds a letter to the light.",
-		More: []string{"Postmaster Snail: It is not mine to read.", "On the back: Please do not sit on this letter.", "Postmaster Snail: That was once, and only briefly."},
+		Text: "Somebody downstairs is holding a letter up to the light.",
+		More: []string{"Postmaster Snail: It is not addressed to me, so I will not read it.", "On the back: Please do not sit on this letter.", "Postmaster Snail: I only did that once, and not for long."},
 	}},
 }
 
@@ -275,20 +275,20 @@ var (
 		{Key: "bridge", Lines: []string{
 			"Echo: Yes, I would love to marry you.",
 			"Tau: Pardon?",
-			"Old woman: That is my own voice. That is me, and I was young.",
+			"Old woman: That's my own voice. That was me, when I was young.",
 		}},
 		{Key: "railing", Lines: []string{
-			"Old woman: He asked me from the hill up there. We always talked like that, and the echo carried it over.",
-			"Old woman: I said yes, and I said it loudly. But no echo ever came. That was the morning after your case.",
+			"Old woman: He asked me from that hill. We always talked like that, and the echo carried our voices.",
+			"Old woman: I said yes, and loudly. But the echo never took it to him. That was the morning after your case.",
 		}},
 		{Key: "uphill", Beaten: "kitchen", Lines: []string{
 			"Riva: So he never heard it.",
 			"Tau: He's been thinking all these years that you said nothing?",
-			"Old woman: He was always very polite. He would not have asked twice.",
-			"Tau: Then let's bring it back so he can hear.",
+			"Old woman: He's always been so polite. He'd never ask twice.",
+			"Tau: Then let's get the echo back, so he can hear your answer.",
 		}},
 		{Key: "loud", Lines: []string{
-			"Old woman: It is shy. It hides in the crystal, and it only answers to noise.",
+			"Old woman: It's shy. It hides in the crystal, and it only comes out if you're noisy.",
 			"Tau: We can be very loud.",
 			"Riva: He can. You should hear him do the dishes.",
 		}},
@@ -316,7 +316,7 @@ var (
 		{Key: "cheeks", Lines: []string{
 			"Bellows: Who here is cold?",
 			"Tau: Nobody. Well.",
-			"Riva: Whitecap.",
+			"Riva: They're cold in Whitecap.",
 		}},
 		{Key: "warm", Beaten: "crystal", Lines: []string{
 			"Nana Flake: The oven can stay here, lamb. My little ones have nowhere to warm their mittens.",
@@ -331,21 +331,21 @@ var (
 	echoHome = Scene{Key: "echo_home", After: "crystal", Slides: []Slide{
 		{Key: "bench44", Beaten: "kitchen", Lines: []string{
 			"Tau: You waited all this time?",
-			"Old man: I thought no answer was an answer. But I left the light on, in case she wanted to change it.",
+			"Old man: I thought that meant no. But I left the light on, in case she changed her mind.",
 		}},
 		{Key: "hills", Lines: []string{"Old man: Would you like to marry me?", "Echo: Would you like to marry me?"}},
 		{Key: "answer", Lines: []string{"Old woman: Yes, I would love to.", "Echo: Yes, I would love to."}},
 		{Key: "answer", Lines: []string{
-			"Old woman: You stood down there that day, with your scarf. You thanked us all, and no echo came.",
-			"Tau: I thought that I'd said it too quietly.",
+			"Old woman: You stood down there that day in your scarf and thanked us all, and there was no echo.",
+			"Tau: I thought I'd just said it too quietly.",
 		}},
 		{Key: "lantern"},
-		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Tau: You carried everybody's words, all these years. What would you like to say first?"}, Button: "Ask the echo"},
+		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Tau: You've carried everybody else's words for years. What would you like to say first?"}, Button: "Ask the echo"},
 		{Key: "ask_echo", Beaten: "kitchen", Stands: 2 * time.Second},
 		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{
 			"Echo: Good evening, how are you?",
 			"Tau: Very well, thank you. How are you?",
-			"Echo: Nobody has ever asked me that second.",
+			"Echo: Nobody has ever asked me that back before.",
 		}},
 		{Key: "case233", Lines: []string{"Case 233, one echo.", "Returned, returned."}},
 	}}
@@ -363,7 +363,7 @@ var deliveries = []Scene{
 			"Tau: You haven't opened it.",
 			"Riva: I knocked on it.",
 		}},
-		{Key: "unpacked", Lines: []string{"Riva: It's the wall between your room and mine. One board of it."}},
+		{Key: "unpacked", Lines: []string{"Riva: It's one board from the wall between your room and mine."}},
 	}},
 }
 
@@ -398,7 +398,7 @@ var (
 			"Tau: Which one do we eat first?",
 			"Riva: Both. At the same time. And we never tell them.",
 		}, When: lostAt("oven", "kitchen")},
-		{Key: "act8_night", World: "rounds", Lines: []string{"Ship: Somebody down there still says good night."}, When: lostAt("echo", "crystal")},
+		{Key: "act8_night", World: "rounds", Lines: []string{"Ship: Somebody down in the cave still says good night."}, When: lostAt("echo", "crystal")},
 		{Key: "act7_asked", World: "rounds", Lines: []string{
 			"Tau: I never asked them what the oven was for.",
 			"Riva: You were busy bowing.",

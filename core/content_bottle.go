@@ -16,7 +16,7 @@ const (
 	finishedKey = "ship_finished"
 
 	textHoldingRope  = "Finnick: Not while I'm holding the rope."
-	textNearlyAlmost = "Finnick: One more rope, and then I'm nearly almost done."
+	textNearlyAlmost = "Finnick: Just one more rope, and then I'm nearly almost done."
 	textItsFinished  = "Finnick: Oh. It's finished. Now I've got time for you."
 )
 
@@ -34,15 +34,15 @@ var (
 
 var bottleAreas = []Area{
 	{Set: setByID("bottleneck"), Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Rail", "Right Rail"}, Line: "Deckhand: The deck's sticky on the left. On the right it's angry."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Rail", "Right Rail"}, Line: "Deckhand: On the left the deck is sticky. On the right the deck is angry."},
 		Supplies: 9, Stages: 10, Gold: 45, Guests: []EnemyKind{bottleDeckhand, bottleClip}, Words: []string{
-			"Finnick: That was the mast. It took me since spring to get it to stand up.",
+			"Finnick: That was my mast. I've been trying since spring to get it to stand up.",
 			"Tau: I'm so sorry. I did wait a whole breath before I knocked.",
 			"Riva: I told him to wait longer.",
-			"Finnick: I've only got a few ropes to go, and then it's done. I've had a few ropes to go for eleven years.",
-			"Tau: We could help you put it up again. And we're looking for a scout.",
-			"Finnick: No help, please, and no questions. The last one who helped glued himself to the anchor.",
-			"Finnick: Either you keep very still, or I'm putting you out with the sawdust.",
+			"Finnick: Only a few ropes to go and it's done. I've been saying that for eleven years.",
+			"Tau: We can help you put it back up. We're also looking for a scout.",
+			"Finnick: No help, please, and no questions. The last one who helped me glued himself to the anchor.",
+			"Finnick: Either you keep very still, or I sweep you out with the sawdust.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Finnick")},
 			{"patience", counted(finishedKey, 1, "Let Finnick finish his ship")},
@@ -70,8 +70,8 @@ var bottleNights = map[string][]Night{
 // bottleTale holds nothing up.
 var bottleTale = Tale{
 	{"clear_the_deck", "Deckhand", "Could you clear the deck? I've signed on, and I don't fit inside.", beatFoes(10, "bottleneck"), Reward{Gold: 640, Supplies: 6},
-		[]string{"Deckhand: There's one cabin left, and it's full of glue and pegs. If they're gone, I can lie down."},
-		[]string{"Deckhand: I've got the cabin now. My feet stay outside, but they like the view."}},
+		[]string{"Deckhand: The only cabin left is full of glue and pegs. If you get rid of them, I can lie down in there."},
+		[]string{"Deckhand: I've got the cabin now. My feet stick out, but they like the view."}},
 }
 
 var bottleSpots = []Spot{
@@ -82,8 +82,8 @@ var bottleSpots = []Spot{
 	{Key: "big_cork", Name: "Cork", At: Point{220, 344}, Stop: &Stop{
 		Before: "bottleneck", At: Point{220, 324}, Touch: Point{220, 324}, Gold: 150,
 		Hint:  "The cork lies beside the bottle",
-		Text:  "He says that he will put it in last, from the inside.",
-		Later: "He has thought about it again, and now there is a door.", When: since("bottleneck"),
+		Text:  "He says he'll climb in and put the cork in last, from the inside.",
+		Later: "He has changed his mind, and now there is a door.", When: since("bottleneck"),
 	}},
 	{Key: "bottleneck", From: "reststop", At: Point{296, 316}, Way: []Point{{220, 344}}},
 }
@@ -98,14 +98,14 @@ var bottleAchievements = []Achievement{
 }
 
 var bottleFinds = []Part{
-	{Key: "tiny_sail", Area: "bottleneck", Name: "Tiny sail", Clue: "It is hemmed on both sides, with eleven stitches.",
+	{Key: "tiny_sail", Area: "bottleneck", Name: "Tiny sail", Clue: "It has a hem on both sides, with eleven stitches.",
 		Lines: []string{"Tau: It would fit on my thumb. Whoever sewed this must have needed a whole winter for it."}},
 }
 
 var (
 	bottleArrival = Scene{Key: "somebody_knocks", Slides: []Slide{
 		{Key: "bottle_two_stools", Lines: []string{
-			"Ship: The tracks stop here, and then they go on. He must have sat here for a whole afternoon.",
+			"Ship: The tracks stop here and then go on again. He must have sat here all afternoon.",
 			"Riva: There's somebody in the bottle. He's building a ship.",
 			"Tau: Then he's seen our scout. Let's ask him.",
 		}},
@@ -113,7 +113,7 @@ var (
 			"Riva: Wait until he looks up.",
 			"Tau: How long will that take?",
 		}},
-		{Key: "bottle_mast_falls", Lines: []string{"Tweezers: It's been eleven years, and today somebody knocks."}},
+		{Key: "bottle_mast_falls", Lines: []string{"Tweezers: Nobody knocks for eleven years, and today somebody does."}},
 	}}
 	bottleEnding = Scene{Key: "almost_done", After: "bottleneck", Slides: []Slide{
 		{Key: "bottle_best_visit", Lines: []string{
@@ -129,15 +129,15 @@ var (
 		{Key: "bottle_until_evening", Lines: []string{"Tau stays until the evening, and he never asks when it will be finished."}},
 		{Key: "bottle_our_ship", Lines: []string{
 			"Riva: Is that our ship in there?",
-			"Finnick: I only build what I can see from here. You went past eleven years ago, and I liked the chimney.",
+			"Finnick: I only build what I can see from here. You flew past eleven years ago, and I liked your chimney.",
 		}},
 		{Key: "bottle_in_his_light", Lines: []string{
 			"Tau: I really thought he'd come.",
-			"Riva: He was happy, Tau. We were just standing in his light.",
+			"Riva: He was happy, Tau. We were only blocking his light.",
 		}},
 		{Key: "bottle_logbook", Lines: []string{
 			"One ship in a bottle.",
-			"He is busy, and he likes it.",
+			"He is busy, and he likes being busy.",
 		}},
 	}}
 	bottleAfter = Scene{Key: "after_two_stools", Slides: []Slide{
@@ -160,15 +160,15 @@ var (
 	bottleEvenings = []lineOfDay{
 		{Key: "act25_sawdust", World: "tracks", Lines: []string{
 			"Tau: There's sawdust in the butter.",
-			"Riva: Then it'll finally hold the bread together.",
+			"Riva: Good, then maybe the bread will finally hold together.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("bottleneck") }},
 		{Key: "act25_again", World: "tracks", Lines: []string{
 			"Tau: He's worked on it for eleven years, and now he starts all over again.",
-			"Riva: You've fixed our tap four times this month, and you whistled every time.",
+			"Riva: So? You've fixed our tap four times this month, and you whistled every time.",
 		}, When: since("bottleneck")},
 	}
 	bottleMornings = []lineOfDay{
-		{Key: "morning_dont_float", World: "tracks", Lines: []string{"Finnick: I found these while I was looking for a rope. They don't float."}, When: since("bottleneck")},
+		{Key: "morning_dont_float", World: "tracks", Lines: []string{"Finnick: I found these while I was looking for a rope. They don't float, so I don't need them."}, When: since("bottleneck")},
 	}
 )
 
@@ -176,7 +176,7 @@ var (
 var bottleAct = Act{
 	World: bottleWorld,
 	Gems: []Gem{
-		{Set: setByID("bottleneck"), Stone: "Labradorite", Talk: "Tilt it, and you'll see a whole sea.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("bottleneck"), Stone: "Labradorite", Talk: "Tilt it, and you'll see a whole sea in it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"bottleneck": "This is for the one who builds. He forgets to eat.",

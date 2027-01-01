@@ -65,7 +65,7 @@ var (
 
 var pinchAreas = []Area{
 	{Set: setByID("lowwater"), Trick: newSalt, Also: []func() Trick{newKnot}, Opening: pinchDontLookDown, After: "queueup", Rank: 70,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Shallow Side", "The Deep Side"}, Line: "Lifebuoy: The deep side needs me more. I'd go the deep side."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Shallow Side", "The Deep Side"}, Line: "Lifebuoy: I'm needed more on the deep side, so I'd go that way."},
 		Supplies: 9, Stages: 10, Gold: 91, Guests: []EnemyKind{lowLifebuoy, lowBucket, lowPenguin}, Words: []string{
 			"Salt Cellar: Nine hundred and three, nine hundred and four. All the salt in the sea is in here with me.",
 			"Riva: The boats are sinking because of that. So please open the lid.",
@@ -83,9 +83,9 @@ var pinchAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Dusty Side", "The Clean Side"}, Line: "Dry Cough: It's dusty on the left. I beg your pardon."},
 		Supplies: 9, Stages: 10, Gold: 92, Guests: []EnemyKind{saltMill, lowBucket}, Words: []string{
 			"The Big Lump: Stop there, please. We are three hundred grains, and we got damp.",
-			"Tau: The way to the net goes right through you.",
+			"Tau: We need to get to the net, and you're in the way.",
 			"The Big Lump: Then you would have to break us up. We have been stuck together since the rain.",
-			"Riva: You'd all be in the sea by tonight. It's a very big place, but it's all salt.",
+			"Riva: You'd all be in the sea by tonight. It's very big, and there's plenty of other salt there.",
 			"The Big Lump: We would be small again. No, we are staying one lump.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Big Lump")},
@@ -106,7 +106,7 @@ var pinchFinale = Area{
 		"The Catch: Good evening, ladies and gentlemen. It's my turn today. Look, it's written on the hook.",
 		"Tau: You know that you could swim away?",
 		"The Catch: Away? I've waited three years to be the catch of the day. Tomorrow it's somebody else.",
-		"Riva: The nets are full because all the others swim towards your lamp. We need to open them.",
+		"Riva: We need to open the nets. They're full because all the other fish swim towards your lamp.",
 		"The Catch: You want to send my audience home? Not before the show's over.",
 	},
 	Challenges: []Challenge{
@@ -146,10 +146,10 @@ var pinchNights = map[string][]Night{
 
 // pinchTale holds nothing up.
 var pinchTale = Tale{
-	{"only_one_arm", "Lifebuoy", "They're all sinking, and I've only got one arm. Well, none.", beatFoes(20, "lowwater"), Reward{Gold: 1340, Supplies: 6},
+	{"only_one_arm", "Lifebuoy", "The boats are all sinking, and I've only got one arm. Well, none.", beatFoes(20, "lowwater"), Reward{Gold: 1340, Supplies: 6},
 		[]string{"Lifebuoy: Somebody keeps pulling them under. If there were twenty fewer down there, I could keep up."},
-		[]string{"Lifebuoy: I held up a rowing boat, all by myself. It cried a little."}},
-	{"home_to_the_sea", "Grain", "Could you rinse us off them? We'd like to go home to the sea.", countUp(rinseKey, 20, "saltworks", "Wash salt off a foe 20 times", "times"), Reward{Gold: 1340, Supplies: 6},
+		[]string{"Lifebuoy: I held up a rowing boat, all by myself. The boat cried a little."}},
+	{"home_to_the_sea", "Grain", "Could you rinse us off everybody? We'd like to go home to the sea.", countUp(rinseKey, 20, "saltworks", "Wash salt off a foe 20 times", "times"), Reward{Gold: 1340, Supplies: 6},
 		[]string{"Grain: We stick to everybody who fights in here. A good splash takes us all the way down to the water."},
 		[]string{"Grain: We're the sea now, all of us. I'm still number eight."}},
 	{"could_you_win_quietly", "Dry Cough", "I beg your pardon. Could you win quietly?", winFights(15, "saltworks"), Reward{Gold: 1340, Supplies: 6},
@@ -184,7 +184,7 @@ var pinchFinds = []Part{
 		}},
 	{Key: "silver_tag_on_a_hook", Area: "saltworks", Name: "Silver tag on a hook", Clue: "It says \"Catch of the day\".",
 		Lines: []string{
-			"The Big Lump: Three hundred, all still here. Being small isn't so bad.",
+			"The Big Lump: All three hundred of us are still here. Being small is not so bad.",
 			"Tau: There's a fish at the net, and he's combing himself.",
 		}},
 }
@@ -256,7 +256,7 @@ var (
 		}, When: since("catchoftheday"), Soon: true},
 	}
 	pinchMornings = []lineOfDay{
-		{Key: "morning_he_doesnt_mind", World: "sevencourses", Lines: []string{"Old Captain: I've got some dried fish for you. I asked him, and he doesn't mind."}, When: since("catchoftheday")},
+		{Key: "morning_he_doesnt_mind", World: "sevencourses", Lines: []string{"Old Captain: I've got some dried fish for you. I asked the fish, and he doesn't mind."}, When: since("catchoftheday")},
 	}
 )
 

@@ -13,7 +13,7 @@ import (
 const (
 	halfwayUp = 1. / 3 // where the bar begins once he has less than half of his HP
 
-	textWholeBasket = "King Ant: We and the crumbs take the basket."
+	textWholeBasket = "King Ant: Now we and the crumbs will lift the basket."
 
 	starCrumbsGift = 20 // from the king, for one piece
 	bossesBetween  = 3  // others that have to be beaten until a boss has found another one
@@ -28,8 +28,8 @@ const (
 	TextForSale     = "1 Star Crumb"
 	textThreeANight = "Three a night"
 	textNeedCrumbs  = "You need %d Star Crumbs"
-	textFirstCrumbs = TextSmith + ": The strong ones collect them to show off."
-	TextSixtyOfUs   = "Crumb Guard: One star crumb, sixty of us carried it."
+	textFirstCrumbs = TextSmith + ": Strong foes collect Star Crumbs to show off."
+	TextSixtyOfUs   = "Crumb Guard: It took sixty of us to carry this one star crumb."
 )
 
 // dropHurts is what each load does to him when it comes down.
@@ -40,11 +40,11 @@ var dropHurts = [...]int{Biscuit: 6, JamJar: 18, Basket: 38}
 var tiers = []Tier{
 	{Name: "Basic"},
 	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [len(Pieces)]string{
-		"It hums now, that's the star in it.",
+		"It hums now, because there's a star in it.",
 		"With these gloves you could carry my anvil.",
-		"That took a tiny hammer.",
-		"Baby bit the armor, and it held.",
-		"I had to catch these shoes twice.",
+		"I had to use a tiny hammer for that one.",
+		"Baby bit the armor and didn't leave a mark.",
+		"These shoes are so fast now, I had to catch them twice.",
 	}},
 }
 
@@ -72,15 +72,15 @@ var picnicAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 33, Opening: picnicArrival, Guests: []EnemyKind{
 			kindOf("basic", "gnome").strong(41), kindOf("basic", "hopper").strong(43),
 		}, Words: []string{
-			"King Ant: We are six hundred, and we speak with one mouth. This blanket is ours, crumbs included.",
-			"Tau: It was this old king's before.",
-			"King Ant: He left it. When we came, there was nothing on it but a cheese rind.",
-			"King Ant: We built the roof. We built the road to the jam, and we have had nine weddings on it.",
+			"King Ant: We are six hundred, and I speak for all. This blanket is ours, and so are the crumbs.",
+			"Tau: But it belonged to this old king before.",
+			"King Ant: He went away. When we moved in, there was only a cheese rind on it.",
+			"King Ant: Since then we've built a roof and a road to the jam, and we've had nine weddings here.",
 			"Old king: I didn't leave, I was... taken off it.",
-			"Riva: We share one pot on board, all of us. It can be done.",
+			"Riva: On our ship we all share one pot. So you can share a blanket, too.",
 			"King Ant: How big is the pot?",
 			"Riva: It's too small, but we manage.",
-			"King Ant: We shall discuss it. But first you have to beat us, and the crumbs.",
+			"King Ant: We'll think about it. But to get the blanket back, you have to beat us and the crumbs.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("King Ant")},
 			{"heavy", dropBasket()},
@@ -126,10 +126,10 @@ var sequels = []Sequel{
 
 // picnicTale is what the new neighbour of the old king asks for in the end.
 var picnicTale = Tale{
-	{"halfhill", "King Ant", "Fourteen of us still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, []string{
-		"King Ant: Fourteen of us still camp on his half. We have written to them. They have eaten the letter.",
-		"King Ant: Go and tell them. Bend down when you do it.",
-	}, []string{"King Ant: Now all of us have moved, and the jam too. It took one night."}},
+	{"halfhill", "King Ant", "Fourteen of us still camp on the king's half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, []string{
+		"King Ant: Fourteen of us still camp on the king's half. We sent them a letter, and they ate it.",
+		"King Ant: Go and tell them to move. And bend down when you do it.",
+	}, []string{"King Ant: Now we've all moved over, and the jam too. We did it in one night."}},
 }
 
 var picnicFinds = []Part{
@@ -137,7 +137,7 @@ var picnicFinds = []Part{
 		Lines: []string{
 			"King Ant: Good. Now we and the crumbs read his label.",
 			"Tau: Is it hard to read?",
-			"King Ant: One letter is as long as our main street.",
+			"King Ant: Yes, because one letter is as long as our main street.",
 		}},
 }
 
@@ -152,50 +152,50 @@ var (
 			"Tau: Would you like to go home?",
 			"Old king: Very much, if I knew where that...",
 			"Tau: What do you remember?",
-			"Old king: There was sun. And something sticky.",
+			"Old king: I remember the sun. And something sticky.",
 		}},
 		{Key: "kinglabel", Lines: []string{
-			"Emil: The kingdom has shelf 88 and is quite small. Sorry, I don't mean that rudely, it's folded.",
-			"Emil: On the label: King, name to follow.",
+			"Emil: Sorry, his kingdom's on shelf 88. It looks quite small, but that's only because it's folded.",
+			"Emil: The label on it says: King, name to follow.",
 		}},
 		{Key: "kingstain", Lines: []string{
-			"Old king: I know this stain. That was a Sunday.",
+			"Old king: I remember this stain. It happened on a Sunday.",
 			"Riva: Your kingdom's a picnic blanket.",
 			"Old king: It's a very good... yes. Yes, it is.",
 		}},
 		{Key: "anttown", Lines: []string{
-			"Tau: But there are others living here now. That's a town, with a bridge. It's made of a spoon.",
-			"Riva: Then we ask them first.",
+			"Tau: But other people live on it now. They've built a town, with a bridge made out of a spoon.",
+			"Riva: Then we have to ask them first.",
 		}},
 		{Key: "antgate", Lines: []string{
 			"Crumb Guard: Halt, down there. No, up there. To see our king, you have to wrestle us.",
-			"Tau: How many are you?",
+			"Tau: How many of you are there?",
 			"Crumb Guard: Six hundred. We take turns.",
 		}},
 	}}
 	// picnicHome ends with the first Star Crumbs, and the smith knows what to do with them.
 	picnicHome = Scene{Key: "hill_home", After: "picnic", Slides: []Slide{
 		{Key: "twokings", Lines: []string{
-			"Old king: It only says that my name comes later.",
-			"King Ant: No, no. We have walked along all of it, twice. It says here that your name is To Follow.",
+			"Old king: The label doesn't have my name. It only says it comes later.",
+			"King Ant: No, no. We walked along every letter, twice. It says your name is To Follow.",
 		}},
 		{Key: "kingrises", Lines: []string{
 			"Old king: Tofollow. But that is... that is me.",
 			"Tau: It was on the label the whole time.",
-			"Old king: My mother called it across the garden. Tofollow, your soup.",
+			"Old king: My mother used to call it across the garden. Tofollow, your soup is ready.",
 		}},
 		{Key: "kinglabel", Lines: []string{
 			"Emil: I read it every day, on every round. I'm so sorry.",
 			"King Tofollow: You read it out to me, my boy. That was very... kind.",
 		}},
-		{Key: "twohalves", Lines: []string{"King Ant: We take the crumbs.", "King Tofollow: And I take the... oh, the view."}},
+		{Key: "twohalves", Lines: []string{"King Ant: Then we'll take the crumbs.", "King Tofollow: And I'll have the... oh, the view."}},
 		{Key: "clothfold", Lines: []string{
-			"The fold in the middle is still open. It becomes a tug of war between tall and strong.",
-			"It ends when Emil brings cake.",
+			"Who gets the fold in the middle? The tall king and the strong ants have a tug of war over it.",
+			"They only stop when Emil brings cake.",
 		}},
 		{Key: "stargift", Lines: []string{
-			"King Ant: This fell off a star. We tried to eat it, for nine days. We cannot.",
-			"King Ant: Take it, crumbs included, to your smith.",
+			"King Ant: This crumb fell off a star. We tried to eat it for nine days, but we couldn't.",
+			"King Ant: So take it to your smith, crumbs and all.",
 		}},
 		{Key: "staranvil", Lines: []string{fmt.Sprintf("%d Star Crumbs are enough to raise one piece.", starCrumbsGift)}},
 		{Key: "case88", Lines: []string{"King, name To Follow."}},
@@ -219,13 +219,13 @@ var (
 		}, When: lostAt("hill", "picnic")},
 		{Key: "act10_bowed", World: "rounds", Lines: []string{"Tau: I bowed to two kings today.", "Riva: One of them was in your shoe."}, When: since("picnic")},
 		{Key: "act10_labels", World: "rounds", Lines: []string{
-			"Emil: What if other labels are names as well?",
+			"Emil: What if the other labels are names too?",
 			"Tau: What do the others say?",
 			"Emil: Fragile. This Way Up. Best Before.",
 			"Ship: Then we have a lot of reading to do.",
 		}, When: since("picnic")},
 	}
 	picnicMornings = []lineOfDay{
-		{Key: "morning_crumb", World: "rounds", Lines: []string{"King Ant: From us, one very large crumb."}, When: since("picnic")},
+		{Key: "morning_crumb", World: "rounds", Lines: []string{"King Ant: We and the crumbs brought you one very large crumb."}, When: since("picnic")},
 	}
 )

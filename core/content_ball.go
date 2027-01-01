@@ -26,9 +26,9 @@ const (
 
 	textCoinInTheHat  = "Riva: Every big hit throws a coin into that hat."
 	textWinTheHat     = "Tau: Then let's win the hat."
-	textItWobbles     = "Riva: One more, and it falls on somebody."
-	textWasntHoping   = "The Wallflower: I was only standing there. I wasn't hoping."
-	textElevenHundred = "The Highest Bidder: Eleven hundred, against myself."
+	textItWobbles     = "Riva: One more coin, and that hat falls on somebody."
+	textWasntHoping   = "The Wallflower: I was only standing there. I wasn't hoping that anybody would ask me."
+	textElevenHundred = "The Highest Bidder: Eleven hundred! I am bidding against myself."
 )
 
 var guideHat = guideText{"hat", "The hat", "Hits that cost energy throw coins into the hat. Steal a move or finish one perfectly, and all of it hits the foe."}
@@ -58,16 +58,16 @@ var (
 )
 
 var ballAreas = []Area{
-	{Set: setByID("cheapfloor"), Trick: newHat, Also: []func() Trick{newKnot}, Hails: []string{"Canapé: At this ball you hit somebody to ask for a dance."},
+	{Set: setByID("cheapfloor"), Trick: newHat, Also: []func() Trick{newKnot}, Hails: []string{"Canapé: At this ball, you ask somebody to dance by hitting them."},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Kitchen", "The Dance Floor"}, Line: "Usher: The kitchen's cosy. The dance floor kicks."},
 		Supplies: 9, Stages: 10, Gold: 56, Guests: []EnemyKind{ballCostume, ballUsher}, Words: []string{
 			"The Wallflower: No, thank you.",
 			"Tau: I haven't asked you anything yet.",
-			"The Wallflower: I know. Nobody ever does. I've been standing at these stairs for nine balls.",
+			"The Wallflower: I know. Nobody ever does. I've stood by these stairs at nine balls, and nobody's asked.",
 			"Riva: We need to get up to the gallery. Would you let us through?",
-			"The Wallflower: Nobody goes up until somebody's asked me to dance. I decided that tonight.",
+			"The Wallflower: Nobody goes up until somebody's danced with me. I decided that tonight.",
 			"Tau: Then may I have this one?",
-			"The Wallflower: Only if you mean it. And I should warn you, I lead.",
+			"The Wallflower: Only if you really mean it. And I should warn you that I lead.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Wallflower")},
 			{"hat", counted(hatKey, 25, "Win the hat 25 times")},
@@ -76,13 +76,13 @@ var ballAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("gallery"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: ballMusic, After: "cheapfloor",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Stairs", "Big Stairs"}, Line: "Canapé: The small stairs. On the big ones everybody bids."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Stairs", "Big Stairs"}, Line: "Canapé: Take the small stairs. On the big ones, everybody's busy bidding."},
 		Supplies: 9, Stages: 10, Gold: 57, Guests: []EnemyKind{galleryDance, galleryMonkey, galleryRabbit}, Words: []string{
-			"The Highest Bidder: Nine hundred. That is what I am worth tonight. Nine hundred and fifty.",
+			"The Highest Bidder: Nine hundred! That is what I am worth tonight. Nine hundred and fifty!",
 			"Riva: Who's bidding against you?",
 			"The Highest Bidder: I am. Every year I buy myself, so that the price does not drop.",
 			"Tau: We only want to know who has the keys to the cabinet.",
-			"The Highest Bidder: I know who. But if I told you for nothing, I would be worth nothing.",
+			"The Highest Bidder: I know who. But if I told you for free, people would think that I am worth nothing.",
 			"Riva: Then we'll fight you for it.",
 			"The Highest Bidder: A thousand says that you lose!",
 		}, Challenges: []Challenge{
@@ -124,8 +124,8 @@ var ballNights = map[string][]Night{
 // ballTale holds nothing up.
 var ballTale = Tale{
 	{"win_the_hat", "Dance Card", "Would you win the hat for me? I can't dance with all of them.", countUp(hatKey, 10, "cheapfloor", "Win the hat 10 times", "hats"), Reward{Gold: 820, Supplies: 6},
-		[]string{"Dance Card: Whoever loses the hat has to sit out a dance. Ten of those, and I can breathe again."},
-		[]string{"Dance Card: Every single line is free. I think I'll write my own name in first."}},
+		[]string{"Dance Card: Whoever loses the hat has to miss a dance. Win it ten times, and I can have a rest."},
+		[]string{"Dance Card: All my lines are empty again. I think I'll write my own name in first."}},
 	{"may_they_dance", "Costume 212", "Could you ask twenty guests if they'd dance with me?", beatFoes(20, "gallery"), Reward{Gold: 820, Supplies: 6},
 		[]string{"Costume 212: At this ball you ask by hitting. I've only got sleeves, so you'd have to do it for me."},
 		[]string{"Costume 212: Four of them said yes. I've only got two sleeves, so we did it in turns."}},
@@ -133,14 +133,14 @@ var ballTale = Tale{
 
 var ballSpots = []Spot{
 	{Key: "favourboat", Name: "Post Boat", At: Point{52, 344}},
-	{Key: "noticewall", Name: "The Wall", At: Point{136, 348}, Host: true, Lines: []string{"Emil: The plan's pinned up beside the door. The Baron has drawn himself a bit bigger again."}, News: []Hearsay{
-		{"gallery", []string{"Emil: We've got the guest list now, so I've crossed it out. I liked that one, because there were snacks."}},
+	{Key: "noticewall", Name: "The Wall", At: Point{136, 348}, Host: true, Lines: []string{"Emil: The Baron's pinned up his plan beside the door. He's drawn himself a bit bigger than us again."}, News: []Hearsay{
+		{"gallery", []string{"Emil: We've got the guest list now, so I've crossed it off the plan. Pity, I liked the part with snacks."}},
 	}},
 	{Key: "lost_tags", Name: "Tags", At: Point{216, 328}, Stop: &Stop{
 		Before: "cheapfloor", At: Point{216, 308}, Touch: Point{216, 300}, Gold: 150,
 		Hint:  "A pile of lost price tags",
 		Text:  "Nobody comes back for them.",
-		Later: "One guest has taken his off.", When: since("cheapfloor"),
+		Later: "One guest has taken his price tag off.", When: since("cheapfloor"),
 	}},
 	{Key: "cheapfloor", From: "noticewall", At: Point{300, 336}, Way: []Point{{216, 328}}},
 	{Key: "warm_chair", Name: "Chair", At: Point{376, 304}, Stop: &Stop{
@@ -163,17 +163,17 @@ var ballAchievements = []Achievement{
 
 var ballFinds = []Part{
 	{Key: "dance_card", Area: "cheapfloor", Name: "Torn dance card", Clue: "Every line says: Maybe later.",
-		Lines: []string{"The Wallflower: That was lovely. Go on up. If anybody asks, I'm going to say that we danced twice."}},
-	{Key: "peacock_receipt", Area: "gallery", Name: "Receipt for a peacock", Clue: "He bought himself, for the ninth year.",
-		Lines: []string{"The Highest Bidder: Sold. It is on the seating plan. That old lady has it, the one who likes to dance."}},
+		Lines: []string{"The Wallflower: That was lovely. You can go up now. If anybody asks, I'll say that we danced twice."}},
+	{Key: "peacock_receipt", Area: "gallery", Name: "Receipt for a peacock", Clue: "He has bought himself again, for the ninth year in a row.",
+		Lines: []string{"The Highest Bidder: Sold! It is on the seating plan. That old lady who likes dancing has the keys."}},
 }
 
 var ballVisits = []Scene{
 	{Key: "three_of_her_roots", After: "cheapfloor", Slides: []Slide{
 		{Key: "ball_not_my_money", Lines: []string{"Baron Magpie: She would not take my money. She said that it was her pleasure. What does that mean?"}},
 		{Key: "ball_three_roots", Lines: []string{
-			"Tau: I stepped on three of her roots.",
-			"Riva: She counted that as dancing.",
+			"Tau: I stepped on three of her roots by mistake.",
+			"Riva: She counted that as part of the dance.",
 		}},
 	}},
 }
@@ -185,24 +185,24 @@ var (
 			"Riva: You mean that we break into your grandmother's house.",
 			"Baron Magpie: I would call it a visit without an invitation.",
 			"Tau: Do we know the way in?",
-			"Baron Magpie: No. We do not know who has the keys, we cannot open the lock, and a ship is hard to hide.",
-			"Emil: Apart from that it's a good plan.",
+			"Baron Magpie: No. We do not know who has the keys or how to open the lock, and a ship is hard to hide.",
+			"Emil: Apart from all that, it's a good plan.",
 		}},
 		{Key: "ball_one_branch", Lines: []string{"Baron Magpie: My grandmother gives this ball every year. Nobody has a name here, only a price."}},
 		{Key: "ball_tag_on_the_back", Lines: []string{
 			"Tau: What does mine say?",
-			"Baron Magpie: Nobody is allowed to tell you. You have to guess it from how they treat you.",
+			"Baron Magpie: Nobody is allowed to tell you your price. You have to guess it from how they treat you.",
 		}},
 		{Key: "ball_they_bow", Lines: []string{
 			"Riva: They're being very polite to me.",
 		}},
 		{Key: "ball_they_step_back", Lines: []string{
 			"Tau: They've all stepped back. Is that good?",
-			"Baron Magpie: It is unusual.",
+			"Baron Magpie: No, that does not happen very often.",
 		}},
 	}}
 	ballMusic = Scene{Key: "worse_music", Slides: []Slide{
-		{Key: "ball_worse_music", Lines: []string{"Riva: The music's worse up here."}},
+		{Key: "ball_worse_music", Lines: []string{"Riva: The music up here is worse than downstairs."}},
 	}}
 	ballEnding = Scene{Key: "zero", After: "gallery", Slides: []Slide{
 		{Key: "ball_old_lady", Lines: []string{
@@ -210,12 +210,12 @@ var (
 			"Tau: Yes.",
 		}},
 		{Key: "ball_which_first", Lines: []string{
-			"Old Lady: Are they all yours? Which of them would you miss first?",
-			"Tau: All of them. I couldn't put them in order.",
+			"Old Lady: Are all these people your friends? Which one of them would you miss first?",
+			"Tau: All of them. I couldn't say who I'd miss first.",
 			"Old Lady: And the one with the waistcoat? Does he eat properly?",
 			"Tau: Twice, usually. He says that the second time is free.",
 		}},
-		{Key: "ball_zero", Lines: []string{"Old Lady: How interesting. It says zero."}},
+		{Key: "ball_zero", Lines: []string{"Old Lady: How interesting. Your price tag says zero."}},
 		{Key: "ball_ninety_thousand", Lines: []string{
 			"Riva: Mine says ninety thousand.",
 			"Riva: I could buy a whole street, and they'd throw you in for free.",
@@ -225,7 +225,7 @@ var (
 		{Key: "ball_seating_plan", Lines: []string{
 			"Baron Magpie: The seating plan. It says that my grandmother has the keys herself.",
 			"Tau: I never took that.",
-			"Baron Magpie: No. Somebody put it there. That is her handwriting.",
+			"Baron Magpie: No. Somebody slipped it to you. That is her handwriting.",
 		}},
 		{Key: "ball_she_wants_us", Lines: []string{
 			"Riva: So she knows about us, and she wants us to come.",
@@ -234,11 +234,11 @@ var (
 		{Key: "ball_the_ladder", Stands: 3 * time.Second},
 		{Key: "ball_receipt", Lines: []string{
 			"One guest list. The keys are with his grandmother.",
-			"She has been expecting us.",
+			"She is waiting for us to come.",
 		}},
 	}}
 	ballAfter = Scene{Key: "after_forty_years", Slides: []Slide{
-		{Key: "ball_breast_pocket", Lines: []string{"Mr. Tare: I have waited forty years to write that number."}},
+		{Key: "ball_breast_pocket", Lines: []string{"Mr. Tare: I have waited forty years to write that number on somebody."}},
 	}}
 )
 
@@ -260,7 +260,7 @@ var (
 	ballEvenings = []lineOfDay{
 		{Key: "act36_bow_in_the_soup", World: "favours", Lines: []string{
 			"Riva: Your bow's in the soup, Tau.",
-			"Tau: It was hungrier than I was.",
+			"Tau: It looked hungrier than I was.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["cheapfloor"] > 0 && !p.beaten("gallery") }},
 		{Key: "act36_like_a_lamp", World: "favours", Lines: []string{
 			"Baron Magpie: Do I look expensive?",
@@ -268,7 +268,7 @@ var (
 		}, When: until("gallery"), Soon: true},
 		{Key: "act36_round_number", World: "favours", Lines: []string{
 			"Emil: What did yours say, Tau?",
-			"Tau: It was a round number.",
+			"Tau: It was a nice round one.",
 		}, When: since("gallery"), Soon: true},
 		{Key: "act36_drying_spoons", World: "favours", Lines: []string{
 			"Riva: You're very quiet.",
@@ -286,7 +286,7 @@ var ballAct = Act{
 	},
 	Tins: map[string]string{
 		"cheapfloor": "Baron Magpie: He sends bread to a ball. That is what I call style. Three coins.",
-		"gallery":    "Baron Magpie: Hide that sandwich, or somebody up here will bid on it.",
+		"gallery":    "Baron Magpie: Hide that sandwich, or somebody at this ball will start bidding on it.",
 	},
 	Rare:   []string{"cheapfloor_waltz", "gallery_chandelier"},
 	Nights: ballNights,

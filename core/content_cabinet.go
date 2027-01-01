@@ -29,12 +29,12 @@ const (
 	bellSeen     = "bell_seen"
 
 	textOneBell       = "Riva: That's one bell. If both of them ring, a guard comes."
-	textTwoGuards     = "Emil: So there are bells, and there are two guards."
-	textHeWasAsleep   = "Baron Magpie: He was asleep when I told it."
-	textItStopped     = "Tau: It stopped! It works if you take the move away from them."
+	textTwoGuards     = "Emil: So there really are bells, and there are two guards."
+	textHeWasAsleep   = "Baron Magpie: He was still asleep when I told you the plan."
+	textItStopped     = "Tau: The bell stopped! It works if you steal their move."
 	textNumberNine    = "Attendant: That is number nine. Please do not lose it."
 	textExceptTonight = "Grandfather Clause: Everybody is welcome here, except tonight."
-	textTurnItRound   = "Mr. Tare: Allow me to turn it round."
+	textTurnItRound   = "Mr. Tare: Allow me to turn the scale round."
 	textNoBigMoves    = "No big moves, except after a small one."
 	textNoSmallMoves  = "No small moves, except after Riva."
 	textNobodyTwice   = "Nobody goes twice, except after the other one."
@@ -79,13 +79,13 @@ var (
 
 var cabinetAreas = []Area{
 	{Set: setByID("coatcheck"), Trick: newBells, Also: []func() Trick{newKnot}, Hails: []string{"Night Porter: Good evening. Have you got a number for your coat?"}, After: "toldplan", Rank: 50,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Coats", "Burglars"}, Line: "Night Porter: Coats go left. Burglars usually go right."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Coats", "Burglars"}, Line: "Night Porter: Coats go to the left. Burglars usually go to the right."},
 		Supplies: 9, Stages: 10, Gold: 60, Guests: []EnemyKind{coatHanger, coatUmbrella, coatSoldier}, Words: []string{
-			"Attendant: Good evening. Guests hand in whatever they are carrying, and they get a number for it.",
-			"Tau: We'd rather keep our things, thank you.",
+			"Attendant: Good evening. Guests give me whatever they are carrying, and I give them a number for it.",
+			"Tau: We'd rather keep our things with us, thank you.",
 			"Attendant: Then you are not guests. If you are not guests, I have to ring for somebody.",
 			"Riva: Could you give us a minute first?",
-			"Attendant: I can give you a number. I shall take one thing at a time, and I always give it back.",
+			"Attendant: I can give you a number. I shall take your things one at a time, and you will always get them back.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Cloakroom Attendant")},
 			{"silent", counted(silentKey, 20, "Win 20 fights without a single bell")},
@@ -100,7 +100,7 @@ var cabinetAreas = []Area{
 			"Baron Magpie: I am family. Good evening, Grandfather.",
 			"Grandfather Clause: Good evening, my boy. What day is it?",
 			"Riva: It's Thursday.",
-			"Grandfather Clause: Then not even family. I would let you through, except that rules are rules.",
+			"Grandfather Clause: Then not even family may go up. I would let you, but rules are rules.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Grandfather Clause")},
 			{"clause", counted(exceptionKey, 6, "Use 6 exceptions on Grandfather Clause")},
@@ -113,9 +113,9 @@ var cabinetAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 62, Guests: []EnemyKind{shelfWindup, shelfPolisher, shelfLight}, Words: []string{
 			"Cabinet Door: You didn't see me, did you? I'm the door of the highest cabinet.",
 			"Riva: Could you open, please? That's our ship behind you.",
-			"Cabinet Door: I stay shut until morning. The last door that opened at night is a coffee table now.",
+			"Cabinet Door: I stay shut until morning. The last door that opened at night got made into a coffee table.",
 			"Tau: We'd put you back exactly the way you were.",
-			"Cabinet Door: That's what the coffee table heard, too.",
+			"Cabinet Door: That's what they told the door that's a coffee table now.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Cabinet Door")},
 			{"guard", counted(guardKey, 3, "Beat 3 extra guards")},
@@ -133,11 +133,11 @@ var cabinetFinale = Area{
 	After: "topshelf", Stages: 1, Gold: 26, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: cabinetArmchair,
 	Words: []string{
 		"Tau: We've come to get our home back.",
-		"Grandmother Magpie: I know what you have come for. I left the door open.",
+		"Grandmother Magpie: I know what you have come for. I left the door open for you.",
 		"Riva: Then why don't you just give it to us?",
-		"Grandmother Magpie: I do not give things. Mr. Tare, put them on the scale.",
-		"Mr. Tare: The ship may leave for something that weighs the same. You have nothing like that with you.",
-		"Riva: Then we'll take it without your scale.",
+		"Grandmother Magpie: I do not give things away. Mr. Tare, put them on the scale.",
+		"Mr. Tare: You may take the ship if you leave something that weighs the same. You have nothing that heavy.",
+		"Riva: Then we'll take the ship without asking your scale.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Mr. Tare")},
@@ -189,17 +189,17 @@ var cabinetNights = map[string][]Night{
 // cabinetTale holds nothing up.
 var cabinetTale = Tale{
 	{"before_the_bell", "Baron Magpie", "Take five moves before the bell rings. That part was in my plan.", countUp(quietKey, 5, "coatcheck", "Steal 5 moves before a bell rings", "moves"), Reward{Gold: 880, Supplies: 6},
-		[]string{"Baron Magpie: The stairs are watched, and the bells tell them where we are. Quiet fingers would help."},
-		[]string{"Baron Magpie: Not a sound. It was almost the way I told it."}},
+		[]string{"Baron Magpie: The stairs are guarded, and the bells tell the guards where we are. Please steal very quietly."},
+		[]string{"Baron Magpie: We did not make a sound. It was almost like in my plan."}},
 	{"any_good", "Night Porter", "Could you try to get past my people? I'd like to test them.", beatFoes(20, "coatcheck"), Reward{Gold: 880, Supplies: 6},
-		[]string{"Night Porter: Nobody's ever broken in here, so I can't tell. I'd say twenty tries is fair."},
-		[]string{"Night Porter: You got past all twenty. But every one of them wished you a good evening, and that's something."}},
+		[]string{"Night Porter: Nobody's ever broken in here, so I don't know if they're good. Twenty tries should tell us."},
+		[]string{"Night Porter: You got past all twenty. But they all wished you a good evening first, and that's something."}},
 	{"something_to_watch", "Favourite Toy", "Would you win a few fights where we can see it?", winFights(15, "favourites"), Reward{Gold: 900, Supplies: 6},
-		[]string{"Favourite Toy: We stand behind glass all day. A teddy told me that he counts the dust."},
-		[]string{"Favourite Toy: The teddy clapped. He's only got the one ear, but he heard all of it."}},
-	{"off_my_shelf", "Polisher", "Could you keep them off my shelf? I've got one left to do.", beatFoes(20, "topshelf"), Reward{Gold: 900, Supplies: 6},
+		[]string{"Favourite Toy: We stand behind glass all day with nothing to do. A teddy told me that he counts the dust."},
+		[]string{"Favourite Toy: The teddy clapped. He's only got one ear, but he heard the whole thing."}},
+	{"off_my_shelf", "Polisher", "Could you keep them off my shelf? I've still got one shelf to polish.", beatFoes(20, "topshelf"), Reward{Gold: 900, Supplies: 6},
 		[]string{"Polisher: They keep putting their fingers on the glass. If you take them outside, I can finish."},
-		[]string{"Polisher: It shines. I did your ship as well, so mind your fingers when you take it."}},
+		[]string{"Polisher: It's all shiny now. I polished your ship as well, so don't get fingerprints on it."}},
 }
 
 var cabinetSpots = []Spot{
@@ -229,22 +229,22 @@ var cabinetSpots = []Spot{
 
 var cabinetFinds = []Part{
 	{Key: "low_hook", Area: "coatcheck", Name: "Low hook", Clue: "It hangs at the height of a child.",
-		Lines: []string{"Attendant: I see everybody who comes in here. Tonight I have seen nobody, and I wish them luck."}},
-	{Key: "bay_leaf_on_velvet", Area: "favourites", Name: "Bay leaf on velvet", Clue: "The sign says that it is worthless. There is a stool in front of it.",
-		Lines: []string{"Grandfather Clause: Go up, all of you. I am not going to tell her, except if she asks."}},
+		Lines: []string{"Attendant: I see everybody who comes in here. Tonight I have not seen anybody, and I wish them luck."}},
+	{Key: "bay_leaf_on_velvet", Area: "favourites", Name: "Bay leaf on velvet", Clue: "The sign says that it is worth nothing. Somebody has put a stool in front of it.",
+		Lines: []string{"Grandfather Clause: Go up, all of you. I am not going to tell her, unless she asks me."}},
 	{Key: "cut_off_tag", Area: "topshelf", Name: "Cut-off tag", Clue: "It says \"One ship\". Somebody has cut the price off, very carefully.",
-		Lines: []string{"Cabinet Door: I'm open. It's quite a nice breeze, actually."}},
+		Lines: []string{"Cabinet Door: I'm open now. The breeze is quite nice, actually."}},
 }
 
 var cabinetVisits = []Scene{
 	{Key: "small_waistcoat", After: "coatcheck", Slides: []Slide{
 		{Key: "cabinet_small_waistcoat", Lines: []string{
 			"Riva: A small waistcoat used to hang there.",
-			"Baron Magpie: A very small one. Please let us go on.",
+			"Baron Magpie: Yes, a very small one. Please let us carry on.",
 		}},
 	}},
 	{Key: "dented_old_thing", After: "topshelf", Slides: []Slide{
-		{Key: "cabinet_built_this_lock", Lines: []string{"Tumbler: Whoever built this lock was a genius. It'll take me a moment to say goodbye to it."}},
+		{Key: "cabinet_built_this_lock", Lines: []string{"Tumbler: Whoever built this lock was a genius. I'll need a moment to say goodbye before I break it."}},
 		{Key: "cabinet_dented_old_thing", Lines: []string{"Baron Magpie: There you are, you dented old thing."}},
 		{Key: "cabinet_the_light", Stands: 3 * time.Second},
 	}},
@@ -253,17 +253,17 @@ var cabinetVisits = []Scene{
 var (
 	cabinetArrival = Scene{Key: "as_if_we_owned_it", Slides: []Slide{
 		{Key: "cabinet_golden_door", Lines: []string{
-			"Baron Magpie: Now we are invisible, apart from the red.",
+			"Baron Magpie: In these dark coats we are invisible, except for the red parts.",
 			"Warden Wicket: Good evening. I have been told to stay open tonight. I do not care for it.",
-			"Baron Magpie: Then the plan is going even better than I said.",
+			"Baron Magpie: Then my plan is going even better than I said it would.",
 		}},
 		{Key: "cabinet_polite_bell", Lines: []string{
 			"Fenna: You said that there weren't any bells.",
-			"Baron Magpie: There were not any in my plan.",
+			"Baron Magpie: There were none in my plan.",
 		}},
 		{Key: "cabinet_two_of_him", Lines: []string{
-			"Tau: He's awake.",
-			"Riva: And there are two of him.",
+			"Tau: The guard's awake.",
+			"Riva: And there are two guards.",
 		}},
 	}}
 	cabinetFavourite = Scene{Key: "somebodys_favourite", Slides: []Slide{
@@ -277,7 +277,7 @@ var (
 			"Riva: It's Thursday.",
 			"Tau: I know. I brought the flask.",
 			"Riva: In the middle of a burglary?",
-			"Tau: We have supper on Thursdays, just the two of us. I didn't want to leave one out.",
+			"Tau: We always have supper on Thursdays, just the two of us. I didn't want to miss one.",
 		}},
 		{Key: "cabinet_two_dented_spoons", Stands: 3 * time.Second},
 		{Key: "cabinet_you_are_late", Lines: []string{
@@ -295,12 +295,12 @@ var (
 	cabinetEnding = Scene{Key: "one_friend_short", Slides: []Slide{
 		{Key: "cabinet_exactly_the_same", Lines: []string{
 			"Mr. Tare: One ship and one grandson. They weigh exactly the same.",
-			"Riva: He knew. That's why there were only fourteen on the way back.",
+			"Riva: So he knew. That's why he only drew fourteen of us on the way back.",
 		}},
 		{Key: "cabinet_enough", Lines: []string{
-			"Baron Magpie: I could never pay for anything that I loved. Now I have found something that is enough.",
+			"Baron Magpie: I could never pay for anything that I loved. But now I have something that is enough.",
 			"Tau: But we've got fifteen chairs.",
-			"Baron Magpie: I know. I counted them every evening.",
+			"Baron Magpie: I know. I counted the chairs every evening.",
 		}},
 		{Key: "cabinet_shuts_the_door", Stands: 3 * time.Second},
 		{Key: "cabinet_written_on_my_beak", Lines: []string{"Captain Bill: It is written on my beak. It says: Take them home, even if they argue."}},
@@ -316,23 +316,23 @@ var (
 	cabinetEvenings = []lineOfDay{
 		{Key: "act40_one_blanket", World: "nestborough", Lines: []string{
 			"Riva: We've got fifteen people and one blanket.",
-			"Tau: It's a very long blanket.",
+			"Tau: Then it's lucky that it's a very long blanket.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["coatcheck"] > 0 && !p.beaten("weighed") }},
 		{Key: "act40_two_bells", World: "nestborough", Lines: []string{
 			"Emil: There were two bells.",
-			"Baron Magpie: They were small ones.",
+			"Baron Magpie: They were only small ones.",
 		}, When: since("coatcheck"), Soon: true},
 		{Key: "act40_in_a_case", World: "nestborough", Lines: []string{
 			"Tau: What would you put in a case like that?",
-			"Riva: Nothing. I'd want to use it.",
+			"Riva: I wouldn't put anything in it. I'd want to use my things.",
 		}, When: since("favourites"), Soon: true},
 		{Key: "act40_keep_his_warm", World: "nestborough", Lines: []string{
-			"Tau: There's one chair too many.",
+			"Tau: There's one chair more than we need.",
 			"Ship: There are fifteen chairs, and that is the right number. I shall keep his warm.",
 		}, When: since("weighed"), Soon: true},
 	}
 	cabinetMornings = []lineOfDay{
-		{Key: "morning_dropped_this", World: "nestborough", Lines: []string{"Night Porter: You dropped this while you were breaking in. I thought you might want it back."}, When: since("coatcheck")},
+		{Key: "morning_dropped_this", World: "nestborough", Lines: []string{"Night Porter: You dropped this while you were breaking in. I thought you might like to have it back."}, When: since("coatcheck")},
 	}
 )
 
@@ -353,11 +353,11 @@ var cabinetAct = Act{
 	Gems: []Gem{
 		{Set: setByID("coatcheck"), Stone: "Sugilite", Talk: "It's as purple as a forgotten coat.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 		{Set: setByID("favourites"), Stone: "Morganite", Talk: "It's named after a banker, and it blushes.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-		{Set: setByID("topshelf"), Stone: "Danburite", Talk: "It's so clear that I lost it on my shelf.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("topshelf"), Stone: "Danburite", Talk: "It's so clear that I lost it on my own shelf.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"coatcheck":  "Baron Magpie: Two coins, and please chew quietly.",
-		"favourites": "Baron Magpie: This sandwich is the best thing in the room. I mean it.",
+		"favourites": "Baron Magpie: This sandwich is worth more than anything else in this room. I mean it.",
 		"topshelf":   "Baron Magpie: No price today. Would you leave me the crust?",
 	},
 	Rare:   []string{"coatcheck_avalanche", "favourites_train", "topshelf_collapse"},

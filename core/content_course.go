@@ -36,8 +36,8 @@ const (
 	textHotter            = "Riva: The hotter it gets, the harder we hit. But don't be the one who makes it boil over."
 	textHeTurnedItUp      = "Tau: That wasn't me. I only watched."
 	textOneTooMany        = "Riva: That was one too many. Next time we'd better stop a step earlier."
-	textLookAwayPlease    = "Old Onion: Look away, please. I have four more."
-	textThatOneWasPrivate = "Old Onion: That one was private."
+	textLookAwayPlease    = "Old Onion: Look away, please. I have four more layers."
+	textThatOneWasPrivate = "Old Onion: That layer was private."
 	textTurningIntoABoard = "The Crust: It's too cold in here. I'm turning into a board."
 	textNowImGolden       = "The Crust: Now I'm golden. Quick, somebody look."
 	textThatsDone         = "Miss Thyme: That's done. Next."
@@ -86,13 +86,13 @@ var courseLarderOpening = Scene{Key: "on_cushions", Slides: []Slide{
 	{Key: "course_dont_breathe_on_the_pea", Lines: []string{
 		"Glass Bell: Please don't breathe on the pea.",
 		"Riva: Doesn't she want to go home?",
-		"Glass Bell: She's got a cushion now. She never had a cushion at home.",
+		"Glass Bell: She's got a cushion here. She never had a cushion at home.",
 	}},
 }}
 
 var courseAreas = []Area{
 	{Set: setByID("tasteless"), Trick: newFlame, Also: []func() Trick{newKnot}, Opening: courseTastelessOpening,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Soup Stalls", "The Long Way"}, Line: "Trader: The short way's got soup stalls. That's a warning."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Soup Stalls", "The Long Way"}, Line: "Trader: I'm warning you, the short way goes past soup stalls."},
 		Supplies: 9, Stages: 10, Gold: 88, Guests: []EnemyKind{marketGnome}, Words: []string{
 			"Old Onion: Make way, please. I am the best onion in the world, and I have been chosen.",
 			"Tau: Since you left, all the other onions taste of nothing.",
@@ -176,13 +176,13 @@ var courseNights = map[string][]Night{
 // courseTale holds nothing up.
 var courseTale = Tale{
 	{"an_apple_without_a_sorry", "Trader", "Could you find me one apple that I don't have to apologise for?", beatFoes(20, "tasteless"), Reward{Gold: 1300, Supplies: 6},
-		[]string{"Trader: They've rolled in under that lot. Get rid of twenty, and I'll go through the crates."},
+		[]string{"Trader: My apples have rolled under that lot. Get rid of twenty, and I'll go through the crates."},
 		[]string{"Trader: It's sour. It's so sour that my ears moved. I'm charging double."}},
 	{"something_to_cry_about", "Smith", "Could you bring back something that makes us cry?", winFights(10, "tasteless"), Reward{Gold: 1300, Supplies: 6},
 		[]string{"Smith: I mean an onion. We used to cut one together every evening, the baby on my arm."},
-		[]string{"Smith: Look at us. I haven't cried like that since the hammer."}},
+		[]string{"Smith: Look at us. I haven't cried like that since I hit my thumb with the hammer."}},
 	{"eat_it_on_purpose", "Emil", "Would you eat something that I've cooked? On purpose, I mean.", countUp(mealKey, 1, "larder", "Win 1 run after a meal", "meals"), Reward{Gold: 1300, Supplies: 6},
-		[]string{"Emil: Everybody says that it was very filling. I'd like to know if it's any good for anything."},
+		[]string{"Emil: Everybody says my food is very filling. I'd like to know if it's any good for anything else."},
 		[]string{"Emil: You came back, and you'd finished it. I'm going to write that down."}},
 	{"a_shivering_pea", "Glass Bell", "Could you keep the stove hot? My pea is shivering.", countUp(glowKey, 30, "larder", "Land 30 costly hits at flame 3 or hotter", "hits"), Reward{Gold: 1300, Supplies: 6},
 		[]string{"Glass Bell: It only gets warm on this shelf when somebody really hits something. Thirty should do it."},
@@ -191,7 +191,7 @@ var courseTale = Tale{
 
 var courseSpots = []Spot{
 	{Key: "breadboard", Name: "The Breadboard", At: Point{52, 344}},
-	{Key: "backtable", Name: "The Back Table", At: Point{136, 348}, Host: true, Lines: []string{"Trader: Sit down here. At the moment the chairs are the best part."}},
+	{Key: "backtable", Name: "The Back Table", At: Point{136, 348}, Host: true, Lines: []string{"Trader: Sit down here. Right now the chairs are the best thing about this place."}},
 	{Key: "a_word_missing", Name: "Sign", At: Point{216, 332}, Stop: &Stop{
 		Before: "tasteless", At: Point{216, 312}, Touch: Point{216, 300}, Gold: 150,
 		Hint:  "A sign with a word missing",
@@ -260,10 +260,10 @@ var (
 			"Tau: What's that gap in the middle?",
 			"Trader: That was the best one. A lady bought it last night, and since then the others have been like this.",
 		}},
-		{Key: "course_bit_the_anvil", Lines: []string{"Smith: The baby won't eat, and I can't blame her. I bit the anvil to compare, and it was better."}},
+		{Key: "course_bit_the_anvil", Lines: []string{"Smith: The baby won't eat, and I can't blame her. I bit the anvil to compare, and the anvil tasted better."}},
 		{Key: "course_the_best_one", Lines: []string{
 			"Riva: \"One apple, the best one. Paid in full.\" That's a hundred times what an apple costs.",
-			"Tau: So she took the best one away, and the rest have forgotten how it goes?",
+			"Tau: So she took the best one away, and now the rest have forgotten how to taste?",
 		}},
 		{Key: "course_the_same_heavy_paper", Lines: []string{
 			"Riva: Look, it's the same heavy paper. This is what was lying under our door.",
@@ -273,13 +273,13 @@ var (
 	}}
 	courseEnding = Scene{Key: "no_name_on_it", Slides: []Slide{
 		{Key: "course_eleven_years", Lines: []string{
-			"Miss Thyme: He's been cooking the same dinner for eleven years. He always took what there was.",
+			"Miss Thyme: He's been cooking the same dinner for eleven years. He always cooked with whatever there was.",
 			"Tau: And now?",
-			"Miss Thyme: Now he wants the best of everything, all at once. He thinks that it's the last thing he can try.",
+			"Miss Thyme: Now he wants the best of everything, all at once. He thinks it's the only thing left to try.",
 		}},
 		{Key: "course_it_was_full", Lines: []string{
 			"Riva: There's no name on it. Have you ever seen this guest?",
-			"Miss Thyme: I've seen his plate. It was full.",
+			"Miss Thyme: I've only seen his plate, and it was still full.",
 		}},
 		{Key: "course_three_on_the_railing", Button: "Home"},
 		{Key: "course_only_the_onion", Lines: []string{"Smith: It's only the onion. The baby's crying as well, so everything's fine."}},
@@ -344,7 +344,7 @@ var courseAct = Act{
 	World: courseWorld,
 	Gems: []Gem{
 		{Set: setByID("tasteless"), Stone: "Thulite", Talk: "It's as pink as jam.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-		{Set: setByID("larder"), Stone: "Taaffeite", Talk: "Nobody saw that it's different. I did.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("larder"), Stone: "Taaffeite", Talk: "Nobody else noticed that it's different, but I did.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"tasteless": "Runner-Up Radish: It's only half a sandwich. So it didn't quite make it, either.",

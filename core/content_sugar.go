@@ -49,7 +49,7 @@ const (
 	textBadWeek    = "The Cake: I'm sorry about that layer, it was a bad week."
 	textFirstLayer = "The Cake: This is my first layer, and there's no soap in it."
 	textTakeTime   = "Baker: Take your time. I want to see what you do with the butter."
-	textIdEatYours = "Baker: I was faster, but yours is the one I'd eat."
+	textIdEatYours = "Baker: I finished first, but I'd rather eat yours."
 )
 
 // layersOf are the percents of its HP at which the layers of the Seventh Layer end, from the
@@ -90,13 +90,13 @@ var (
 // sugarAreas lie on the Smooth Road, see its sequel.
 var sugarAreas = []Area{
 	{Set: setByID("avenue"), Trick: newCompliments, After: "pass", Rank: 26, Opening: sugarArrival,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Flower Side", "Shouting Side"}, Line: "Townsfolk: Both sides are lovely. That side is lovely and loud."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Flower Side", "Shouting Side"}, Line: "Townsfolk: Both sides are lovely, but that one is also very loud."},
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{avenueLabel, avenueYesBird}, Words: []string{
 			"Portrait: Chin up. A little more to the left. There, you're beautiful.",
 			"Tau: You've made me taller than I am.",
-			"Portrait: Everybody's taller in my pictures. I painted the whole town nicer than it was, and people cried.",
+			"Portrait: Everybody's taller in my pictures. I painted the whole town nicer than it is, and people cried.",
 			"Riva: And then?",
-			"Portrait: Now they only look at my picture. When a roof fell in, they said it was fine in the painting.",
+			"Portrait: Now they only look at my picture. When a roof fell in, they said it still looks fine in the painting.",
 			"Tau: We'd like to ask them to look out of the window.",
 			"Portrait: Then nobody would need my picture any more, so I can't let you do that. Now hold still, both of you.",
 		}, Challenges: []Challenge{
@@ -111,11 +111,11 @@ var sugarAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{bakeryApplause, bakeryDumpling, bakeryToast}, Words: []string{
 			"The Cake: Oh, visitors. Please don't come any closer. I'm so sorry about the smell.",
 			"Riva: The cake can talk.",
-			"The Cake: I've had two years to learn. I'm mostly soap by now, they cheer for every slice, and I feel awful.",
+			"The Cake: I've had two years to learn. I'm mostly soap by now, but they cheer for every slice, and I feel awful.",
 			"Tau: Does the baker know?",
 			"The Cake: Every evening he asks me how I taste. I always say lovely, because I can't bring myself to tell him.",
-			"Tau: If we try a piece, we can tell him. Just a small one from the edge.",
-			"The Cake: You'd have to start at the top, and there's a candle in that layer. I can't let you eat that.",
+			"Tau: If we try a piece, then we can tell him. Just a small one from the edge.",
+			"The Cake: You'd have to start at the top, where the candle is. I won't let you eat that without a fight.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Seventh Layer")},
 			{"praise", counted(praisedKey, 5, "Win 5 fights while praised")},
@@ -176,8 +176,8 @@ var sugarTale = Tale{
 	}, []string{
 		"Tau: They say you're bitter, and that one of you can spoil a whole cake.",
 		"Bitter Almond: Finally. Did they say anything else?",
-		"Riva: That a tiny bit of you is what's missing in it.",
-		"Bitter Almond: You see? They'd never have told me that part without the first one. Go and tell the baker, too.",
+		"Riva: That their cake needs a tiny bit of you.",
+		"Bitter Almond: You see? They'd never have said the nice part without the bad part. Go tell the baker, too.",
 	}},
 }
 
@@ -186,8 +186,8 @@ var sugarSpots = []Spot{
 	{Key: "roadbend", Name: "Statue", From: "pass", At: Point{380, 224}, Hidden: true, Stop: &Stop{
 		Before: "avenue", At: Point{388, 330}, Touch: Point{388, 340}, Gold: 150,
 		Hint:  "A statue of everybody",
-		Text:  "On the base: Equally beautiful.",
-		Later: "Somebody drew the real noses.", When: since(bakingContest),
+		Text:  "On the base: Everybody is equally beautiful.",
+		Later: "Somebody has drawn the real noses on.", When: since(bakingContest),
 	}},
 	{Key: "avenue", From: "pass", At: Point{396, 256}, Way: []Point{{292, 188}, {352, 184}, {380, 224}}},
 	{Key: "prizes", Name: "Shelf", From: "avenue", At: Point{444, 284}, Hidden: true, Stop: &Stop{
@@ -202,7 +202,7 @@ var sugarSpots = []Spot{
 }
 
 var sugarFinds = []Part{
-	{Key: "sketch", Area: "avenue", Name: "Sketch", Clue: "The town, a little crooked and much prettier.",
+	{Key: "sketch", Area: "avenue", Name: "Sketch", Clue: "The real town, a little crooked and much prettier.",
 		Lines: []string{
 			"Portrait: This is how the town really looks. It's my best picture, and I never dared to show it.",
 			"Tau: I like this one better. You can see that somebody lives behind that crooked window.",
@@ -211,7 +211,7 @@ var sugarFinds = []Part{
 		Lines: []string{
 			"The Cake: Tell them how I really taste. I can bear it now.",
 			"Riva: Your bottom layer was good.",
-			"The Cake: That one is from before the soap. I was hoping somebody would get down to it.",
+			"The Cake: I baked that one before the soap. I was hoping somebody would eat that far down.",
 		}},
 }
 
@@ -236,7 +236,7 @@ var (
 		{Key: "sugar_no_sleep", Lines: []string{
 			"Baker: Come in here, quick, before they clap. Two years ago I dropped the soap in the dough.",
 			"Tau: That can happen.",
-			"Baker: They cheered. They said it was my best. So I put in more, and I've made it worse every day since.",
+			"Baker: They cheered and said it was my best. So I put in more soap, and I've made it worse every day since.",
 			"Riva: What's in it now?",
 			"Baker: You don't want to know. There's a candle in it.",
 		}},
@@ -254,7 +254,7 @@ var (
 	sugarPlate = Scene{Key: "first_slice", Slides: []Slide{
 		{Key: "sugar_first_slice", Lines: []string{
 			"Baker: The first slice goes to our guest. Good luck.",
-			"The whole square holds its breath and its forks.",
+			"Everybody in the square holds up a fork and waits.",
 		}, Button: "Terrible", Other: "Delicious", Again: []Look{
 			{"sugar_larger", "Townsfolk: He loves it, bring him another slice."},
 			{"sugar_largest", "The next slice is bigger."},
@@ -285,7 +285,7 @@ var (
 			"Tau: Maybe it's one that everybody knows.",
 			"Riva: I don't know it.",
 		}},
-		{Key: "sugar_logbook", Lines: []string{"One cake, two years.", "Terrible, at last."}},
+		{Key: "sugar_logbook", Lines: []string{"One cake, two years.", "Somebody finally said it was terrible."}},
 	}}
 	afterSugar = Scene{Key: "after_painted_over", Slides: []Slide{
 		{Key: "sugar_painted_over", Lines: []string{
@@ -330,7 +330,7 @@ var sugarAct = Act{
 		{Set: setByID("bakery"), Stone: "Alabaster", Talk: "I licked this one to check, so it's cheaper.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
-		"avenue": "They told me it was the finest tin ever found, and they hadn't opened it.",
+		"avenue": "They told me it was the finest tin ever found before they'd even opened it.",
 		"bakery": "It was behind the soap, where the flour goes.",
 	},
 	Rare:      []string{"avenue_toss", "bakery_layers"},

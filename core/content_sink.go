@@ -31,11 +31,11 @@ const (
 	drainSeen   = "drain_seen"
 
 	textThatsTheDrain = "Speck: That's the drain! It pulls a bit of energy out of everybody."
-	textNowItPushes   = "Speck: And now it pushes. Hit them while the water's with you!"
+	textNowItPushes   = "Speck: Now the water's pushing your way. Hit them while it helps you!"
 	textFryingPan     = "The Sponge: The frying pan said that I smell. That was in March."
-	textSoaksIn       = "The Sponge: Small hits soak in. After four of those, I have to wring myself out."
+	textSoaksIn       = "The Sponge: Small hits just soak into me. After four of those, I have to wring myself out."
 	textMakeHimSit    = "Speck: The sea's running out! Make him sit down!"
-	textMissingMeYet  = "The Plug: Are they missing me yet?"
+	textMissingMeYet  = "The Plug: Are people missing me yet?"
 )
 
 var guideDrain = guideText{"drain", "The drain", "Every eight seconds it takes 1 energy from each fighter. After that your next costly hit does a quarter more."}
@@ -62,14 +62,14 @@ var (
 
 var sinkAreas = []Area{
 	{Set: setByID("plates"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkYourShip, After: "kick", Rank: 53,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Plate", "Over the Plate"}, Line: "Speck: Round the plate it's calm. Over it, there's gravy."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Plate", "Over the Plate"}, Line: "Speck: It's calm if we go round the plate. If we go over it, there's gravy."},
 		Supplies: 9, Stages: 10, Gold: 65, Guests: []EnemyKind{platesRing, platesMudling}, Words: []string{
-			"Speck: We've got to get past the Sponge. Behind him there's only one more bit of sea, and then Dot's island.",
+			"Speck: We've got to get past the Sponge. Behind him there's just a bit more sea, and then Dot's island.",
 			"The Sponge: The giants press me flat every single day, and then they put me back in the wet corner.",
 			"Tau: I'm sorry. How do you feel?",
 			"The Sponge: Nobody has ever asked me that.",
 			"Riva: And now you're going to tell him, aren't you?",
-			"The Sponge: I have soaked up everything for years. It all has to come out now, and you are in the way.",
+			"The Sponge: I have soaked everything up for years. Now it all has to come out, and you must fight it.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Sponge")},
 			{"current", counted(currentKey, 25, "Ride the current 25 times")},
@@ -78,14 +78,14 @@ var sinkAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("whirl"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkScrubbed, After: "plates",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Round", "Right Round"}, Line: "Deckhand: Left is wet. Right is wet, and it spins."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Round", "Right Round"}, Line: "Deckhand: Left is wet. Right is wet too, and it spins."},
 		Supplies: 9, Stages: 10, Gold: 66, Guests: []EnemyKind{whirlBubble, whirlDeckhand, whirlFisher}, Words: []string{
-			"Speck: He sits on the drain. If he gets up, our whole sea runs out, and the towns with it.",
-			"The Plug: I have held this sea for eleven years, and nobody has ever said thank you. Today I am leaving.",
+			"Speck: He sits on the drain. If he gets up, our sea runs out, and our towns go with it.",
+			"The Plug: I have held this sea in for eleven years, and nobody has ever said thank you. Today I am leaving.",
 			"Riva: You can't leave. People live on this water.",
-			"The Plug: Then they should have thought of that. I am getting up now.",
+			"The Plug: Then they should have thanked me. I am getting up now.",
 			"Tau: Couldn't we talk about it?",
-			"The Plug: I have been talking for eleven years. You will have to make me sit down.",
+			"The Plug: I talked for eleven years, and nobody listened. Now you will have to make me sit down.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Plug")},
 			{"standing", counted(standingKey, 1, "Beat the Plug while he stands")},
@@ -124,17 +124,17 @@ var sinkNights = map[string][]Night{
 
 // sinkTale holds nothing up.
 var sinkTale = Tale{
-	{"win_us_a_ship", "Fork Pirate", "Could you win us a ship? We've only got the hooks.", beatFoes(20, "plates"), Reward{Gold: 980, Supplies: 6},
-		[]string{"Fork Pirate: Whoever loses here swims home and leaves his boat. Twenty losers, and we're in business."},
+	{"win_us_a_ship", "Fork Pirate", "Could you win us a ship? We've got the hooks, but nothing to sail.", beatFoes(20, "plates"), Reward{Gold: 980, Supplies: 6},
+		[]string{"Fork Pirate: Whoever loses here swims home without his boat. Beat twenty, and we're in business."},
 		[]string{"Fork Pirate: It's a saucer, but we're calling it a cruiser."}},
 	{"floating_by_mistake", "Napkin Ring", "Would you pull me out? I'm floating out here by mistake.", winFights(12, "plates"), Reward{Gold: 980, Supplies: 6},
-		[]string{"Napkin Ring: Win your fights near me, please. Whenever somebody falls in, a wave takes me closer to land."},
-		[]string{"Napkin Ring: Thank you. I was about to rescue you, just so you know."}},
-	{"hat_first", "Deckhand", "Could you show me how to hit with the current? I go in hat first.", countUp(currentKey, 12, "whirl", "Hit 12 times with the current", "hits"), Reward{Gold: 1000, Supplies: 6},
-		[]string{"Deckhand: I'm looking for a ship of a normal size, but I'd settle for staying on my feet."},
+		[]string{"Napkin Ring: Please do your fighting near me. Each time somebody falls in, the wave pushes me closer to land."},
+		[]string{"Napkin Ring: Thank you. Just so you know, I was about to rescue you."}},
+	{"hat_first", "Deckhand", "Could you show me how to hit with the current? I always fall in hat first.", countUp(currentKey, 12, "whirl", "Hit 12 times with the current", "hits"), Reward{Gold: 1000, Supplies: 6},
+		[]string{"Deckhand: I'd love to find a ship of a normal size, but first I'd like to stay on my feet."},
 		[]string{"Deckhand: My hat went down the drain, and I'm still standing. That's a good trade."}},
 	{"proper_scrub", "Bottle Brush", "Would you send twenty of them my way? They need a proper scrub.", beatFoes(20, "whirl"), Reward{Gold: 1000, Supplies: 6},
-		[]string{"Bottle Brush: They won't sit still for me. After a fight with you they're too tired to run."},
+		[]string{"Bottle Brush: They won't hold still for a scrub. After a fight with you they're too tired to run."},
 		[]string{"Bottle Brush: They sparkle, and they're furious. It's been a good day."}},
 }
 
@@ -160,11 +160,11 @@ var sinkFinds = []Part{
 		Lines: []string{
 			"The Sponge: That was good. I feel ten pounds lighter.",
 			"Tau: I'll ask you again tomorrow.",
-			"The Sponge: Then you may go through. Mind the whirl, it is in a mood today.",
+			"The Sponge: Then you may go through. Be careful at the whirl, it is in a bad mood today.",
 		}},
 	{Key: "fishing_hook", Area: "whirl", Name: "Fishing hook", Clue: "It is a paper clip on a string, and it is still waiting for a teaspoon.",
 		Lines: []string{
-			"Speck: Thank you for holding our sea.",
+			"Speck: Thank you for holding our sea in.",
 			"The Plug: Say that again, please. And slowly.",
 		}},
 }
@@ -195,7 +195,7 @@ var (
 		{Key: "sink_not_scrubbed", Lines: []string{
 			"Bottle Brush: You haven't been scrubbed.",
 			"Tau: I had a bath in the soup.",
-			"Bottle Brush: I can see that.",
+			"Bottle Brush: I can smell that.",
 		}},
 	}}
 	sinkEnding = Scene{Key: "the_lighthouse", After: "whirl", Slides: []Slide{
@@ -209,7 +209,7 @@ var (
 			"Dot: Ours did. It had a handle.",
 		}},
 		{Key: "sink_a_hand", Lines: []string{
-			"Dot: One day a hand came down and took the handle out. After that it stayed dark.",
+			"Dot: One day a hand came down and pulled the handle out. It's been dark ever since.",
 			"Speck: Where did the hand go with it?",
 			"Dot: Over the rug, towards the big drawer. I waved, but it didn't see me.",
 		}},
@@ -236,7 +236,7 @@ var (
 		{Key: "act43_just_wake_up", World: "stove", Lines: []string{
 			"Dot: Who wakes everybody up in your house?",
 			"Tau: Riva does.",
-			"Riva: And nothing wakes me. I just wake up.",
+			"Riva: And nobody has to wake me. I just wake up on my own.",
 		}, When: since("whirl"), Soon: true},
 	}
 	sinkMornings = []lineOfDay{
@@ -261,7 +261,7 @@ var sinkAct = Act{
 		{Set: setByID("whirl"), Stone: "Andalusite", Talk: "It's got two colours. I charge for both.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
-		"plates": "Speck: That tin floats. So now it's a ferry.",
+		"plates": "Speck: That tin floats, so we can use it as a ferry.",
 		"whirl":  "Riva: The bread's soaked, but the note's dry. He must've known.",
 	},
 	Smalls: []Small{{smallDot, "Dot", "Heal 2 after every fight you win.", sinkEnding.Key}},

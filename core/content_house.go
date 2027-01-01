@@ -65,13 +65,13 @@ var houseAreas = []Area{
 	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: There are good biscuits on the back stairs."},
 		Supplies: 9, Stages: 10, Gold: 35, Opening: houseArrival, Guests: []EnemyKind{phantomLodger, cuckooLodger}, Words: []string{
 			"Number 44: I am told that I stand in the way. Tea?",
-			"Tau: Thank you, yes. It's only that the view behind you is coming back.",
-			"Number 44: Then I shall be torn down. One hears of such things. More tea?",
+			"Tau: Thank you, yes. The thing is, we've brought the view back, and it belongs where you're standing.",
+			"Number 44: Then they will tear me down. I have heard of such things. More tea?",
 			"Tau: I haven't finished this one.",
 			"Number 44: I have five floors and nineteen lodgers.",
-			"Number 44: One of them is always asleep. I have never once slammed a door at night.",
+			"Number 44: One of them is always asleep, so I have never once slammed a door at night.",
 			"Riva: If you fall, I'll catch you.",
-			"Number 44: Nobody catches five floors, my dear. Please go, before I tremble. It is bad for the cups.",
+			"Number 44: Nobody catches five floors, my dear. I only move if you beat me, and that is bad for the cups.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Number 44")},
 			{"catch", catchHouse(2)},
@@ -109,7 +109,7 @@ var houseTale = Tale{
 		"Lodger: There'll be a bit of a scuffle on the stairs, I expect. There always is, before tea.",
 		"Lodger: A cup for everybody, once the scuffle is over? They come out thirsty.",
 	}, []string{
-		"Lodger: Twenty-eight cups, would you like one too? It's only a little chipped.",
+		"Lodger: That's twenty-eight cups, would you like one too? It's only a little chipped.",
 	}},
 }
 
@@ -131,41 +131,41 @@ var (
 			"Emil: Upright, please.",
 		}},
 		{Key: "housefog", Lines: []string{
-			"Lodger: There was only fog here when they built the house. So nobody noticed that it blocks a view.",
+			"Lodger: It was all fog when they built the house, so nobody noticed that it blocks a view.",
 			"Lodger: Look, I even put up wallpaper with hills on it. I always wondered what was out there.",
 		}},
 		{Key: "stuck", Lines: []string{
-			"Tau: The view belongs exactly where the house is.",
-			"Riva: And the house has lodgers.",
+			"Tau: The view has to go exactly where the house is.",
+			"Riva: But there are people living in the house.",
 			"Tau: How many?",
-			"Riva: The house is full, by the look of the washing.",
+			"Riva: Looking at all that washing, I'd say it's full.",
 		}},
 		{Key: "tiptoe", Lines: []string{
-			"Lodger: Shh. It heard you. It's nervous, it's been told that it's in the way. Biscuit?",
+			"Lodger: Shh, it can hear you. It's nervous, because it's been told it's in the way. Biscuit?",
 			"Riva: Then let's go up and talk to it.",
 		}},
 	}}
 	// houseEnd waits for the boss and for the cups.
 	houseEnd = Scene{Key: "view_home", Slides: []Slide{
 		{Key: "teatime", Lines: []string{
-			"Tau: One of them has to move.",
+			"Tau: Either the house or the view has to move.",
 			"Number 44: I have never moved. Would you like tea?",
 			"Riva: That's my fourth cup.",
 		}},
 		{Key: "windowhop"},
 		{Key: "draught", Lines: []string{
 			"A curtain moves, and one of the hats is gone.",
-			"Riva: It just went through. In at the back, out at the front.",
-			"Tau: Then the view can do that as well.",
+			"Riva: The wind just blew it through. It came in at the back and went out at the front.",
+			"Tau: Then the view can come through like that, too.",
 		}, Button: textOpenWindows},
 		{Key: "through"},
 		{Key: "viewkitchen", Lines: []string{
 			"Lodger: Would you look at that. You can see all of it, even from behind the stove.",
-			"Lodger: I'll need less wallpaper now, that suits me.",
+			"Lodger: I won't need so much wallpaper now, and that suits me.",
 		}},
 		{Key: "viewkitchen", Lines: []string{
 			"Tau: I won this view and never came to see it.",
-			"Lodger: Have the good chair, it faces the view. No, no, sit. I've got every morning.",
+			"Lodger: Have the good chair, it faces the view. No, no, sit. I can look at it every morning.",
 		}},
 		{Key: "snailletter"},
 		{Key: "viewboard", Lines: []string{"Riva: Look, they've left all their windows open for us."}},
@@ -180,7 +180,7 @@ var (
 		{Key: "act12_roof", World: "rounds", Lines: []string{
 			"Riva: What could you see from the roof?",
 			"Tau: The whole valley. A river, two villages, a lot of washing. And our ship, a long way down.",
-			"Tau: The light was on.",
+			"Tau: I saw that our light was on.",
 		}, When: since("house")},
 		{Key: "act12_cupboard", World: "rounds", Lines: []string{
 			"Emil: The house gave me a key to a cupboard.",

@@ -28,7 +28,7 @@ const (
 	textLastAct    = "Straight Man: Show me that you can fight with pies."
 	textSoup       = "Straight Man: Why did the soup cross the ring?"
 	textFromTheTop = "Straight Man: I will start again from the top."
-	textReversed   = "Old Laugh: Ha, that was the wrong place to laugh. Now it's all the other way round."
+	textReversed   = "Old Laugh: Ha, I laughed in the wrong place. Now everything works the other way round."
 )
 
 var guideMoods = guideText{"moods", "Moods", "Two basic hits in a row cheer a foe up, and it pays double. A move that costs energy annoys it, and it takes more damage."}
@@ -78,11 +78,11 @@ var guffawAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 34, Opening: fairOpening, Guests: []EnemyKind{seriousMonkey, hatRabbit}, Words: []string{
 			"The Straight Man: I begin a joke, and nobody...",
 			"Tau: Nobody what?",
-			"The Straight Man: Ends it. I'd say why did the, and she'd say because. Every evening, two shows on...",
+			"The Straight Man: Ends it. I'd say why did the... and she'd say because. We did it daily, two shows on...",
 			"Tau: On Sundays?",
-			"The Straight Man: See, you can do it. She left with the laugh. There was nothing here for her to...",
+			"The Straight Man: See, you can do it. She left when the laugh did. There was nothing here for her to...",
 			"Riva: We're looking for that laugh. It came this way.",
-			"The Straight Man: I saw it. But I've had half a joke in me for years, and you'll have to end it before I...",
+			"The Straight Man: I saw it. But you'll have to fight me and finish my joke before I...",
 			"Tau: Riva, do you know a good one?",
 			"Riva: Only the one about your cooking.",
 		}, Challenges: []Challenge{
@@ -95,14 +95,14 @@ var guffawAreas = []Area{
 	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: jokesOpening, Guests: []EnemyKind{squib, cardShark, ticketMan}, Words: []string{
 			"The Old Laugh: In my day I was this town's laugh. I filled that tent.",
-			"The Old Laugh: They held on to each other so as not to fall off the benches.",
-			"Tau: Good, they're all waiting for you.",
+			"The Old Laugh: People laughed so hard they had to hold on to each other, or they'd fall off the benches.",
+			"Tau: Good, because they're all waiting for you.",
 			"The Old Laugh: Are they? I tried the joke about the king and the clock, and the one about the wet trousers.",
-			"The Old Laugh: They don't get a single one of my jokes.",
-			"Riva: So you laugh at their hats instead.",
+			"The Old Laugh: And they didn't understand a single one of them.",
+			"Riva: So now you just laugh at their hats.",
 			"The Old Laugh: Well, one of us ought to be laughing. I'm a laugh, girl. If I stop, what am I?",
-			"Tau: They'd like to laugh with you. It isn't the same as being laughed at.",
-			"The Old Laugh: Then I'll go on laughing until they laugh along.",
+			"Tau: They want to laugh with you. They just don't like it when you laugh at them.",
+			"The Old Laugh: I'm staying until they laugh along. If you want to take me back, you'll have to win first.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Laugh")},
 			{"moods", merryInARow(4)},
@@ -160,9 +160,9 @@ var guffawTale = Tale{
 	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, []string{
 		"Clown: Sorry, could you test all the pies, please? They should fly straight and land softly.",
 		"Clown: We used to test them on each other, and it made people sad.",
-	}, []string{"Clown: They all fly beautifully, thank you, sorry. You've got a bit there. And there."}},
-	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, []string{
-		"Straight Man: If you could make them happy, I might...",
+	}, []string{"Clown: They all fly beautifully, thank you. Sorry, you've got some pie there. And there."}},
+	{"smile", "Straight Man", "If you could send some of them off happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, []string{
+		"Straight Man: If you could send some of them off happy, I might...",
 		"Straight Man: I won't promise anything. It's been years, and the corners are...",
 	}, []string{"Straight Man: I nearly smiled, so please don't..."}},
 }
@@ -171,14 +171,14 @@ var guffawTale = Tale{
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
 	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself quietly."}, News: []Hearsay{
-		{"fair", []string{"Clown: He told me half a joke, that's a start."}},
+		{"fair", []string{"Clown: The Straight Man told me half a joke. That's a start."}},
 		{"jokes", []string{"Clown: Please enjoy yourself as loudly as you can."}},
 	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
 		Before: "fair", At: Point{178, 236}, Touch: Point{162, 234}, Supplies: 4,
 		Hint:  "Everybody on it is reading",
 		Text:  "On the sign: Please scream indoors.",
-		Later: "One of them has turned the page.", When: func(p *Profile) bool { return p.Trips["fair"] >= 3 },
+		Later: "One of the riders has turned the page.", When: func(p *Profile) bool { return p.Trips["fair"] >= 3 },
 	}},
 	{Key: "fair", From: "booth", At: Point{188, 172}, Way: []Point{{212, 232}}},
 	{Key: "mirrors", Name: "Mirror tent", At: Point{272, 212}, Stop: &Stop{
@@ -201,9 +201,9 @@ var guffawAchievements = []Achievement{
 }
 
 var guffawFinds = []Part{
-	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: She always told the second half.",
+	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: My partner always told the second half.",
 		Lines: []string{
-			"The Straight Man: It wasn't funny, but at last it had an...",
+			"The Straight Man: That joke wasn't funny, but at last it had an...",
 			"Tau: End?",
 			"The Straight Man: Thank you.",
 		}},
@@ -243,20 +243,20 @@ var (
 		{Key: "straight", Lines: []string{
 			"Tau: Would you like to have your laugh back?",
 			"Clown: Yes, please, we would enjoy that.",
-			"Riva: Can't you tell by looking at us?",
+			"Riva: You don't look like you're enjoying it.",
 			"Clown: This is my enjoying face.",
 		}},
 		{Key: "escapes", Lines: []string{
 			"Tau: This time I asked first.",
 			"Riva: You did, and now it's running away.",
 			"Tau: Is that my fault as well?",
-			"Riva: No. That one's on the hinges.",
+			"Riva: No, blame the hinges for that one.",
 		}},
 		{Key: "hatcloud", Lines: []string{
 			"Clown: Oh dear. It's laughing at our hair, not at our jokes.",
 			"Clown: Sorry in advance. Every quarrel ends in a pie fight here, and nobody's found one funny since the case.",
 		}},
-		{Key: "tent", Lines: []string{"Clown: Please ask the Straight Man, he misses it too. He had half of the best act in town."}},
+		{Key: "tent", Lines: []string{"Clown: Please ask the Straight Man, he misses it too. He was one half of the best act in town."}},
 	}}
 	// guffawEnding tells the joke about the king to its end, and the one about the soup never.
 	guffawEnding = Scene{Key: "new_laugh", After: "jokes", Slides: []Slide{
@@ -280,10 +280,10 @@ var (
 			"Riva: No, this one's new.",
 		}},
 		{Key: "everybody", Lines: []string{
-			"Clown: You were the champion who never laughed. We'd tried so hard, that day.",
+			"Clown: You were the champion who never laughed, and we'd tried so hard that day.",
 			"Tau: I thought I had to be serious. I should have asked what it was about.",
 		}},
-		{Key: "firstrow", Lines: []string{"Old Laugh: Then I am free. Is that seat taken?"}},
+		{Key: "firstrow", Lines: []string{"Old Laugh: So I'm free now. Is that seat taken?"}},
 		{Key: "door", Lines: []string{
 			"Straight Man: Why did the soup cross the ring?",
 			"Giggles: I know how that joke ends.",
@@ -292,7 +292,7 @@ var (
 		}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},
 		{Key: "cork", Lines: []string{
-			"Tau: There's a cork in this wall. In my half of it.",
+			"Tau: There's a cork in the wall, on my side.",
 			"Riva: That was me. I didn't want my light to wake you.",
 		}},
 		{Key: "cork", Lines: []string{

@@ -13,7 +13,7 @@ const (
 
 	wavesKey = "waves_stopped"
 
-	textChurch = "Little: I'm sorry about the church. I only waved."
+	textChurch = "Little: I'm sorry I knocked over the church. I only waved."
 	textThumb  = "Little: Not under the thumb, please. That tickles."
 )
 
@@ -31,14 +31,14 @@ var (
 
 var giantAreas = []Area{
 	{Set: setByID("tallorder"), After: "lamps", Rank: 37, Also: []func() Trick{newKnot},
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Sleeve", "The Elbow"}, Line: "Baker: Along the sleeve, please. The elbow's steep and moves."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Sleeve", "The Elbow"}, Line: "Baker: Walk along the sleeve, please. The elbow is steep and it moves."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{tallApe, tallGnome}, Words: []string{
-			"Riva: All right, Little. You keep still, and we push you through the door.",
+			"Riva: All right, Little. You hold still, and we'll push you through the door.",
 			"Little: Oh, is this wrestling? I love wrestling. I'm the champion of four valleys.",
 			"Tau: It's more like pushing.",
 			"Little: May I push back? Only with one hand, and only a little.",
 			"Riva: How little is that?",
-			"Little: I waved at somebody once, and they had to build a new church. I'll be careful.",
+			"Little: I once waved at somebody, and they had to build a new church. I'll be careful.",
 			"Tau: Then let's try it. If we get you moving, we'll get you in.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Little")},
@@ -66,9 +66,9 @@ var giantNights = map[string][]Night{
 
 // giantTale holds nothing up.
 var giantTale = Tale{
-	{"quiet_street", "Baker", "Could you keep the street quiet? When it tickles, he sneezes.", beatFoes(10, "tallorder"), Reward{Gold: 660, Supplies: 6},
+	{"quiet_street", "Baker", "Could you keep the street quiet? If somebody tickles him, he sneezes.", beatFoes(10, "tallorder"), Reward{Gold: 660, Supplies: 6},
 		[]string{"Baker: It's the shoehorns. They run up and down his sleeve and try to fit things in."},
-		[]string{"Baker: He sneezed anyway. The cake's in the next village now, and they say that it's very good."}},
+		[]string{"Baker: He sneezed anyway. My cake flew to the next village, and they say it's very good."}},
 }
 
 var giantSpots = []Spot{
@@ -83,39 +83,39 @@ var giantSpots = []Spot{
 
 var giantFinds = []Part{
 	{Key: "pocket_fluff", Area: "tallorder", Name: "Pocket fluff", Clue: "It is as large as a scarf, and it is very warm.",
-		Lines: []string{"Little: That was lovely. Can we do it again when I'm in?"}},
+		Lines: []string{"Little: That was lovely. Can we do it again when I'm inside?"}},
 }
 
 var (
 	giantArrival = Scene{Key: "high_street", Slides: []Slide{
 		{Key: "giant_bakery", Lines: []string{
-			"Baker: Please don't wake him. He's the high street.",
+			"Baker: Please don't wake him. Our high street is on top of him.",
 			"Tau: Who is he?",
-			"Baker: That's Little. When he sneezes, we move the market to Friday.",
+			"Baker: That's Little. When he's going to sneeze, we move the market to Friday.",
 		}},
 		{Key: "giant_hats_fly", Lines: []string{
 			"Little: Good morning. I'm sorry about the hats.",
 			"Tau: Good morning. Have you seen a tall man with a rucksack?",
-			"Little: I see everybody from up here. Your soup's boiling over, by the way.",
+			"Little: I can see everybody from up here. By the way, your soup's boiling over.",
 		}},
 		{Key: "giant_invited", Lines: []string{
 			"Tau: Would you like to come and have supper with us?",
-			"Little: I'd love to. May I bring two chairs? One's never enough.",
+			"Little: I'd love to. May I bring two chairs? One's never enough for me.",
 		}},
 		{Key: "giant_measured", Lines: []string{
-			"Riva: He doesn't fit. Not even the finger does.",
+			"Riva: He doesn't fit through the door. Not even one finger does.",
 			"Tau: I've got a plan. It needs all the butter in the village.",
 		}},
-		{Key: "giant_sleeves_up", Lines: []string{"Doorstep: We've never had a guest who was pushed. I'll hold the door."}},
+		{Key: "giant_sleeves_up", Lines: []string{"Doorstep: We've never had to push a guest in before. I'll hold the door."}},
 	}}
 	giantEnding = Scene{Key: "does_not_fit", Slides: []Slide{
 		{Key: "giant_arm_in_the_hatch", Lines: []string{
-			"Ship: He fits, if we count the arm as a guest.",
+			"Ship: If we count the arm as a guest, then he fits.",
 			"Emil: The butter's all gone. So this is as far in as he gets.",
 			"Tau: I'm sorry, Little. I promised you a chair.",
 			"Little: Don't be. Has anybody got a table? I've got a hand free.",
 		}},
-		{Key: "giant_table_on_his_hand", Lines: []string{"Little: I like the window. It's like a tiny play, and you're all in it."}},
+		{Key: "giant_table_on_his_hand", Lines: []string{"Little: I like the window. It's like watching a tiny play with all of you in it."}},
 		{Key: "giant_stretches", Lines: []string{
 			"Little: I can stretch out here, and I couldn't in there. But I really liked it.",
 			"Tau: Then we'll leave the window open for you.",
@@ -125,12 +125,12 @@ var (
 			"On the note: It is warm in here, and I do not think that he noticed me.",
 			"Little: I did notice. I held very still, so that he could sleep.",
 			"Riva: You should've told him.",
-			"Little: Then he'd have said sorry and left.",
+			"Little: Then he'd have said sorry and gone away.",
 		}},
 		{Key: "giant_laurel_leaf", Lines: []string{"Little: I thought that was a hair."}},
 		{Key: "giant_the_door_didnt", Lines: []string{
 			"Tau: The plan didn't work.",
-			"Riva: He had supper with us. I'd say the plan worked and the door didn't.",
+			"Riva: He had supper with us. I'd say the plan worked, it's just the door that didn't.",
 		}},
 		{Key: "giant_logbook", Lines: []string{
 			"One giant, one window.",
@@ -138,7 +138,7 @@ var (
 		}},
 	}}
 	giantAfter = Scene{Key: "after_key_in_the_sky", Slides: []Slide{
-		{Key: "giant_long_ladder", Lines: []string{"Colonel Latch: It fits. Madam does not need to know that yet."}},
+		{Key: "giant_long_ladder", Lines: []string{"Colonel Latch: The key fits. Madam does not need to know that yet."}},
 	}}
 )
 

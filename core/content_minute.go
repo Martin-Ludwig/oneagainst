@@ -32,11 +32,11 @@ const (
 	jumpSeen  = "jump_seen"
 	backSeen  = "back_door_seen"
 
-	textBruiseGone       = "Riva: The hand jumped back, and my bruise is gone."
+	textBruiseGone       = "Riva: The clock hand just jumped back, and my bruise is gone."
 	textRightBefore      = "Tau: So whatever hits us right before the jump doesn't count."
 	textAllTheWayRound   = "The Millstone: This time I will get all the way round."
-	textWallAgain        = "The Millstone: That was the wall again."
-	textNotWhatItSays    = "The Prompter: That is not what it says here."
+	textWallAgain        = "The Millstone: I have hit the wall again."
+	textNotWhatItSays    = "The Prompter: That is not what it says in my book."
 	textAnybodyGotMyLine = "The Prompter: Line, please. Has anybody got my line?"
 	textDoNotThinkWeMet  = "Auntie Once: Good evening. I do not think we have met."
 	textYouWereWinning   = "Tau: We have. We were in the middle of a fight, and you were winning."
@@ -89,7 +89,7 @@ var minuteMillworksOpening = Scene{Key: "hard_boiled", Slides: []Slide{
 // minuteBackmeadowOpening comes before the first trip there.
 var minuteBackmeadowOpening = Scene{Key: "from_behind", Slides: []Slide{
 	{Key: "minute_how_clean_you_are", Lines: []string{
-		"Tau: That's the morning after we crashed. That's me.",
+		"Tau: Look, that's me on the morning after we crashed.",
 		"Riva: Look how clean you are.",
 	}},
 	{Key: "minute_wrong_side", Lines: []string{
@@ -101,13 +101,13 @@ var minuteBackmeadowOpening = Scene{Key: "from_behind", Slides: []Slide{
 
 var minuteAreas = []Area{
 	{Set: setByID("millworks"), Trick: newJump, Also: []func() Trick{newKnot}, Opening: minuteMillworksOpening,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Cogs", "The Loud Cogs"}, Line: "Egg Timer: That way takes three minutes. The other one takes nerves."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Cogs", "The Loud Cogs"}, Line: "Egg Timer: That way takes three minutes. For the other one you need to be brave."},
 		Supplies: 9, Stages: 10, Gold: 76, Guests: []EnemyKind{millBellows, millWeathercock}, Words: []string{
 			"Miller: That's my millstone. He even turns when the mill stands still, and I've never found out why.",
 			"The Millstone: I started this round a hundred years ago. Let me finish it, and then I will let you by.",
 			"Tau: The door is right behind you. Could you stop for a moment?",
-			"The Millstone: If I stop, I have to begin again from the start. So no.",
-			"Riva: He could roll another hundred years. We'll have to slow him down.",
+			"The Millstone: If I stop, I have to start the whole round again. So I will not stop.",
+			"Riva: He could roll for another hundred years. We'll have to fight him to slow him down.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Millstone")},
 			{"crash", counted(wallKey, 3, "Make the Millstone hit the wall 3 times")},
@@ -120,7 +120,7 @@ var minuteAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 77, Guests: []EnemyKind{meadowHopper, meadowUnderstudy}, Words: []string{
 			"The Prompter: You two are not in my book. In a moment you will ask why.",
 			"Tau: Why?",
-			"The Prompter: I know every line of this morning. He says his, she says hers. Two more people would spoil it.",
+			"The Prompter: I know every line he and she say this morning. Two more people would spoil it all.",
 			"Riva: We only want to look for a minute. We won't say a word.",
 			"The Prompter: You have said four sentences already. Out you go, before they hear you at the front.",
 		}, Challenges: []Challenge{
@@ -140,12 +140,12 @@ var minuteFinale = Area{
 	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Won: TextVictory, Trick: newJump, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Auntie Once: Good evening. I do not think we have met. I look after the minutes here.",
-		"Tau: There are sixty hooks on your glass, and one of them's empty. So you've got our minute.",
+		"Tau: One of the sixty hooks on your glass is empty, so you must have our minute.",
 		"Auntie Once: Oh, but I have not. People come in here and touch things, and then a minute is missing.",
 		"Riva: We'd like to go home, please. You're standing in front of the door.",
-		"Auntie Once: Then turn out your pockets first. Nobody takes a piece of yesterday home with them.",
+		"Auntie Once: Then turn out your pockets first. Nobody is allowed to take anything home from yesterday.",
 		"Tau: We haven't taken anything.",
-		"Auntie Once: That is what the last one said, too. I am so sorry about this.",
+		"Auntie Once: The last one said that too. I am so sorry, but now I have to fight you.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Auntie Once")},
@@ -185,19 +185,19 @@ var minuteNights = map[string][]Night{
 // minuteTale holds nothing up.
 var minuteTale = Tale{
 	{"between_the_cogs", "Miller", "Something's rattling between the cogs. Could you have a look?", beatFoes(20, "millworks"), Reward{Gold: 1140, Supplies: 6},
-		[]string{"Miller: I can't get near them, they all snap at my apron. Twenty fewer, and I'll put my arm in."},
+		[]string{"Miller: The cogs all snap at my apron. If there are twenty fewer, I'll put my arm in."},
 		[]string{"Miller: It was only a feather. So there really was a bird in my mill."}},
-	{"too_shy_to_ring", "Egg Timer", "Would you make some noise? I'm supposed to ring, and I'm shy.", winFights(15, "millworks"), Reward{Gold: 1140, Supplies: 6},
+	{"too_shy_to_ring", "Egg Timer", "Would you make some noise? I have to ring, but I'm shy about it.", winFights(15, "millworks"), Reward{Gold: 1140, Supplies: 6},
 		[]string{"Egg Timer: When you win, everybody shouts. I could ring at the same time, and nobody would notice."},
 		[]string{"Egg Timer: I rang, and everybody looked at you. It was perfect."}},
 	{"where_the_tree_goes", "Stagehand", "I'm carrying this tree, and I've forgotten where it goes.", countUp(jumpKey, 20, "backmeadow", "See 20 jumps", "jumps"), Reward{Gold: 1160, Supplies: 6},
-		[]string{"Stagehand: Every time the hand jumps, I see for a second where I was. Twenty jumps should do it."},
+		[]string{"Stagehand: When the clock hand jumps back, I see where I was for a second. Twenty jumps should be enough."},
 		[]string{"Stagehand: It goes right here, where I was standing. I could've put it down on Monday."}},
 	{"talent_behind_the_scenery", "Understudy", "Would you win a few fights back here, where all the talent is?", winFights(15, "backmeadow"), Reward{Gold: 1160, Supplies: 6},
 		[]string{"Understudy: I know his whole part by heart. All I need is for him to be late once."},
 		[]string{"Understudy: The Prompter asked me what my name is. He's never asked me anything before."}},
 	{"in_through_the_back", "Emil", "Would you go in through a back door and tell me what's there?", countUp(backKey, 1, "backmeadow", "Finish 1 run through a back door", backDoors), Reward{Gold: 1160, Supplies: 6},
-		[]string{"Emil: Any place will do. I only want to know if there's anything scary behind it."},
+		[]string{"Emil: Go behind any place you like. I only want to know if there's anything scary there."},
 		[]string{"Emil: Only nails and boards? Then somebody built it all. That's very comforting."}},
 }
 
@@ -233,8 +233,8 @@ var minuteAchievements = []Achievement{
 var minuteFinds = []Part{
 	{Key: "tiny_feather", Area: "millworks", Name: "Tiny feather", Clue: "It was stuck between two cogs. It's much too small for a pigeon.",
 		Lines: []string{
-			"The Millstone: I have thought about it. I am round. There is no end that I could get to.",
-			"Riva: Then stop whenever you like. It counts just the same.",
+			"The Millstone: I have thought about it. I am round, so there is no end that I could ever reach.",
+			"Riva: Then stop whenever you like. It still counts as a whole round.",
 		}},
 	{Key: "back_of_the_sun", Area: "backmeadow", Name: "Back of the sun", Clue: "There is chalk on it. It says \"This side up\".",
 		Lines: []string{
@@ -253,15 +253,15 @@ var minuteVisits = []Scene{
 		{Key: "minute_a_root", Stands: 2 * time.Second},
 		{Key: "minute_he_stumbles", Lines: []string{
 			"Tau: There. Nobody will ever know.",
-			"Riva: I know. And you were cheating for yourself.",
+			"Riva: I know it. And you just cheated to help yourself.",
 		}},
 		{Key: "minute_click", Stands: 2 * time.Second},
-		{Key: "minute_painted_at_the_front", Lines: []string{"Emil: It's only painted at the front. From here you can see how it's held up."}},
+		{Key: "minute_painted_at_the_front", Lines: []string{"Emil: From back here you can see it's only painted on the front, and what holds it up."}},
 	}},
 	{Key: "missing_a_minute", After: "goodevening", Slides: []Slide{
 		{Key: "minute_he_turns_the_bowl", Stands: 3 * time.Second},
 		{Key: "minute_id_have_noticed", Lines: []string{
-			"Tau: Emil, are you missing a minute? Nearly said that our door cost somebody one.",
+			"Tau: Emil, are you missing a minute? Nearly said that our door cost somebody a minute.",
 			"Emil: I don't think so. I remember every biscuit. What about you, Riva?",
 			"Riva: No. I'd have noticed.",
 		}},
@@ -286,16 +286,16 @@ var (
 		{Key: "minute_never_got_to_twelve", Lines: []string{
 			"Miller: There. The mill's turning again, and we never got to twelve. So it's Thursday tomorrow as well.",
 			"Tau: How do you lose a minute?",
-			"Miller: No idea. I once sold a Tuesday, but this one I never sold.",
+			"Miller: No idea. I sold a Tuesday once, but I never sold this minute.",
 		}},
 		{Key: "minute_im_nearly", Lines: []string{
-			"Nearly: You're nearly too late. That's my name, too. I'm Nearly.",
+			"Nearly: You're nearly too late. Nearly is also my name.",
 			"Riva: We're looking for a minute. It was the last one before midnight.",
-			"Nearly: It went in there. I saw it go. Yesterday's behind this door, you know. All of it.",
+			"Nearly: I saw it go in there. The whole of yesterday is behind this door, you know.",
 		}},
 		{Key: "minute_behind_the_scenery", Lines: []string{
 			"Nearly: You'll come out behind the scenery. Stay at the back, and nobody will turn round.",
-			"Nearly: I can hold the door open for you. I keep one minute each time, that's all.",
+			"Nearly: I can hold the door open for you. All I ask is that I keep one minute each time.",
 			"Tau: Whose minute?",
 			"Nearly: Oh, one that nobody needs.",
 		}},
@@ -306,8 +306,8 @@ var (
 		{Key: "minute_who_might_you_be", Lines: []string{"Auntie Once: How kind of you. And who might you be?"}},
 		{Key: "minute_the_poor_bird", Lines: []string{"Auntie Once: Oh, that is his. The poor bird is still trying, then."}},
 		{Key: "minute_only_borrowed", Lines: []string{
-			"Riva: She guards them. It was you who took them.",
-			"Nearly: But I told you that. I keep one minute each time somebody walks through.",
+			"Riva: She only guards the minutes. You're the one who took them.",
+			"Nearly: But I did tell you. I keep one minute each time somebody walks through.",
 			"Tau: And Thursday's last one? The one before midnight?",
 			"Nearly: I've got that as well. I've only borrowed it. You'll get it back as soon as I'm finished.",
 			"Riva: Could we have it now, please?",
@@ -318,12 +318,12 @@ var (
 		{Key: "minute_three_good_ones", Stands: 3 * time.Second},
 		{Key: "minute_thats_fair", Lines: []string{
 			"Nearly: Oh dear. Those were three good ones. Somebody's going to miss those.",
-			"Tau: We'll bring them back to their owners. And then you give Thursday back.",
-			"Nearly: That's fair. All the others are useless, I promise. Nobody has ever come to ask for one.",
+			"Tau: We'll bring them back to their owners, and then you give us Thursday back.",
+			"Nearly: That's fair. The other minutes are useless, I promise. Nobody has ever asked for one back.",
 		}},
 	}}
 	minuteAfter = Scene{Key: "after_fourteen_more", Slides: []Slide{
-		{Key: "minute_fourteen_more", Lines: []string{"Nearly: Fourteen more. And then somebody will have to listen."}},
+		{Key: "minute_fourteen_more", Lines: []string{"Nearly: I need fourteen more minutes. Then somebody will have to listen."}},
 	}}
 )
 
@@ -364,7 +364,7 @@ var (
 		}, When: func(p *Profile) bool { return p.beaten("millworks") && !p.beaten("rushhour") }, Soon: true},
 		{Key: "act50_so_lost_out_there", World: "backstage", Lines: []string{
 			"Tau: He looked so lost out there on that meadow.",
-			"Riva: You still do, every morning before breakfast. And then it works out.",
+			"Riva: You still look that lost every morning before breakfast. And you always manage.",
 		}, When: since("backmeadow"), Soon: true},
 		{Key: "act50_good_evening_tau", World: "backstage", Lines: []string{
 			"Riva: The lady in the glass was happy to meet us, all four times.",
@@ -402,10 +402,10 @@ var minuteAct = Act{
 	Evenings: minuteEvenings,
 	Mornings: minuteMornings,
 	Gossip: []Hearsay{
-		{"millworks", []string{"Smith: I promised you those boots for Friday. So the baby and I are taking our time."}},
+		{"millworks", []string{"Smith: I promised you the boots for Friday. It isn't Friday yet, so the baby and I aren't rushing."}},
 		{"goodevening", []string{"Trader: Thursday's market day. I've had four market days this week, and I'm nearly rich."}},
 		{"goodevening", []string{"Swimmer: My swimming lesson's on Friday! I've got my cap on already!"}},
-		{"goodevening", []string{"Miller: I tried counting more slowly. It doesn't help, but I do sleep better."}},
+		{"goodevening", []string{"Miller: I tried counting more slowly, but Friday still doesn't come. I do sleep better, though."}},
 	},
 	Last:   addition{Scene: minuteAfter, In: minuteEnding.Key, Lead: "This was that night, behind a very small door."},
 	Region: "Lost Minutes", Planet: Planet{Key: "backstage", Veil: "plain"},

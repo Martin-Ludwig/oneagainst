@@ -36,10 +36,10 @@ var guideUpgrades = guideText{"upgrades", "Upgrades", "The smith in Highbough ca
 // doorLines are what the two say through the doors, one after every fight that is won.
 // Where they are is saved with the number of those that were heard.
 var doorLines = []string{
-	"Riva: You also took the window last week.",
-	"Tau: You said that you did not mind.",
+	"Riva: And last week you took the window.",
+	"Tau: You said you didn't mind.",
 	"Riva: I always say that.",
-	"Tau: Your pot hums at night.",
+	"Tau: Your pot makes a humming noise at night.",
 	"Riva: Your socks are in my drawer.",
 	"Tau: Your drawer is in my room.",
 	"Riva: You talk in your sleep.",
@@ -71,9 +71,9 @@ var nightAreas = []Area{
 			"Riva: It is my pillow.",
 			"The Pillow: You both pull at me, every single night. She drags me left, he drags me right.",
 			"The Pillow: One of my seams is coming undone, and I haven't slept since the Smooth Road.",
-			"Tau: We are sorry. Where would you like to lie?",
+			"Tau: We're sorry. Where would you like to lie?",
 			"The Pillow: In the middle of this corridor, on my own, with both doors shut.",
-			"Riva: Then we cannot get to each other.",
+			"Riva: Then we can't get to each other.",
 			"The Pillow: Good, because when you do, you start pulling. Go back to bed, or I'll throw you there myself.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Pillow")},
@@ -112,7 +112,7 @@ var nightSpots = []Spot{
 		Before: "corridor", At: Point{244, 330}, Touch: Point{252, 292}, Gold: 150,
 		Hint:  "The picture of the feast hangs crooked",
 		Text:  "Everybody in it is talking at once.",
-		Later: "It hangs straight, somebody was up early.", When: since("corridor"),
+		Later: "Somebody got up early and hung it straight.", When: since("corridor"),
 	}},
 	{Key: "four_doors", Name: "Four doors", From: "crooked", At: Point{284, 342}, Hidden: true, Stop: &Stop{
 		Before: "corridor", At: Point{284, 350}, Touch: Point{276, 372}, Supplies: 5,
@@ -129,7 +129,7 @@ var nightSpots = []Spot{
 
 var nightFinds = []Part{
 	{Key: "pillowcase", Area: "corridor", Name: "Empty pillowcase", Clue: "It is much lighter without the quarrel.",
-		Lines: []string{"The Pillow: There's enough in me for two pillows. You only had to share the feathers."}},
+		Lines: []string{"The Pillow: There were enough feathers in me for two pillows. You just had to share them."}},
 }
 
 var (
@@ -140,15 +140,15 @@ var (
 			"Riva: It was on your side because you put it there.",
 		}},
 		{Key: "night_four_corners", Lines: []string{
-			"Tau: You may have it tomorrow.",
-			"Riva: I would like it now.",
-			"Tau: You could ask in a more friendly way.",
+			"Tau: You can have it tomorrow.",
+			"Riva: I want it now.",
+			"Tau: You could ask nicely.",
 			"Riva: The window is on your side, Tau, and the lamp, and the warm pipe. Everything is on your side.",
 		}},
 		{Key: "night_two_doors", Stands: 2 * time.Second},
 		{Key: "night_emils_hat", Lines: []string{
 			"Emil: That was loud.",
-			"Ship: On Low Tide they were angry without a sound, for days. I like this better.",
+			"Ship: On Low Tide they were angry for days and never said a word. I like this better.",
 			"Emil: Shall I take them some tea?",
 			"Ship: Not yet.",
 		}},
@@ -163,7 +163,7 @@ var (
 		{Key: "night_her_door", Button: "Knock"},
 		{Key: "night_needle", Lines: []string{
 			"Tau: I was wrong about the side.",
-			"Riva: I was not finished being angry.",
+			"Riva: I wasn't finished being angry.",
 			"Tau: I can wait.",
 			"Riva: It could take a while.",
 			"Tau: I brought the feathers.",
@@ -180,7 +180,7 @@ var (
 			"Tau: I know. It's warmer in there.",
 		}},
 		{Key: "night_thin_pillows", Stands: 2 * time.Second},
-		{Key: "night_logbook", Lines: []string{"One pillow, two sides.", "Now it is two pillows."}},
+		{Key: "night_logbook", Lines: []string{"One pillow, two sides.", "Now there are two pillows."}},
 	}}
 	afterNight = Scene{Key: "after_no_prices", Slides: []Slide{
 		{Key: "night_white_card", Lines: []string{
