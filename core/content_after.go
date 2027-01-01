@@ -16,7 +16,7 @@ var (
 	afterDusk = Scene{Key: "after_successor", Slides: []Slide{
 		{Key: "after_successor", Lines: []string{
 			"Far away, a letter lies on a table. It begins: To my successor in the red scarf.",
-			"Three bottles are ready, and none has gone yet.",
+			"Three bottles stand beside it. Nobody has sent them yet.",
 		}},
 	}}
 	afterLow = Scene{Key: "after_meadow", Slides: []Slide{
@@ -34,7 +34,7 @@ var (
 	afterDepot = Scene{Key: "after_unstamped", Slides: []Slide{
 		{Key: "after_unstamped", Lines: []string{
 			"Postmaster Snail: Here are one moon, one dream and one sea.",
-			"Postmaster Snail: They were all sent, received and even unpacked. And nobody has stamped a single one.",
+			"Postmaster Snail: They were all sent, and they were all unpacked. But nobody has stamped them.",
 		}},
 	}}
 	afterAugust = Scene{Key: "after_letter", Slides: []Slide{
@@ -43,7 +43,7 @@ var (
 	// afterCrate follows the first of the two crates and afterEcho the second, whichever
 	// that is. So the echo is at home by then, and a trip lies between the two.
 	afterCrate = Scene{Key: "after_dusting", Slides: []Slide{
-		{Key: "after_dusting", Lines: []string{"Emil: I took everything on this shelf.", "Emil: Sorry, but I never took this one."}},
+		{Key: "after_dusting", Lines: []string{"Emil: I took everything on this shelf.", "Emil: Sorry. But I never took this one."}},
 	}}
 	afterEcho = Scene{Key: "after_echo", Slides: []Slide{
 		{Key: "after_echo_sleeps", Lines: []string{"Echo: I have won again, what a pity.", "Old woman: That voice is older than I am."}},
@@ -55,7 +55,7 @@ var (
 		{Key: "after_chuckle", Lines: []string{"Ship: Something on the shelf is laughing at us.", "Riva: Nobody's told a joke."}},
 	}}
 	afterGuffaw = Scene{Key: "after_porthole", Slides: []Slide{
-		{Key: "after_porthole", Lines: []string{"Postmaster Snail: One is behind glass, and one works only in the mornings.", "Postmaster Snail: Not one of them is as it was."}},
+		{Key: "after_porthole", Lines: []string{"Postmaster Snail: One is behind glass, and one works only in the mornings.", "Postmaster Snail: None of them is the way it was before."}},
 	}}
 	afterHouse = Scene{Key: "after_time", Slides: []Slide{
 		{Key: "after_plenty_of_time", Lines: []string{"Number 44: A snail is on the way to Whitecap.", "Lodger: Then there's plenty of time."}},

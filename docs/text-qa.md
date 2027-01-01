@@ -2,7 +2,9 @@
 
 Jeder neue oder geänderte Text geht vor dem Release hier durch, gelesen von jemandem, der ihn nicht geschrieben hat. Bei nur einer Session ist das ein eigener Durchgang nach dem Schreiben.
 
-So geht es: das Gespräch der Reihe nach lesen, wie beim ersten Spielen und ohne vorher in die Story-Notizen zu sehen. `go test ./core -run Riddle` findet nur grobe Fälle. Jede Zeile wird gelesen.
+**Zuerst diese eine Probe, für jede Zeile:** Sag laut in einem Satz, was die Figur meint. Ist dein Satz klarer als die Zeile, kommt dein Satz ins Spiel. Mehr dazu unter „Geradeheraus“.
+
+Danach die Fragen: das Gespräch der Reihe nach lesen, wie beim ersten Spielen und ohne vorher in die Story-Notizen zu sehen. `go test ./core -run Riddle` findet nur grobe Fälle. Jede Zeile wird gelesen.
 
 Eine Zeile fällt durch, wenn eine Antwort Nein ist (Frage 11 gilt für den ganzen Akt):
 
@@ -18,6 +20,26 @@ Eine Zeile fällt durch, wenn eine Antwort Nein ist (Frage 11 gilt für den ganz
 10. **Vor einem Kampf:** Ist klar, wer das ist, was er will und warum gekämpft wird?
 11. **Unverbraucht:** Braucht genau dieser Akt den Leuchtturmwärter, den leeren Stuhl, die elf Jahre Warten? `python3 tools/act.py worn` zählt solche Wörter in den neuen Zeilen, mit Dateinamen dahinter auch in Story-Texten. Es warnt nur.
 12. **Keine KI-Sätze:** Kein Satzmuster und kein Wort aus der Liste unten? Diese Frage gilt für jede Zeile.
+
+## Geradeheraus
+
+Martin (1.1.2027): „Can you make the dialogue less mystic and poetic? It's such a weird phrasing, nobody speaks like that.“ Die Zeilen, die er meinte, waren durch alle zwölf Fragen gekommen. Ihre Grammatik stimmte, und für sich gelesen klang jede wie ein netter Einfall. Aber sie deuteten an, statt zu sagen, und wenn das jede Zeile tut, redet niemand mehr wie ein Mensch.
+
+| Muster | So stand es da | So sagt man es |
+|---|---|---|
+| Andeuten statt sagen | I did what a spoon can do. | Yes, and nobody is going to take it away from me. |
+| Der Zusammenhang fehlt | I'd bet ten coins on you. You won, so I got thirty. Then the sea was gone. | Because I'd bet on you. You won, I got thirty coins, and our town lost its sea. |
+| Märchenton des Erzählers | The ice melts, and for one evening there is a lake. Whelk finds a band. | The ice has melted, so the Lake Queen can sail again. Whelk has hired a band for her. |
+| Pointe statt Antwort | „Who took it?“ „I'm not allowed to take bets on that one.“ | Ask me again when we know each other better. |
+| Dinge mit Gefühlen | One rung gave me a funny look. | One rung looked a bit loose. |
+| Das Nein fehlt vor dem Kampf | I open it every morning, and there's a meadow behind it. | It's mine now. If you want it back, you'll have to fight me for it. |
+| Gewählte Wörter | I find it restful. My hands still know her size. | I can sleep there. I still remember her size. |
+
+- Warum und weshalb aussprechen: because, so, but, then.
+- Jede Antwort antwortet auf das, was gefragt wurde.
+- Ein Scherz je Gespräch reicht. Er kommt aus der Lage oder daraus, was die Figur will, und die Zeilen darum herum sind ganz gewöhnlich.
+- Der Erzähler sagt, was man sieht und wer es tut.
+- Ein Geheimnis darf bleiben, aber die Figuren wundern sich darüber wie Menschen: „Who would do that?“
 
 ## KI-Wörter und KI-Sätze
 
