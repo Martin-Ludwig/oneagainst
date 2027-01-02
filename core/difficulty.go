@@ -32,6 +32,9 @@ func (r *Run) weigh() {
 	}
 	at := func(id string) int { return slices.IndexFunc(Areas, func(a Area) bool { return a.ID == id }) }
 	e, i := &r.Enemy, at(r.Area.ID)
+	if r.venture != nil {
+		s.heavy, s.heavyAtFirst, s.power = s.heavy*ventureWeight/100, s.heavyAtFirst*ventureWeight/100, s.power*venturePower/100
+	}
 	more := s.power
 	if e.Weight = s.heavy; i == 0 {
 		e.Weight = s.heavyAtFirst
