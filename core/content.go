@@ -446,6 +446,10 @@ var strengths = map[string]strength{
 // behindWeight is how much of that the foes have in a run through the back door, in percent.
 const behindWeight = 80
 
+// In the modes one foe follows the other and little heals in between, so the big moves of
+// the foes have ventureWeight and what all of them hit harder venturePower percent of it.
+const ventureWeight, venturePower = 75, 30
+
 // laterAfter is the last area, counted from 0, before the foes start to keep up with what
 // the hero finds.
 const laterAfter = 9

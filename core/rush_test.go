@@ -176,7 +176,7 @@ func TestRushRules(t *testing.T) {
 	}
 }
 
-// How hard all bosses in a row are.
+// How hard all bosses in a row are on Normal. Look at it after every change to strengths.
 func TestRushBalance(t *testing.T) {
 	if !*search {
 		t.Skip("only with -search")
@@ -186,14 +186,15 @@ func TestRushBalance(t *testing.T) {
 		if len(w.places()) == len(w.Areas) {
 			continue
 		}
-		for k := range 3 * len(bots) {
-			b, rule := bots[k%3], &RushRules[k/3]
+		for k := range 3 * len(RushRules) {
+			b, rule := []bot{casual, bots[1], bots[2]}[k%3], &RushRules[k/3]
 			const tries = 30
 			won, took, fell := 0, time.Duration(0), 0
 			for seed := range uint64(tries) {
 				b := b.fresh(seed)
 				b.knows = true
 				g := NewGame(Options{})
+				g.Profile.Difficulty = Normal
 				g.rng = rand.New(rand.NewPCG(seed, 5))
 				for j := range Worlds[:i+1] {
 					g.Profile.complete(&Worlds[j])
