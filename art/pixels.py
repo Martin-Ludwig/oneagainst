@@ -16,7 +16,7 @@ ART = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(ART); L
 SOFT = {'glow', 'shadow', 'ring', 'star', 'burst', 'slash', 'vignette', 'font'}          # light and letters have no grain
 LAYERS = ('_far', '_rays', '_lava', '_cloud', '_drift', '_near')                         # light, and what is blurred
 ONE = {'acres', 'acres_map', 'acres_things', 'acres_clouds', 'walkers', 'map_pair', 'map_signs', 'skills', 'skills_fine', 'gear_fine', 'gear', 'tin', 'ui', 'moods',
-       'galley', 'gallery', 'house', 'mould', 'buckets', 'bigstamp', 'ambush_folk', 'ambush_wall', 'boat_menu', 'boat_chart', 'chart', 'chest', 'ship', 'parts'}
+       'galley', 'gallery', 'house', 'mould', 'buckets', 'bigstamp', 'puddles', 'ambush_folk', 'ambush_wall', 'boat_menu', 'boat_chart', 'chart', 'chest', 'ship', 'parts'}
 ATLAS = re.split(r'^\t"(\w+)": \{$', open(f'{ROOT}/atlas.go').read(), flags=re.M)
 FIGURES = {n: int(re.search(r'(\d+)\},', rows)[1]) for n, rows in zip(ATLAS[1::2], ATLAS[2::2])}              # how many pixels one of their units has
 

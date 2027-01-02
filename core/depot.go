@@ -236,8 +236,8 @@ func (r *Run) rescue() {
 			r.comeBack()
 		}
 	case e.HP <= e.floor:
-		r.Hero.rest()
-		e.rest()
+		r.Hero.calm()
+		e.calm()
 		r.cleared()
 		r.watch(true)
 		r.handOver()

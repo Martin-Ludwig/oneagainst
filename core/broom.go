@@ -97,6 +97,5 @@ func (t *Broom) sweep(b *Bout) {
 		h.Bar.interrupt()
 		h.Interrupted = interruptedShown
 	}
-	h.held = 0
 	b.Halt(sweepStops)
 }

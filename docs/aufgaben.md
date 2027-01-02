@@ -152,6 +152,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 137 | Karten von Akt 2 und 3 kippen wie die grüne (`art/map_tilt.py`) | Projekt, `claude/project-thread-pb8oja` | fertig 1.1.2027, 0.153.0 |
 | 138 | Augen und Brauen der Menschen gehören zum Kopf (`Canvas.eye` in `art/raster.py`): Haar davor, Licht der Haut. Alle Figuren und Szenenbilder damit gemalt | Projekt, `claude/project-thread-pb8oja` | fertig 1.1.2027, 0.154.0 |
 | 139 | Alles in der Feinheit des Bildschirms: Figuren, Gegner, Dinge, Kulissen, Szenen, Städte, Schiff (`raster.fine`, `frame.Fine`), dazu Prüfung für Augen und Sitzen in `art/looks.py`. Ändert fast alle Bilder in `assets/`, auch Skills und Ausrüstung (`skills_fine.png`, `gear_fine.png`) | Projekt, `claude/project-thread-pb8oja` | fertig 1.1.2027, 0.156.0 |
+| 140 | Kampf: Skill setzt den Basis-Angriff zurück, Effekte laufen auf Zeit über Gegner hinweg, Debuffs liegen auf dem Boden (`ground.go`), beide Stufen schwerer | Projekt, `claude/project-thread-p2p331` | fertig 2.1.2027, 0.157.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

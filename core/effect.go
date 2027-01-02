@@ -264,7 +264,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		f.leave(m, l.Missed)
 	}
 	if !l.Missed {
-		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
+		l.TurnedOn = !chain.On() && m.Skill.Lasting != nil
 		chain.turnOn()
 	}
 	begun := f.begun && !f.atOnce(i)
@@ -478,7 +478,7 @@ func (f *Fighter) trigger(when string, foe *Fighter) {
 			}
 		}
 		work(c.Skill.Passive, &c.rest)
-		if c.On {
+		if c.On() {
 			work(c.Skill.Lasting, &c.onRest)
 		}
 	}
@@ -510,7 +510,7 @@ func (f *Fighter) modifier(stat string, foe *Fighter) int {
 	}
 	for _, c := range f.Chains {
 		add(c.Skill.Passive)
-		if c.On {
+		if c.On() {
 			add(c.Skill.Lasting)
 		}
 	}

@@ -12,7 +12,7 @@ func powering(trigger string, seconds time.Duration, e Effect) *Skill {
 	return s
 }
 
-func TestLastingPowerBeginsWithTheSkillAndEndsWithTheFight(t *testing.T) {
+func TestLastingPowerBeginsWithTheSkillAndRunsOut(t *testing.T) {
 	hero, foe := duel(0)
 	i := hero.with(powering(onAutoHit, 0, hit(4)))
 	strike := func(want int) {
@@ -26,7 +26,7 @@ func TestLastingPowerBeginsWithTheSkillAndEndsWithTheFight(t *testing.T) {
 	}
 	strike(5)
 	hero.land(i, foe, false)
-	if !hero.Chains[i].On || !hero.Last.TurnedOn {
+	if !hero.Chains[i].On() || !hero.Last.TurnedOn {
 		t.Error("the power should begin")
 	}
 	strike(5 + 4)
@@ -36,6 +36,13 @@ func TestLastingPowerBeginsWithTheSkillAndEndsWithTheFight(t *testing.T) {
 	}
 	strike(5 + 4) // no more than once
 	hero.rest()
+	strike(5 + 4) // it goes on with the next foe
+	hero.Chains[i].power = time.Second
+	hero.land(i, foe, false)
+	if hero.Chains[i].power != hero.takes(lastingTime) {
+		t.Error("the skill does not start its time over")
+	}
+	pass(hero, foe, hero.Chains[i].power+20*time.Millisecond)
 	strike(5)
 }
 
@@ -44,7 +51,7 @@ func TestAMissDoesNotBeginAPower(t *testing.T) {
 	i := hero.with(powering(onAutoHit, 0, hit(4)))
 	hero.give(Blind, 1, foe)
 	hero.land(i, foe, false)
-	if hero.Chains[i].On || hero.Last.TurnedOn {
+	if hero.Chains[i].On() || hero.Last.TurnedOn {
 		t.Error("it began with a miss")
 	}
 }

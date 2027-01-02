@@ -36,7 +36,7 @@ const (
 	textParryNow    = "The foe loads a big move. Press the clock now to parry it."
 	textParryDone   = "A parry softens the hit and heals you."
 	textParryIsNot  = "An interrupt stops a move completely."
-	textPassesOn    = "%s passes on to the next foe"
+	textPassesOn    = "The next foe stands in your %s"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
 	textQuit        = "Quit"
@@ -270,8 +270,8 @@ const (
 	TextFollow      = "Next skill: %s"
 	TextFollowBasic = "Next: %s"
 	TextLink        = "Link: %s"
-	TextLasting     = "This fight: %s"
-	TextTurnedOn    = "For this fight"
+	TextLasting     = "%d seconds: %s"
+	TextTurnedOn    = "For %d seconds"
 	TextFollowed    = "+ %s"
 	TextMissed      = "Miss"
 	TextBlocked     = "Blocked"
@@ -439,9 +439,12 @@ var Gems = []Gem{
 
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
-	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1, finale: 25},
-	Normal: {heavy: 230, heavyAtFirst: 160, power: 16, step: 8, later: 2, finale: 60},
+	Easy:   {heavy: 120, heavyAtFirst: 80, power: 30, step: 4, later: 1, finale: 40},
+	Normal: {heavy: 280, heavyAtFirst: 190, power: 50, step: 9, later: 2, finale: 70},
 }
+
+// behindWeight is how much of that the foes have in a run through the back door, in percent.
+const behindWeight = 80
 
 // laterAfter is the last area, counted from 0, before the foes start to keep up with what
 // the hero finds.
@@ -449,6 +452,9 @@ const laterAfter = 9
 
 // tooManyLost is how many trips in a row somebody has to lose on Normal to hear of Easy.
 const tooManyLost = 3
+
+// LastingSeconds is how long a lasting power works for the player.
+const LastingSeconds = int(lastingTime/time.Second) * 100 / heroPace
 
 // How the player fights, compared with the data of the skills, in percent. Later sagas may
 // raise the pace.
@@ -465,6 +471,7 @@ const (
 const (
 	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
 	chainWindow   = 2500 * time.Millisecond
+	lastingTime   = 10 * time.Second // of a lasting power
 
 	parriedShare  = 50                     // percent of a parried move
 	parryHeals    = 8                      // HP for whoever parries, so that every build has some defense
@@ -554,7 +561,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termFollow:    {"Next", "Helps the next other skill that you press. The basic attack only uses it if the text names it."},
 	termLink:      {"Link", "Works as long as the effect that it names is active."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
-	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
+	termLasting:   {"Lasting", fmt.Sprintf("Starts when you use the skill and works for %v seconds, also against the next foe.", paced(lastingTime, heroPace).Seconds())},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
 	termEarly:     {"Early finish", "Press the clock or a skill just before the ring is full, and your move lands at once."},
 	termBig:       {"Big move", "A heavy move that takes long to load."},
@@ -576,7 +583,7 @@ var guideFights = []guideText{
 	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you. A parried move still lands, while an interrupt stops it."},
 	{"tooearly", "Too early", "A skill that you press too early replaces the one that loads. The clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
-	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
+	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and starts over when you use a skill."},
 	{Key: termEnergy},
 	{Key: termCooldown},
 	{Key: termCombo},
@@ -588,7 +595,7 @@ var guideFights = []guideText{
 	{Key: termLasting},
 	{Key: termBuff},
 	{Key: termDebuff},
-	{"passing", "Passing on", "What still takes HP from a foe when it falls passes on to the next one."},
+	{"passing", "From foe to foe", "Debuffs lie on the ground, so the next foe stands in them too. Your own effects also go on until their time is up."},
 	{"counter", "Counter", "It counts your moves in a row, and an early finish counts twice."},
 	{"level", "Level", "You grow stronger with every level until the trip ends."},
 	{"overtime", "Long fights", fmt.Sprintf("After %v seconds the foe hits harder and harder.", overtimeAfter.Seconds())},
@@ -1185,7 +1192,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
 		{"perfects", perfectsInARow(5)},
-		{"time", hard(winWithin(75 * time.Second))},
+		{"time", hard(winWithin(72 * time.Second))},
 		{"set", winWithSet("shadow")},
 	}},
 	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Words: []string{

@@ -135,26 +135,37 @@ func TestTheBasicAttackRepeats(t *testing.T) {
 	}
 }
 
-// A skill takes the place of the basic attack in the bar, which goes on afterwards from
-// where it was.
-func TestTheBasicAttackWaitsForASkill(t *testing.T) {
+// A skill takes the place of the basic attack in the bar, which starts over afterwards. Its
+// combo goes on.
+func TestTheBasicAttackStartsOverAfterASkill(t *testing.T) {
 	hero, foe := duel(5)
 	hero.Tireless, hero.Energy = true, MaxEnergy
 	hero.goOn(foe)
+	pass(hero, foe, hero.Bar.Time)
+	hero.goOn(foe)
 	pass(hero, foe, hero.Bar.Time/2)
+	stage := hero.Chains[0].Stage
 	at, big := hero.Bar.Charged, hero.chain("basic_poison")
 	hero.press(0, foe)
 	if hero.Bar.Charged != at {
 		t.Error("the basic attack can be pressed")
 	}
 	hero.press(big, foe)
-	if hero.charging != big || hero.Basic() == 0 || hero.Lost.Move != nil {
+	if hero.charging != big || hero.Basic() != 0 || hero.Lost.Move != nil {
 		t.Fatalf("skill %d loads, the basic attack is at %v", hero.charging, hero.Basic())
 	}
 	pass(hero, foe, hero.Bar.Time+20*time.Millisecond)
 	hero.goOn(foe)
-	if !hero.Strikes() || hero.Bar.Charged != at || hero.held != 0 {
-		t.Errorf("the basic attack goes on at %v, want %v", hero.Bar.Charged, at)
+	if !hero.Strikes() || hero.Bar.Charged != 0 || stage == 0 || hero.Chains[0].Stage != stage {
+		t.Errorf("the basic attack goes on at %v with stage %d, want the start of stage %d", hero.Bar.Charged, hero.Chains[0].Stage, stage)
+	}
+
+	// The same for a skill that works at once.
+	pass(hero, foe, hero.Bar.Time/2)
+	now := hero.with(&Skill{ID: "now", Slot: Free, Stages: []Move{{Name: "Now"}}})
+	hero.Chains[now].Skill.Stages[0].Skill = hero.Chains[now].Skill
+	if hero.press(now, foe); !hero.Strikes() || hero.Bar.Charged != 0 {
+		t.Errorf("the basic attack is at %v", hero.Bar.Charged)
 	}
 }
 

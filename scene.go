@@ -26,12 +26,12 @@ const (
 // scene is the diorama: it follows the state of a fight and turns it into
 // light, weather and movement. It never changes the state.
 type scene struct {
-	glow, shadow, ring, star, slash, burst, props, vignette rl.Texture2D
-	crowd                                                   rl.Texture2D // of a finale, once it was needed
-	crowdOf                                                 string       // its name
-	cheer                                                   float32      // how glad the people around are
-	filled                                                  int          // how many buckets are full
-	hop                                                     float32      // from 1 to 0 after the last one was filled
+	glow, shadow, ring, star, slash, burst, props, vignette, puddles rl.Texture2D
+	crowd                                                            rl.Texture2D // of a finale, once it was needed
+	crowdOf                                                          string       // its name
+	cheer                                                            float32      // how glad the people around are
+	filled                                                           int          // how many buckets are full
+	hop                                                              float32      // from 1 to 0 after the last one was filled
 
 	visits  *core.Set          // the area it is in, whose pictures are loaded
 	here    scenery            // what that looks like
@@ -40,6 +40,8 @@ type scene struct {
 	begun   *core.Run          // the last fight that had its pictures or gave up on them
 	waited  time.Duration      // for them
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
+
+	onGround [2][len(puddleOrder)]float32 // how much of every puddle is there, below the heroes and the foe
 
 	now       time.Duration
 	still     bool        // the fight is paused
@@ -161,7 +163,7 @@ func newScene() *scene {
 		vignette: loadTexture("vignette", soft),
 		glow:     loadTexture("glow", soft), shadow: loadTexture("shadow", soft), ring: loadTexture("ring", soft),
 		star: loadTexture("star", soft), burst: loadTexture("burst", soft),
-		slash: loadTexture("slash", crisp), props: loadTexture("props", crisp),
+		slash: loadTexture("slash", crisp), props: loadTexture("props", crisp), puddles: loadTexture("puddles", crisp),
 		figures: map[string]*figure{}, layers: map[string]*layers{},
 	}
 	s.pair.his, s.pair.hers = "hero", "partner"

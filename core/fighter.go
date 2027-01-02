@@ -26,8 +26,7 @@ type Fighter struct {
 	Weight  int  // percent that its big moves do more, see difficulty.go
 	Parried bool // the big move it loads, or loaded last, does less
 
-	Tireless bool          // the basic attack goes on by itself, and only the other skills are pressed
-	held     time.Duration // how far the basic attack was when a skill took its place in the bar
+	Tireless bool // the basic attack goes on by itself, and only the other skills are pressed
 
 	Mirrored bool // its buttons stand the other way round
 
@@ -216,16 +215,16 @@ func (f *Fighter) Charging(i int) bool {
 // Strikes reports whether the basic attack goes on by itself and is in the bar.
 func (f *Fighter) Strikes() bool { return f.Tireless && f.Bar.Move != nil && f.charging == 0 }
 
-// Basic is how far the basic attack is, from 0 to 1, also while a skill holds it up.
+// Basic is how far the basic attack is, from 0 to 1. It is at 0 as long as a skill loads.
 func (f *Fighter) Basic() float32 {
 	if f.Bar.Move != nil && f.charging == 0 {
 		return f.Bar.Progress()
 	}
-	return min(float32(f.held)/float32(f.takes(f.Chains[0].Next().Time)), 1)
+	return 0
 }
 
-// goOn puts the basic attack into a bar that rests, where it was before a skill took its
-// place.
+// goOn puts the basic attack into a bar that rests. Every skill makes it start over, but its
+// combo goes on.
 func (f *Fighter) goOn(foe *Fighter) {
 	if f.Duet != nil {
 		f.goOnBoth(foe)
@@ -241,7 +240,6 @@ func (f *Fighter) goOnAlone(foe *Fighter) {
 	m := f.Chains[0].Next()
 	f.charging, f.begun = 0, false
 	f.Bar.start(m, f.takes(m.Time))
-	f.Bar.Charged, f.held = min(f.held, f.Bar.Time), 0
 }
 
 // finishes reports whether pressing skill i now finishes the running move early. For the
@@ -379,6 +377,9 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		f.keep(i, foe)
 	}
 	if f.atOnce(i) {
+		if f.Strikes() {
+			f.Bar.start(f.Bar.Move, f.Bar.Time)
+		}
 		f.borrow(i, f.Chains[i].Next(), false)
 		f.land(i, foe, false)
 		return
@@ -388,7 +389,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		return
 	}
 	if f.Strikes() {
-		f.held, f.Bar.Move, f.Bar.Charged = f.Bar.Charged, nil, 0
+		f.Bar.Move, f.Bar.Charged = nil, 0
 	}
 	if f.Bar.Move != nil && !f.Bar.InZone() {
 		f.forget()
@@ -541,19 +542,27 @@ func (f *Fighter) begin(foe *Fighter) {
 	f.trigger(onFightStart, foe)
 }
 
-// rest drops everything that does not carry over to the next fight. HP, energy
-// and cooldowns do.
+// rest ends a fight with one foe. Whatever has a time of its own goes on with the next one:
+// statuses, lasting powers and cooldowns, and a follow-up waits for its skill.
 func (f *Fighter) rest() {
-	f.Bar.Move, f.Bar.Charged, f.held = nil, 0, 0
+	f.Bar.Move, f.Bar.Charged = nil, 0
 	f.Duet.rest()
 	f.part()
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.Stage, c.left, c.On, c.Free, c.Sure, c.Extra = 0, 0, false, false, false, 0
+		c.Stage, c.left, c.Free, c.Sure, c.Extra = 0, 0, false, false, 0
 	}
-	f.states = [statusCount]state{}
-	f.steady, f.Waiting, f.before = 0, nil, nil
+	f.steady, f.before = 0, nil
 	f.Covered, f.Drift, f.Halt = false, 0, 0
+}
+
+// calm is rest for somebody who does not fight any more.
+func (f *Fighter) calm() {
+	f.rest()
+	f.states, f.Waiting = [statusCount]state{}, nil
+	for i := range f.Chains {
+		f.Chains[i].power = 0
+	}
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.
@@ -580,9 +589,10 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	sooner := dt * time.Duration(f.modifier(statCooldown, foe)) / 100
 	for i := range f.Chains {
 		f.Chains[i].cool(sooner)
-		f.Chains[i].advance(dt, f.Charging(i) || i == 0 && f.held > 0)
+		f.Chains[i].advance(dt, f.Charging(i) || i == 0 && f.Tireless) // no skill breaks the combo of the basic attack
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
 		f.Chains[i].onRest = max(f.Chains[i].onRest-dt, 0)
+		f.Chains[i].power = max(f.Chains[i].power-dt, 0)
 		f.Chains[i].gemRest = max(f.Chains[i].gemRest-dt, 0)
 	}
 	f.trigger(onInterval, foe)

@@ -22,8 +22,8 @@ var firstLight = Area{
 		{bossKey, Goal{Text: "Beat " + magpie.Name, reached: (*Run).won}},
 		{"perfects", perfectsInARow(4)},
 		{"noheal", winWithHeals(1)},
-		{"time", hard(winWithin(19 * time.Second))},
-		{"healthy", winHealthy(70)},
+		{"time", hard(winWithin(21 * time.Second))},
+		{"healthy", winHealthy(60)},
 	},
 }
 
@@ -116,7 +116,7 @@ var goodNight = Area{
 		{"hall", wakeAll()},
 		{"almost", Goal{Text: "Win without an Almost", reached: func(r *Run) bool { return r.won() && r.Hall != nil && r.Hall.Almost == 0 }}},
 		{"noheal", winWithHeals(1)},
-		{"time", hard(winWithin(19 * time.Second))},
+		{"time", hard(winWithin(22 * time.Second))},
 	},
 }
 

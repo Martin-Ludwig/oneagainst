@@ -331,7 +331,7 @@ func (r *Run) fallen() {
 
 // wait lets only the tricks go on, while they have an offer.
 func (r *Run) wait(dt time.Duration) {
-	r.Enemy.rest()
+	r.Enemy.calm()
 	r.Enemy.play(dt, &r.Hero, r.game.rng)
 	if line := r.Enemy.line; line != "" {
 		r.say(line)

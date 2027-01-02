@@ -204,15 +204,21 @@ func TestThornsAndHexHurtTheAttacker(t *testing.T) {
 	}
 }
 
-func TestStatusesEndWithTheFight(t *testing.T) {
+func TestStatusesEndOnlyWithTheLastFight(t *testing.T) {
 	f := &Fighter{HP: 10, MaxHP: 10, Power: 100}
 	for s := noStatus + 1; s < statusCount; s++ {
 		f.give(s, 1, f)
 	}
 	f.rest()
 	for s := noStatus + 1; s < statusCount; s++ {
+		if f.Has(s) == 0 {
+			t.Errorf("%v ends with one foe", s)
+		}
+	}
+	f.calm()
+	for s := noStatus + 1; s < statusCount; s++ {
 		if f.Has(s) != 0 {
-			t.Errorf("%v goes on into the next fight", s)
+			t.Errorf("%v goes on after the fight", s)
 		}
 	}
 }

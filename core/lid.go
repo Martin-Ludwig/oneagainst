@@ -41,7 +41,7 @@ func (r *Run) blow(dt time.Duration) {
 		return
 	}
 	*l = Lid{Open: true, Gusts: l.Gusts, clean: hero.Deeds.Clean, landed: hero.Deeds.Landed}
-	foe.rest() // she turns around to the crate
+	foe.calm() // she turns around to the crate
 	foe.Scarf, foe.Safe = false, true
 	hero.shed(int(statusCount), cleanseOrder)
 	if p := &r.game.Profile; !p.has(lidKey) {
@@ -72,7 +72,7 @@ func (r *Run) shut(dt time.Duration) {
 		return
 	}
 	l.Steps = LidSteps
-	hero.rest()
+	hero.calm()
 	r.cleared()
 	r.watch(true)
 }

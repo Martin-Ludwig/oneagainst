@@ -314,6 +314,21 @@ func (g *Game) Shoot(name string) {
 		r.Night, r.Stage = n, a.Stages/2-1
 		r.nextStage()
 		r.probe(3 * time.Second)
+	case "puddles": // what lies on the ground: everything, or poison and fire below the next foe
+		r.Stage = 1
+		r.nextStage()
+		r.probe(time.Second / 2)
+		for s := noStatus + 1; s < statusCount; s++ {
+			if !s.Buff() && (number(1) == 0 || s == Poison || s == Burn) {
+				r.Enemy.give(s, 3, &r.Hero)
+				r.Hero.give(s, 1, &r.Hero)
+			}
+		}
+		if number(1) == 2 {
+			r.Enemy.HP = 1
+			r.Hero.Power *= 4
+			r.probe(2 * time.Second)
+		}
 	case "atonce": // the boss, first with some of the sparks and then for so many seconds with both at once
 		r.Stage = a.Stages - 1
 		r.nextStage()

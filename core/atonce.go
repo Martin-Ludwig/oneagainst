@@ -153,7 +153,7 @@ type Lane struct {
 	Hero    Hero
 	Bar     Bar
 	Strikes bool    // it is the basic attack
-	Basic   float32 // how far that is, also while a skill holds it up
+	Basic   float32 // how far that is, 0 while a skill loads
 }
 
 // Left is how much of the time is left, from 0 to 1. At 0 what is in the bars still lands.
@@ -208,7 +208,6 @@ func (f *Fighter) swap() {
 	b.bar.Counter = f.Bar.Counter
 	f.Bar, b.bar = b.bar, f.Bar
 	f.charging, b.charging = b.charging, f.charging
-	f.held, b.held = b.held, f.held
 	f.begun, b.begun = b.begun, f.begun
 	basic.Stage, b.stage = b.stage, basic.Stage
 	basic.left, b.closes = b.closes, basic.left
@@ -261,7 +260,7 @@ func (f *Fighter) goOnBoth(foe *Fighter) {
 	f.each(func() {
 		switch away := f.Inside == f.owner(); {
 		case away && f.Strikes():
-			f.held, f.Bar.Move, f.Bar.Charged = f.Bar.Charged, nil, 0
+			f.Bar.Move, f.Bar.Charged = nil, 0
 		case !away && f.Duet.left > 0:
 			f.goOnAlone(foe)
 		}

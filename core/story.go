@@ -255,6 +255,7 @@ func (r *Run) meets() bool {
 	if m.After == 0 || r.Stage != m.After || r.Passes() || r.Behind || g.Profile.saw(m.Scene) {
 		return false
 	}
+	g.save() // what was counted so far
 	g.tellOnce([]Scene{m.Scene}, func() {
 		r.Hero.Duo, r.Hero.Strange = g.Profile.Duo(), false
 		r.nextStage()

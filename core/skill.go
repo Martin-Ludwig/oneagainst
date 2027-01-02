@@ -9,8 +9,7 @@ import (
 // Skill is a row of moves behind one button. With several stages it is a
 // combo: using it again within the chain window goes on to the next one. Only
 // skills that are free have combos. One that costs energy is a single move and
-// may leave something behind instead: a follow-up, or a power for the rest of the
-// fight.
+// may leave something behind instead: a follow-up, or a power that works for a while.
 type Skill struct {
 	ID       string
 	Set      string // the id of its set
@@ -22,7 +21,7 @@ type Skill struct {
 	Cooldown time.Duration // starts when the combo closes
 	Hold     bool          // the last stage repeats, instead of the first one following it
 	Passive  *Passive      // nil if it has none
-	Lasting  *Passive      // works from the first use to the end of the fight, nil if it has none
+	Lasting  *Passive      // works for a while once the skill was used, nil if it has none
 	Upgrade  *Upgrade      // what the smith can make of it, nil for most, see upgrade.go
 	Stages   []Move
 
@@ -349,7 +348,6 @@ type Chain struct {
 	Cooldown time.Duration // until it can be used again
 	Filling  time.Duration // and then until its other charges are full as well, 0 for most skills
 	Gem      *Gem          // nil if none is set
-	On       bool          // its lasting power works until the fight ends
 	Called   bool          // it is up for sale, using it now keeps it
 	Sold     time.Duration // until it comes back
 	Taped    time.Duration // the same for a skill that is taped shut
@@ -370,6 +368,7 @@ type Chain struct {
 
 	left    time.Duration // until an open combo starts over
 	rest    time.Duration // until the passive can work again
+	power   time.Duration // left of the lasting power
 	onRest  time.Duration // the same for the lasting power
 	gemRest time.Duration // the same for the gem
 
@@ -386,13 +385,22 @@ func (c *Chain) Remaining() float32 {
 	return float32(c.left) / float32(paced(chainWindow, c.pace))
 }
 
-// turnOn starts the lasting power. Using the skill again adds nothing to it, so
-// that nobody has to repeat it.
+// On reports whether the lasting power works.
+func (c *Chain) On() bool { return c.power > 0 }
+
+// Lasts is how many seconds are left of the lasting power.
+func (c *Chain) Lasts() int { return int((c.power + time.Second - 1) / time.Second) }
+
+// turnOn starts the lasting power. Using the skill again only starts its time over.
 func (c *Chain) turnOn() {
-	if c.Skill.Lasting == nil || c.On {
+	if c.Skill.Lasting == nil {
 		return
 	}
-	c.On, c.onRest = true, 0
+	on := c.On()
+	if c.power = paced(lastingTime, c.pace); on {
+		return
+	}
+	c.onRest = 0
 	if c.Skill.Lasting.Trigger == onInterval {
 		c.onRest = paced(c.Skill.Lasting.Seconds, c.pace)
 	}

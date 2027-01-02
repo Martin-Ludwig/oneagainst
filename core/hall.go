@@ -123,8 +123,8 @@ func (r *Run) listen(dt time.Duration) {
 	}
 	if foe.HP <= foe.floor {
 		h.Tired, h.Since, h.Still = true, 0, 0
-		hero.rest()
-		foe.rest()
+		hero.calm()
+		foe.calm()
 		r.say(textYawn)
 	}
 }

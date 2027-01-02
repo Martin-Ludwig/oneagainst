@@ -155,8 +155,8 @@ var yesterdayAreas = []Area{
 			{"boss", beatBoss("Quarry Prince")},
 			{"wave", loseTowers(2)},
 			{"perfects", perfectsInARow(5)},
-			{"noheal", winWithHeals(5)},
-			{"time", hard(winWithin(65 * time.Second))},
+			{"noheal", winWithHeals(4)},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil: The best parcels are always in the kitchen.", 4, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
