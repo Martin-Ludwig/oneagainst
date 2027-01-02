@@ -48,6 +48,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	s.drawCrowd()
 	s.drawWall()
+	s.drawPuddles(&s.hero, hero, 0)
+	s.drawPuddles(&s.foe, foe, 1)
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	greets, rests := s.greeting.On(), s.moment.Shown() && s.moment.Gesture == core.Rest

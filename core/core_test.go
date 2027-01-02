@@ -137,8 +137,8 @@ func TestNextStageKeepsHPAndEnergy(t *testing.T) {
 	if r.Stage != 2 || r.Hero.HP != 40 || r.Hero.Energy != 9 {
 		t.Errorf("stage %d, HP %d, energy %d; want 2, 40, 9", r.Stage, r.Hero.HP, r.Hero.Energy)
 	}
-	if r.Hero.Has(Poison) != 0 || r.Hero.Chains[0].Stage != 0 {
-		t.Error("poison and chains should end with the fight")
+	if r.Hero.Has(Poison) != 1 || r.Hero.Chains[0].Stage != 0 {
+		t.Error("chains should end with the fight, and poison should not")
 	}
 }
 

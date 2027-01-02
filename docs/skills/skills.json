@@ -8581,7 +8581,7 @@
    "boss": {
     "id": "captain_flint",
     "name": "Captain Flint",
-    "hp": 420,
+    "hp": 445,
     "power": 19,
     "pauseMs": 450,
     "skills": [
@@ -8983,7 +8983,7 @@
    "boss": {
     "id": "loudest_gull",
     "name": "Loudest Gull",
-    "hp": 500,
+    "hp": 535,
     "power": 15,
     "pauseMs": 450,
     "skills": [
@@ -9326,7 +9326,7 @@
    "boss": {
     "id": "the_crowd",
     "name": "The Crowd",
-    "hp": 455,
+    "hp": 485,
     "power": 17,
     "pauseMs": 450,
     "skills": [

@@ -80,7 +80,7 @@ func TestASkillDoesNotFollowItself(t *testing.T) {
 	}
 }
 
-func TestFollowUpsOutlastAMissButNotTheFight(t *testing.T) {
+func TestFollowUpsOutlastAMissAndTheFoe(t *testing.T) {
 	hero, foe := duel(0)
 	i, next := hero.with(leaving(byHit, nil, hit(10))), hero.with(moves(hit(5)))
 	hero.land(i, foe, false)
@@ -96,8 +96,8 @@ func TestFollowUpsOutlastAMissButNotTheFight(t *testing.T) {
 
 	hero.land(i, foe, false)
 	hero.rest()
-	if hero.Waiting != nil {
-		t.Error("it should end with the fight")
+	if hero.Waiting == nil {
+		t.Error("it should wait for the next foe")
 	}
 }
 

@@ -33,7 +33,7 @@ func (v *Vigil) rest(b *Bout) {
 		return
 	}
 	v.Resting, v.Flipper, v.Leaning = true, false, false
-	b.Heroes.rest()
+	b.Heroes.calm()
 }
 
 func (v *Vigil) Pass(b *Bout) bool {

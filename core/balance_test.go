@@ -183,8 +183,8 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 			total += 0.7 * tally(l.Effects)
 		}
 	}
-	if p := s.Lasting; p != nil && !f.Chains[i].On {
-		total += lasts(p, f, foe)
+	if p := s.Lasting; p != nil {
+		total += lasts(p, f, f.takes(lastingTime)-f.Chains[i].power)
 	}
 	if f.Energy < 11 {
 		total += 2.5 * grown * float64(energy)
@@ -194,9 +194,9 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 	return total, energy, takes
 }
 
-// lasts is what a lasting power is worth in the rest of the fight.
-func lasts(p *Passive, f, foe *Fighter) (total float64) {
-	left := min(float64(foe.HP)/11, 20) // seconds
+// lasts is what a lasting power is worth that gets so much more time.
+func lasts(p *Passive, f *Fighter, more time.Duration) (total float64) {
+	left := more.Seconds()
 	for _, e := range p.Effects {
 		var one float64
 		switch e.Do {

@@ -47,10 +47,10 @@ func TestBroomWipesWhatLoads(t *testing.T) {
 	letPass(r, time.Second)
 	m := r.Hero.Chains[1].Next()
 	r.Hero.Bar.start(m, 10*time.Second)
-	r.Hero.charging, r.Hero.held, r.Hero.Deeds.Streak = 1, time.Second, 3
+	r.Hero.charging, r.Hero.Deeds.Streak = 1, 3
 	energy, hp := r.Hero.Energy, r.Hero.HP
 	due(r, b)
-	if r.Hero.Bar.Move == m || r.Hero.held != 0 || r.Hero.Lost.Move != m || r.Hero.Energy != energy || r.Hero.HP != hp || r.Hero.Deeds.Streak != 3 {
+	if r.Hero.Bar.Move == m || r.Hero.Lost.Move != m || r.Hero.Energy != energy || r.Hero.HP != hp || r.Hero.Deeds.Streak != 3 {
 		t.Errorf("after the sweep %+v", r.Hero.Bar)
 	}
 	at := r.Hero.Bar.Charged

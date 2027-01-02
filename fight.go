@@ -559,7 +559,7 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 			c.A = out.A
 			h.text(fmt.Sprintf(core.TextFollowed, l.Linked.Name()), x-44, y+20, 3, 0, c)
 		} else if l.TurnedOn {
-			h.text(core.TextTurnedOn, x, y+20, 2, 0.5, with(rl.White, float32(c.A)/255))
+			h.text(fmt.Sprintf(core.TextTurnedOn, core.LastingSeconds), x, y+20, 2, 0.5, with(rl.White, float32(c.A)/255))
 		}
 	}
 }
@@ -995,7 +995,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 		h.shine(left+14, top+48, 80, 80, with(colorOf(s), 0.5+0.2*pulse(2)))
 		h.status(s, left+14, top+48, 28, rl.White)
 	}
-	if now.On { // its power lasts until the fight ends
+	if now.On() { // its power works
 		h.shine(at, top+94, 130, 60, with(color, 0.6+0.2*pulse(1)))
 		h.mark("star", at, top+102, 2, solid, rl.White)
 	}

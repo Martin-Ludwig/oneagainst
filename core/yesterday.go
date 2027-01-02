@@ -366,8 +366,8 @@ func (e *Enemy) unpack(g Gift, hero *Fighter) {
 func (r *Run) close(dt time.Duration) {
 	hero, foe := &r.Hero, &r.Enemy
 	if foe.Trail.Since == 0 {
-		hero.rest()
-		foe.rest()
+		hero.calm()
+		foe.calm()
 		hero.Post.lose()
 		foe.Post.lose()
 		foe.Safe = true

@@ -18,7 +18,7 @@ import (
 // startPictures are needed for the town and as stand-ins for all others.
 // The browser stores them first, from the list in web/start.txt.
 var startPictures = append([]string{
-	"ui", "map_signs", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"ui", "map_signs", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette", "puddles",
 	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 

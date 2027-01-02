@@ -103,7 +103,7 @@ var bayAreas = []Area{
 			{"dry", rubPaint(4, "Painter")},
 			{"perfects", perfectsInARow(5)},
 			{"healthy", winHealthy(70)},
-			{"time", hard(winWithin(65 * time.Second))},
+			{"time", hard(winWithin(63 * time.Second))},
 		}},
 	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet", "Emil: Fresh paint sticks to every parcel.", 3, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{

@@ -49,6 +49,11 @@ func (r *Run) callLittle() {
 	boss := r.Enemy
 	r.little, boss.little = boss.little, nil
 	r.aside = &boss
+	for s := noStatus + 1; s < statusCount; s++ { // they stay on the ground for the little ones
+		if !s.Buff() {
+			boss.drop(s)
+		}
+	}
 	r.say(textLittleOnes)
 	r.nextLittle()
 }

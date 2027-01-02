@@ -142,10 +142,11 @@ func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
 	}
 	step := time.Duration(rl.GetFrameTime() * float32(time.Second))
 	foot, shown := float32(322), 0
-	for i := range f.Chains { // the powers that last until the fight ends
-		if c := &f.Chains[i]; c.On && shown < statusesShown {
+	for i := range f.Chains { // the powers that last for a while
+		if c := &f.Chains[i]; c.On() && shown < statusesShown {
 			shown++
 			h.framed(c.Skill, 0, x, foot-16, 24*pop(sinceOn(f, c)), 2, hue(c.Skill.Color), rl.White)
+			h.text(strconv.Itoa(c.Lasts()), x+side*20, foot-26, 3, 0.5-side*0.5, ivory)
 			foot -= 36
 		}
 	}

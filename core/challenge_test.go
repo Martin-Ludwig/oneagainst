@@ -371,7 +371,8 @@ func TestChallengesAreFair(t *testing.T) {
 				t.Errorf("%s: %q was reached in only %d of %d runs", area.Place, goal.Goal.Text, good, runs)
 			}
 			// The average player does wait for big moves to interrupt them, so that is no accident.
-			if !slices.Contains([]string{"boss", "almost", "stops", "interrupt"}, c.key) && average > runs*9/10 {
+			// One foe without losing HP is meant as an easy goal, and waves come to whoever waits.
+			if !slices.Contains([]string{"boss", "almost", "stops", "interrupt", "unhurt", "waves"}, c.key) && average > runs*9/10 {
 				t.Errorf("%s: %q happens by the way", area.Place, goal.Goal.Text)
 			}
 		})

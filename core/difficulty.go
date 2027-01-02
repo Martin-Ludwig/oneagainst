@@ -42,9 +42,12 @@ func (r *Run) weigh() {
 	more += s.later * max(max(i, at(r.Area.After))-laterAfter, 0) // a finale comes after an area
 	if r.Area.Duel {
 		more += s.finale
-		if r.Area.ID == firstLight.ID { // nobody has fought alone like that before
-			more -= s.finale / 2
+		if r.Area.ID == firstLight.ID { // nobody has fought alone like that before, so it is as hard as an area
+			more -= s.finale
 		}
+	}
+	if r.Behind { // the boss comes first there, and no level brings HP back after it
+		e.Weight, more = e.Weight*behindWeight/100, more*behindWeight/100
 	}
 	e.Power += (e.Power*more + 50) / 100
 }
